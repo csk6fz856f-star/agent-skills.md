@@ -2,6 +2,9 @@
 
 Vom Nutzer eingereichte Videos, Bild für Bild ausgewertet. Ergänzt `aktuell.md`, wird vom täglichen Trend-Agenten nicht überschrieben.
 
+## Vorlieben des Nutzers
+- **Hosen nicht so breit** (30.11.2026): keine extrem weiten Baggy-, Parachute- oder Jogginghosen. Bevorzugt werden gerade oder leicht weite Schnitte (Straight, Regular, Relaxed), die nicht auf dem Boden schleifen.
+
 ## TikTok @david.kxm – „fall fits>>>“
 - Link: https://www.tiktok.com/@david.kxm/video/7555605448590773526
 - Veröffentlicht: 29.09.2025 · 3,2 Mio. Aufrufe · 217.000 Likes · 42.000-mal gespeichert (Stand 30.11.2026)
@@ -38,3 +41,30 @@ Vom Nutzer eingereichte Videos, Bild für Bild ausgewertet. Ergänzt `aktuell.md
 | 8 | Gadget-Accessoire | „Casio Wrist Camera“: Retro-Digitaluhr mit Kamera | Kleine Uhren (Old Money #10), Retro |
 
 **Muster über beide Posts:** sehr weite Jeans, Workwear und Camo, schmale Retro-Sneaker statt klobiger Modelle, auffällige Details (Aufnäher, Stickerei, Porzellan-Muster). Einschätzung: Streetwear wird 2026 verspielter und kleinteiliger, die Silhouette bleibt weit.
+
+## TikTok @olugarcia – „Streetwear inspo for YOU!“ (Foto-Karussell, 6 Outfits)
+- Link: https://www.tiktok.com/@olugarcia/photo/7688037843356224790
+- Veröffentlicht: 21.09.2026 · 26.800 Aufrufe · 2.400 Likes (kleiner Account, aber aktuell)
+- Bereich: **Streetwear**
+
+| # | Kleidungsstück | Design/Details | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|
+| 1 | Kastiger, kurzer Hoodie | Schwarz, Rot, Grau; kleines Stick-Logo auf der Brust, endet an der Hüfte | ✅ ja |
+| 2 | Zip-Hoodie mit Karo-Flanell-Ärmeln | Grauer Körper, blau karierte Ärmel/Einsätze | ✅ ja |
+| 3 | Kurze wattierte Bomberjacke | Anthrazit, Bündchen am Saum | ✅ ja (Balloon-Bomber, Streetwear #6) |
+| 4 | Extrem weite Jogginghose / Parachute-Hose | Grau meliert, Navy; schleift über den Schuh | ❌ zu breit → stattdessen gerade Jogginghose mit Bündchen |
+| 5 | Sneaker | Wildleder in Bordeaux (Terrace-Stil), weiße Leder-Low-Sneaker, schwarze Retro-Runner | ✅ ja |
+
+## TikTok @david.kxm – „Pants are from @boyswithflowers“ (Video, 12 s)
+- Link: https://www.tiktok.com/@david.kxm/video/7560746509994593558
+- Veröffentlicht: 13.10.2025 · 1,3 Mio. Aufrufe · 117.000 Likes · 21.000-mal gespeichert
+- Bereich: **Streetwear mit Old-Money-Einschlag**
+
+| # | Kleidungsstück | Design/Details | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|
+| 1 | Grauer Oversize-Zip-Hoodie | Kleines NY-Stick-Logo, cropped bis Hüfte | ✅ ja |
+| 2 | Dunkle Raw-Denim-Bundfaltenhose | Tiefes Indigo, feine Nadelstreifen, Bundfalten, weit aber fallend (Marke laut Caption: boyswithflowers) | ⚠️ mittel: weit, aber deutlich schmaler als Baggy; in Straight-Fit ideal |
+| 3 | Hellbraune Leder-Boots | Glattleder, runde Kappe | ✅ ja |
+| 4 | Perlenketten (mehrlagig) + Wallet-Chain + Perlenarmband | Weiß-blaue Perlen | ✅ ja (Accessoire) |
+
+**Muster über alle 4 Posts:** Oben kastig und kurz (Hoodie, Bomber), unten lang. Die Hosen werden von extrem weit (2025) zu dunklerem Denim mit Bundfalten oder Nadelstreifen. Für deine Vorliebe ist die Formel „Oversize oben + gerade dunkle Jeans oder Bundfaltenhose“ die passende Variante (Einschätzung).

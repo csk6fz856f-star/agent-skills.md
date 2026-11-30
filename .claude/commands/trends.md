@@ -18,6 +18,9 @@ Vorgehen:
 3. Lies `trends/angezeigt.log` und bevorzuge Teile, die in den letzten 2 Abfragen NICHT gezeigt wurden.
    Hänge danach eine Zeile `<Datum> | <Teil1>; <Teil2>; ...` an die Log-Datei an.
 
+4. Beachte den Abschnitt „Vorlieben des Nutzers“ in `trends/social-signale.md`. Zeige keine extrem weiten Hosen;
+   wenn ein trendendes Teil zu breit ist, nenne stattdessen die gerade oder leicht weite Variante.
+
 Ausgabe (auf Deutsch, kompakt):
 
 | # | Bereich | Kleidungsstück | Design/Details | Warum im Trend | Quelle |
