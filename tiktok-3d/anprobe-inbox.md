@@ -16,3 +16,13 @@ Kurzfassungen der 3D-TikToks für die virtuelle Anprobe (Stoffspiegel). Neueste 
 - Ordner: tiktok-3d/2026-06-03_cg.slacker_7647148010337586454/ · Gewicht: 1.2
 - Stoff/Teil: langes Kleid, halbtransparenter Oberstoff über Unterrock
 - Vorschläge: [mittel] Zwei Lagen (Stoff–Stoff-Kontakt) / [mittel] Nachschwingen ca. 3–4 s als Referenz / [niedrig] Gegenlicht-Render
+
+## 2026-01-13 @houdiniverse – Netzauflösung 1 bis 16.000 Flächen [3d]
+- Ordner: tiktok-3d/2026-01-13_houdiniverse_7594774313912372501/ · Gewicht: 0.7
+- Stoff/Teil: Tuch mit Karomuster, Vergleich der Netzfeinheit
+- Vorschläge: [mittel] feineres Netz nur an lockeren Stellen / [niedrig] Karomuster als Prüftextur
+
+## 2025-12-03 @dexteritemixon – Perlenstoff per Geometry Nodes nach der Simulation [3d]
+- Ordner: tiktok-3d/2025-12-03_dexteritemixon_7579747245717851403/ · Gewicht: 0.7
+- Stoff/Teil: Minirock + Crop-Top, Details nachträglich auf simuliertes Netz
+- Vorschläge: [mittel] grob simulieren, fein darstellen (Unterteilung nach der Physik) / [niedrig] Details nachträglich setzen
