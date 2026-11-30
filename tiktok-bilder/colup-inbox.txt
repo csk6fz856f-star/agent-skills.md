@@ -1,0 +1,15 @@
+# Zeilen für outfit-agent/inbox/links.txt des COLUP Studios (Format: Link | Notiz)
+# Erzeugt vom Skill tiktok-bilder. Neue Zeilen werden unten angehängt.
+https://www.tiktok.com/@david.kxm/video/7555605448590773526 | streetwear, zip hoodie oversized boxy grau gruen, camo jacke, distressed jeans, weisses tshirt, perlenkette, derby, keine baggy, keine wide leg
+https://www.tiktok.com/@outfitinspostreet/photo/7596427563229039894 | streetwear retro, runner suede sneaker navy blau, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy
+https://www.tiktok.com/@olugarcia/photo/7688037843356224790 | streetwear, hoodie boxy cropped schwarz rot grau, karo flanell zip hoodie, bomber, suede sneaker bordeaux, keine baggy, keine wide leg
+https://www.tiktok.com/@david.kxm/video/7560746509994593558 | streetwear old money, zip hoodie grau cropped, pleated jeans dunkel navy nadelstreifen straight, boots braun, perlenkette
+https://www.tiktok.com/@suvenehomme/video/7621599528851934497 | streetwear, track jogger straight rosa hellblau bordeaux, zip hoodie cropped, weisse sneaker, uni, keine baggy
+https://www.tiktok.com/@fynl20/photo/7558002172496022840 | retro streetwear, track jacke seitenstreifen creme navy schwarz, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo
+https://www.tiktok.com/@aidanfknho/video/7652672750213025044 | retro, track jacke schwarz creme knebelknoepfe, seitenstreifen, derby schwarz, keine baggy, keine wide leg
+https://www.tiktok.com/@noah.blake_/photo/7698731252622445846 | old money, half-zip zopfstrick navy, kaschmir pullover bordeaux, leder hemdjacke schwarz, jeans straight hellblau grau, pleated hose creme, suede sneaker navy bordeaux
+https://www.tiktok.com/@blackstreet_official/video/7585253605083516178 | old money, half-zip zopfstrick beige bordeaux navy creme, hemd, krawatte, pleated hose beige, tailored
+https://www.tiktok.com/@grischinspo_/video/7476916314297077014 | old money, zip steppjacke strick schwarz, half-zip grau, jeans slim straight grau, weisse leder sneaker, guertel
+https://www.tiktok.com/@gentlemensarchive/photo/7645681121329515809 | old money, strick polo navy nadelstreifen oliv, pullover creme, hemd hellblau, pleated hose beige creme weiss straight, loafer suede bordeaux
+https://www.tiktok.com/@aslan.agw/video/7514012769939623190 | streetwear, zip hoodie schwarz cropped, jeans schwarz distressed, keine flared, keine baggy
+https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374 | old money, kunstfell jacke cropped beige braun bordeaux, wickeljacke braun, lederjacke fellkragen, hose creme, stiefel suede braun
