@@ -74,19 +74,30 @@ Ablauf: `3d.html` öffnen → Video hochladen → warten (Analyse + Physik) → 
 | Schwerkraft | g = 9,81 m/s² |
 | Luftwiderstand | ½ · ρ · c_w · A · v², mit ρ = 1,225 kg/m³ und c_w = 1,2, senkrecht zur Stofffläche |
 | Masse | Flächengewicht × Fläche je Stoffpunkt (Strick 300 g/m², Jeans 380 g/m²) |
-| Zugsteifigkeit | Strick 350 N/m, Bündchen 80 N/m, Jeans 9000 N/m; oberhalb der Dehngrenze (30 % / 60 % / 4 %) blockiert der Stoff |
+| Zugsteifigkeit, richtungsabhängig | Strick quer 250 / längs 600 N/m; Bündchen quer 60 N/m; Jeans 9000 N/m. Oberhalb der Dehngrenze (30 % / 60 % / 4 %) blockiert der Stoff |
+| Schubsteifigkeit | Strick 40 N/m, Jeans 250 N/m: Gewebe gibt schräg nach, deshalb fällt es weich |
+| Biegesteifigkeit | Strick B = 6·10⁻⁶ N·m, Jeans 6·10⁻⁵ N·m: kleine Knicke sind fast frei, so entstehen natürliche Falten |
 | Reibung | Haft- und Gleitreibung Stoff auf Körper (µ Strick 0,55, Jeans 0,45) |
-| Verfahren | XPBD (Extended Position Based Dynamics), 600 Schritte pro Sekunde |
+| Kontakt | Körper (mit geneigter Flächennormale, z. B. trägt die Hüfte den Hosenbund), Boden, Stoff–Stoff (Selbstkollision, 9 mm) |
+| Verfahren | XPBD, 600 Schritte pro Sekunde, ~9000 Stoffpunkte (~1,5 cm Netz) |
 
-Die Kleidung ist **nirgends festgeklebt**. Der Pulli hängt auf Schultern und Nacken, die Jeans hält, weil die Hüfte breiter ist als der Bund, und Reibung tut den Rest. Zu Beginn sieht man, wie sich der Stoff unter der Schwerkraft auf den Körper legt.
+Die Kleidung ist **nirgends festgeklebt**. Der Pulli hängt auf Schultern und Nacken, die Jeans hält, weil die Hüfte breiter ist als der Bund. Reibung tut den Rest.
 
-**Schnitt in 3D:** Der Pulli ist ein Schlauch mit zwei Armlöchern, die Ärmel sind am Lochrand angesetzt (gemeinsame Punkte = Naht). Die Jeans ist ein Hüftschlauch mit Schrittnaht, an dem zwei Hosenbeine angesetzt sind. Die Maße kommen aus derselben Maßtabelle wie in der 2D-Anprobe.
+**Anziehen wie in Film- und Spiel-Pipelines**
+
+1. Die Kleidung startet exakt in ihrer Schnittform.
+2. Der Körper startet in der T-Pose bei 70 % Umfang und wächst ohne Schwerkraft in einer kurzen, unsichtbaren Vorbereitung in die Kleidung hinein. Eng sitzender Stoff wird dabei physikalisch korrekt gedehnt.
+3. Danach schaltet sich die Schwerkraft ein: Der Stoff setzt sich (Phase 1 im Video).
+4. Der Körper dreht sich Knochen für Knochen in die Pose aus dem Video (Phase 2). Die Kleidung folgt.
+5. Die Bewegung aus dem Video läuft, die Kamera kreist (Phase 3).
+
+**Schnitt in 3D:** Der Pulli ist ein Schlauch mit zwei Armlöchern, die Ärmel sind am Lochrand angesetzt (gemeinsame Punkte = Naht). Die Jeans ist ein Hüftschlauch mit Schrittnaht und zwei angesetzten Hosenbeinen. Die Maße kommen aus derselben Maßtabelle wie in der 2D-Anprobe.
 
 **Grenzen**
 
 - Die 3D-Haltung ist aus **einer** Kamera geschätzt (MediaPipe-Weltkoordinaten). Die Tiefe ist eine Rekonstruktion, keine Messung.
 - Der Körper ist aus Kapseln und einem elliptischen Rumpf zusammengesetzt (Schaufensterpuppe), kein gescannter Körper.
-- Stoff kollidiert mit dem Körper, aber nicht mit sich selbst. Der Pulli liegt über einem vereinfachten Abstand über der Jeans.
+- Die Selbstkollision arbeitet punktbasiert (9 mm Mindestabstand). Sehr enge Falten können sich vereinzelt durchdringen.
 - Die Stoffkennwerte sind typische Größenordnungen aus der Literatur, keine Labormessungen deiner Kleidung.
 - Kurze Videos (unter 8 s) werden hin und zurück abgespielt, damit die Kamerafahrt Zeit hat.
 
