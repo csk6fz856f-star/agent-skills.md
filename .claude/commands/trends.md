@@ -10,7 +10,8 @@ Filter (optional): $ARGUMENTS
 - Sonst → nur der genannte Bereich.
 
 Vorgehen:
-1. Lies `trends/aktuell.md` (wird vom Hintergrund-Agenten regelmäßig aktualisiert).
+1. Lies `trends/aktuell.md` (wird vom Hintergrund-Agenten regelmäßig aktualisiert) und `trends/social-signale.md`
+   (vom Nutzer eingereichte Social-Media-Videos). Teile, die in beiden vorkommen, haben Vorrang.
 2. Ist die Datei älter als 7 Tage (Datum in der Überschrift) oder fehlt sie, recherchiere selbst
    live per WebSearch (Fokus Europa/Deutschland, Quellen aus den letzten 4 Wochen) und aktualisiere die Datei
    im gleichen Format.
