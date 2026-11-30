@@ -33,7 +33,7 @@ header a { color: var(--ink); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; padding-bottom: 24px; }
 @media (max-width: 920px) { main { grid-template-columns: minmax(0, 1fr); } }
 .stage { background: var(--stage); border-radius: 14px; padding: 10px; min-width: 0; }
-#out { display: block; width: 100%; height: auto; border-radius: 8px; }
+#out { display: block; max-width: 100%; max-height: 80vh; width: auto; height: auto; margin: 0 auto; border-radius: 8px; }
 .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 section.result { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
@@ -51,6 +51,7 @@ button:disabled { opacity: .45; cursor: default; }
 .unit { position: relative; }
 .unit input { width: 100%; padding-right: 34px; }
 .unit span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 12px var(--f-mono); color: var(--muted); pointer-events: none; }
+select { font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
 input[type="number"] { font: 14px var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
 .progress { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
 .progress div { height: 100%; width: 0; background: var(--accent); }
@@ -69,7 +70,7 @@ dl.phys dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabula
   <p>Video hochladen → 3D-Rekonstruktion → Kleidung mit Erdphysik → 3D-Video. <a href="index.html">Zur 2D-Anprobe</a></p>
 </header>
 <main>
-  <div class="stage"><canvas id="out" width="1280" height="720" aria-label="3D-Anprobe"></canvas></div>
+  <div class="stage"><canvas id="out" width="1080" height="1920" aria-label="3D-Anprobe"></canvas></div>
   <div class="panel">
     <section class="card result" aria-labelledby="h-res">
       <h2 id="h-res">Beste Passform</h2>
@@ -82,6 +83,13 @@ dl.phys dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabula
         <button id="play" disabled>Abspielen</button>
         <button id="save" class="primary" disabled>Als Video speichern</button>
       </div>
+      <div class="grid2">
+        <div class="field"><label for="o-top">Oberteil</label><select id="o-top"><option value="hoodie">Oversized-Hoodie (grau)</option><option value="pullover">Strickpulli (grün)</option></select></div>
+        <div class="field"><label for="o-bottom">Hose</label><select id="o-bottom"><option value="jogger">Jogginghose (rot)</option><option value="jeans">Jeans (blau)</option></select></div>
+        <div class="field"><label for="o-fmt">Format</label><select id="o-fmt"><option value="portrait">Hochformat 1080×1920</option><option value="landscape">Querformat 1280×720</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="o-hud"> Einblendungen (Physikwerte, Originalvideo)</label>
+      <label class="check"><input type="checkbox" id="o-dress"> Anziehen und Übergang mit zeigen</label>
       <label class="check"><input type="checkbox" id="pingpong" checked> Kurze Videos hin und zurück abspielen (unter 8 s)</label>
       <p class="hint" id="status">Lade ein Video hoch (von Kopf bis Fuß, frontal, max. 30 s).</p>
       <div class="progress" aria-hidden="true"><div id="bar"></div></div>
@@ -108,9 +116,10 @@ dl.phys dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabula
 </main>
 <video id="video" playsinline muted hidden preload="auto"></video>
 
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 // ============================================================================
 // Stoffspiegel 3D
@@ -134,6 +143,11 @@ const FAB = {
   strick: { name: "Strick (Wolle)", gsm: 300, kr: 250,  kl: 600,  shear: 40,  B: 6e-6, lim: 0.30, mu: 0.55 },
   rib:    { name: "Rippbündchen",   gsm: 320, kr: 60,   kl: 400,  shear: 25,  B: 5e-6, lim: 0.60, mu: 0.6 },
   denim:  { name: "Jeans (fest)",   gsm: 380, kr: 9000, kl: 9000, shear: 250, B: 6e-5, lim: 0.04, mu: 0.45 },
+  fleece: { name: "Fleece",         gsm: 340, kr: 350,  kl: 700,  shear: 60,  B: 2.5e-5, lim: 0.18, mu: 0.5 },
+  fleeceRib: { name: "Fleece-Bündchen", gsm: 360, kr: 300, kl: 500, shear: 30, B: 1.2e-5, lim: 0.60, mu: 0.6 },
+  elastic: { name: "Gummizug", gsm: 400, kr: 1200, kl: 600, shear: 40, B: 1.5e-5, lim: 0.60, mu: 0.65 },  // ≈ 10 N bei 20 % Dehnung (4–5 cm breit)
+  seam:   { name: "Kapuzennaht (zieht zusammen)", gsm: 340, kr: 60, kl: 60, shear: 1, B: 0, lim: 9, mu: 0.5 },
+  cord:   { name: "Kordel",         gsm: 30000, kr: 5000, kl: 5000, shear: 0.5, B: 0, lim: 0.03, mu: 0.4 }, // 0,3 g je Punkt
 };
 const SELF_DIST = 0.009; // Mindestabstand Stoff–Stoff (m)
 const THICK = 0.004; // Stoffdicke + Abstand (m)
@@ -146,6 +160,12 @@ const SPEC = {
   pullover: { name: "Strickpulli", m: { shoulder: 47, chest: 56, waistF: 54, hem: 48, length: 68, armpit: 22, sleeve: 62, sleeveTop: 21, elbow: 16, cuff: 9.5, rib: 6 },
     step: { shoulder: 1.5, chest: 3.5, waistF: 3.5, hem: 3.5, length: 1.5, armpit: 0.5, sleeve: 0.7, sleeveTop: 1, elbow: 0.7, cuff: 0.3, rib: 0 },
     zones: [["Brust", "chest", "chest", 14, 0.25], ["Taille", "waistF", "waist", null, 0.25], ["Oberarm", "sleeveTop", "upperArm", 10, 0.25], ["Bündchen", "cuff", "wrist", null, 0.5]] },
+  hoodie: { name: "Oversized-Hoodie", m: { shoulder: 60, chest: 64, waistF: 63, hem: 61, length: 70, armpit: 28, sleeve: 60, sleeveTop: 25, elbow: 19.5, cuff: 9, rib: 6, neck: 62, hood: 34 },
+    step: { shoulder: 2, chest: 3.5, waistF: 3.5, hem: 3.5, length: 1.5, armpit: 0.7, sleeve: 0.8, sleeveTop: 1, elbow: 0.7, cuff: 0.3, rib: 0, neck: 0.5, hood: 0.5 },
+    zones: [["Brust", "chest", "chest", 30, 0.18], ["Taille", "waistF", "waist", null, 0.18], ["Oberarm", "sleeveTop", "upperArm", null, 0.18], ["Bündchen", "cuff", "wrist", null, 0.6]] },
+  jogger: { name: "Jogginghose", m: { waist: 36, hip: 54, thigh: 33, knee: 25, hem: 22, cuff: 11, cuffH: 7, inseam: 82, rise: 30, band: 5 },
+    step: { waist: 2, hip: 2.5, thigh: 1.3, knee: 1, hem: 0.7, cuff: 0.4, cuffH: 0, inseam: 0, rise: 0.5, band: 0 },
+    zones: [["Bund (Gummizug)", "waist", "waist", null, 0.6], ["Hüfte", "hip", "hip", 8, 0.18], ["Oberschenkel", "thigh", "thigh", 8, 0.18], ["Knöchelbündchen", "cuff", "ankle", null, 0.6]] },
   jeans: { name: "Jeans", m: { waist: 42, hip: 51, thigh: 30, knee: 21, hem: 18.5, inseam: 80, rise: 26 },
     step: { waist: 2.5, hip: 2.5, thigh: 1.3, knee: 0.8, hem: 0.5, inseam: 0, rise: 0.3 },
     zones: [["Bund", "waist", "waist", 1, 0.03], ["Hüfte", "hip", "hip", 3, 0.03], ["Oberschenkel", "thigh", "thigh", 3, 0.03], ["Knie", "knee", "knee", null, 0.03], ["Saum", "hem", "ankle", null, 0.03]] },
@@ -186,6 +206,7 @@ function readBody() {
   return B;
 }
 let BODY = readBody();
+const OUTFIT = { top: "hoodie", bottom: "jogger" };
 function sized(kind, s) { const sp = SPEC[kind], m = {}; for (const k in sp.m) m[k] = sp.m[k] + (sp.step[k] ?? 0) * (s - 2); return m; }
 function verdict(ease, G, lim) {
   if (ease < 0) { const need = -ease / G; return need <= lim * 0.5 ? "ok" : need <= lim ? "warn" : "bad"; }
@@ -205,10 +226,10 @@ function bestSize(kind) {
 }
 function renderResults() {
   const box = $("#results"); box.replaceChildren();
-  for (const kind of ["pullover", "jeans"]) {
+  for (const kind of [OUTFIT.top, OUTFIT.bottom]) {
     const b = bestSize(kind), it = document.createElement("div"); it.className = "res-item";
     const sz = document.createElement("div"); sz.className = "res-size"; sz.textContent = b ? SIZES[b.size] : "–";
-    const nm = document.createElement("div"); nm.textContent = SPEC[kind].name + (kind === "pullover" ? " · Strick" : " · Jeans fest");
+    const nm = document.createElement("div"); nm.textContent = SPEC[kind].name + " · " + { pullover: "Strick", hoodie: "Fleece", jogger: "Fleece", jeans: "Jeans fest" }[kind];
     const why = document.createElement("div"); why.className = "res-why";
     why.textContent = b ? b.zones.filter((r) => r.target !== null).map((r) => `${r.label} ${r.ease >= 0 ? "+" : "−"}${Math.abs(Math.round(r.ease))} cm`).join(", ") + " · im 3D-Video angezogen" : "Keine Größe XS–XXL passt ohne Spannung.";
     it.append(sz, nm, why); box.append(it);
@@ -274,6 +295,23 @@ async function analyze() {
     if (i % 3 === 0) { setStatus(`Analysiere Bewegung in 3D … Bild ${i + 1} von ${frames}`, (i + 1) / frames * 0.6); await tick(); }
   }
   if (!seen.some(Boolean)) throw new Error("Keine Person erkannt.");
+  // Links/rechts über Bewegungskontinuität zuordnen: Bei Rückansicht vertauscht die Erkennung oft die Seiten.
+  const PAIRS = [[1, 4], [2, 5], [3, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16], [17, 18], [19, 20], [21, 22], [23, 24], [25, 26], [27, 28], [29, 30], [31, 32]];
+  const LIMBS = [[11, 12], [13, 14], [15, 16], [23, 24], [25, 26], [27, 28]];
+  let prevSeen = -1, swaps = 0;
+  for (let i = 0; i < frames; i++) {
+    if (!seen[i]) continue;
+    if (prevSeen >= 0) {
+      const d = (a, f, b, g) => Math.hypot(W[(f * 33 + a) * 3] - W[(g * 33 + b) * 3], W[(f * 33 + a) * 3 + 1] - W[(g * 33 + b) * 3 + 1], W[(f * 33 + a) * 3 + 2] - W[(g * 33 + b) * 3 + 2]);
+      let keep = 0, swap = 0;
+      for (const [l, r] of LIMBS) { keep += d(l, i, l, prevSeen) + d(r, i, r, prevSeen); swap += d(l, i, r, prevSeen) + d(r, i, l, prevSeen); }
+      if (swap < keep * 0.6) {
+        swaps++;
+        for (const A of [W, I]) for (const [l, r] of PAIRS) for (let c = 0; c < 3; c++) { const a = (i * 33 + l) * 3 + c, b = (i * 33 + r) * 3 + c, t = A[a]; A[a] = A[b]; A[b] = t; }
+      }
+    }
+    prevSeen = i;
+  }
   // Lücken füllen + glätten
   for (const A of [W, I]) for (let k = 0; k < 33; k++) for (let c = 0; c < 3; c++) {
     const v = new Float32Array(frames); for (let i = 0; i < frames; i++) v[i] = A[(i * 33 + k) * 3 + c];
@@ -303,7 +341,28 @@ async function analyze() {
     const o = (i * 33 + k) * 3;
     J[o] = W[o] * scale + rS[i]; J[o + 1] = W[o + 1] * scale - gS[i]; J[o + 2] = W[o + 2] * scale;
   }
-  TRACK = { frames, J, img: I, thumbs, aspect: th / tw, dur };
+  TRACK = { frames, J, img: I, thumbs, aspect: th / tw, dur, swaps, seen };
+  // Plausibilität: Arme können nicht im Oberkörper stecken (bei verdecktem Arm schätzt die Kamera das oft so).
+  // Ellbogen, Handgelenke und Hände werden je Bild aus dem Rumpf geschoben – mit Platz für Armdicke und zwei Stofflagen.
+  const ARMPTS = [[13, R(BODY.elbow), []], [14, R(BODY.elbow), []], [15, R(BODY.wrist), [17, 19, 21]], [16, R(BODY.wrist), [18, 20, 22]]];
+  let fixes = 0;
+  for (let i = 0; i < frames; i++) {
+    const Ji = J.subarray(i * 99, i * 99 + 99), body = makeBody(Ji, BODY);
+    for (const [k, r, follow] of ARMPTS) {
+      const p = [Ji[k * 3], Ji[k * 3 + 1], Ji[k * 3 + 2]], t = dot(sub(p, body.sM), body.dir) / body.L;
+      if (t < 0.03 || t > 1.2) continue;
+      const tf = torsoLookup(body, t), q = sub(p, tf.c), u = dot(q, tf.lat), w = dot(q, tf.fw), m = r + 0.025;
+      const e = Math.hypot(u / (tf.a + m), w / (tf.b + m)); if (e >= 1) continue;
+      const sc = 1 / Math.max(e, 0.15), np = add(tf.c, add(add(mul(tf.lat, u * sc), mul(tf.fw, w * sc)), mul(body.dir, dot(q, body.dir))));
+      const dlt = sub(np, p); fixes++;
+      for (const kk of [k, ...follow]) for (let c = 0; c < 3; c++) Ji[kk * 3 + c] += dlt[c];
+    }
+  }
+  for (const k of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]) for (let c = 0; c < 3; c++) {
+    const v = new Float32Array(frames); for (let i = 0; i < frames; i++) v[i] = J[i * 99 + k * 3 + c];
+    const f = gauss(v, 1.5); for (let i = 0; i < frames; i++) J[i * 99 + k * 3 + c] = f[i];
+  }
+  TRACK.armFixes = fixes;
 }
 
 // ============================================================================
@@ -331,21 +390,23 @@ function makeBody(J, B, grow = 1) {
   const fsign = dot(norm(cross(dir, latT)), fw) > 0 ? 1 : -1;
   const headC = mix(P(7), P(8), 0.5), H = B.height / 100;
   const cones = [];
-  const cone = (a, b, ra, rb, g, hidden = false) => cones.push({ a, b, ra: ra * grow, rb: rb * grow, g, hidden });
-  cone(add(sM, mul(dir, 0.02)), mix(sM, headC, 0.62), R(B.neck), R(B.neck), G.NECK);
-  cone(headC, headC, 0.053 * H, 0.053 * H, G.HEAD);
+  let kind = "";
+  const cone = (a, b, ra, rb, g, hidden = false) => cones.push({ a, b, ra: ra * grow, rb: rb * grow, g, hidden, kind });
+  kind = "neck"; cone(add(sM, mul(dir, 0.02)), mix(sM, headC, 0.62), R(B.neck), R(B.neck), G.NECK);
+  kind = "head"; cone(headC, headC, 0.053 * H, 0.053 * H, G.HEAD);
   cone(add(hM, mul(dir, 0.055 * H)), add(hM, mul(dir, 0.055 * H)), 0.06 * H / 1.75, 0.06 * H / 1.75, G.TORSO, true); // Schritt (nur Physik)
   const shR = 0.045 * Math.sqrt(B.upperArm / 31);
   cone(ls, rs, shR, shR, G.SHOULDER, true); // Schulterlinie (nur Physik)
   const nb = sub(sM, mul(dir, 0.045 * H / 1.75)); // Nackenansatz → abfallende Schultern (Trapezmuskel)
-  for (const s of [ls, rs]) cone(nb, sub(s, mul(dir, 0.02 * H / 1.75)), 0.05 * H / 1.75, 0.042 * H / 1.75, G.SHOULDER);
+  kind = "trap"; for (const s of [ls, rs]) cone(nb, sub(s, mul(dir, 0.02 * H / 1.75)), 0.05 * H / 1.75, 0.042 * H / 1.75, G.SHOULDER);
+  kind = "delt"; for (const s of [ls, rs]) { const c = add(s, mul(norm(sub(s, sM)), 0.01)); cone(c, c, R(B.upperArm) * 1.08, R(B.upperArm) * 1.08, G.SHOULDER); } // Schultermuskel
   for (const [s, e, w, g] of [[11, 13, 15, G.ARML], [12, 14, 16, G.ARMR]]) {
-    cone(P(s), P(e), R(B.upperArm), R(B.elbow), g); cone(P(e), P(w), R(B.forearm), R(B.wrist), g);
-    cone(add(P(w), mul(norm(sub(P(w), P(e))), 0.065)), add(P(w), mul(norm(sub(P(w), P(e))), 0.065)), 0.042, 0.042, g);
+    kind = "upper"; cone(P(s), P(e), R(B.upperArm), R(B.elbow), g); kind = "fore"; cone(P(e), P(w), R(B.forearm), R(B.wrist), g);
+    kind = "hand"; cone(add(P(w), mul(norm(sub(P(w), P(e))), 0.065)), add(P(w), mul(norm(sub(P(w), P(e))), 0.065)), 0.042, 0.042, g);
   }
   for (const [h, k, a, he, ft, g] of [[23, 25, 27, 29, 31, G.LEGL], [24, 26, 28, 30, 32, G.LEGR]]) {
-    cone(P(h), P(k), R(B.thigh), R(B.knee), g); cone(P(k), P(a), R(B.calf), R(B.ankle), g);
-    cone(P(he), P(ft), 0.032, 0.03, G.FOOT);
+    kind = "thigh"; cone(P(h), P(k), R(B.thigh), R(B.knee), g); kind = "shin"; cone(P(k), P(a), R(B.calf), R(B.ankle), g);
+    kind = "shoe"; cone(add(P(he), [0, 0.01, 0]), add(P(ft), [0, 0.01, 0]), 0.047, 0.043, G.FOOT); // Schuh
   }
   const body = { sM, hM, dir, L, latT, latB, fw, fsign, cones, B, grow };
   body.tab = []; for (let k = 0; k <= TAB_N; k++) body.tab.push(torsoFrame(body, TAB_T0 + k * TAB_DT)); // Querschnitte vorberechnet
@@ -373,13 +434,13 @@ function torsoFrame(body, t) {
 class Cloth {
   constructor() { this.rest = []; this.init = []; this.mask = []; this.fab = []; this.outer = []; this.tris = []; this.edges = new Map(); this.parts = []; }
   addP(rest, init, mask, fab, outer = 0) { this.rest.push(rest); this.init.push(init); this.mask.push(mask); this.fab.push(fab); this.outer.push(outer); return this.rest.length - 1; }
-  con(a, b, type, fab) { if (a < 0 || b < 0 || a === b) return; const k = a < b ? a + "," + b : b + "," + a; if (!this.edges.has(k)) this.edges.set(k, { a, b, type, fab }); }
+  con(a, b, type, fab, restLen) { if (a < 0 || b < 0 || a === b) return; const k = a < b ? a + "," + b : b + "," + a; if (!this.edges.has(k)) this.edges.set(k, { a, b, type, fab, restLen }); }
 }
 // Schlauch aus Ringen. rings[r][c] = Partikelindex (−1 = Loch-Innenpunkt); hole(r,c) = Zelle fehlt
-function addTube(cl, rings, { fabOf, hole = () => false, group, uvTile, vOf }) {
+function addTube(cl, rings, { fabOf, hole = () => false, group, uvTile, vOf, mats = ["knit", "rib"], open = false, panelL = 0 }) {
   const Rn = rings.length, Cn = rings[0].length;
-  const cellOn = (r, c) => r >= 0 && r < Rn - 1 && !hole(r, ((c % Cn) + Cn) % Cn);
-  const part = { tris: [[], []], verts: [], uv: [] };
+  const cellOn = (r, c) => r >= 0 && r < Rn - 1 && !hole(r, ((c % Cn) + Cn) % Cn) && !(open && ((c % Cn) + Cn) % Cn === Cn - 1);
+  const part = { tris: [[], []], verts: [], uv: [], mats };
   // Render-Vertices (Naht dupliziert für saubere Texturkoordinaten)
   const rv = [];
   for (let r = 0; r < Rn; r++) {
@@ -388,7 +449,7 @@ function addTube(cl, rings, { fabOf, hole = () => false, group, uvTile, vOf }) {
       const p = rings[r][c % Cn];
       if (c > 0) { const q = rings[r][c - 1], pp = rings[r][c % Cn]; if (q >= 0 && pp >= 0) arc += len(sub(cl.rest[pp], cl.rest[q])) * 100; }
       if (p < 0) { rv[r].push(-1); continue; }
-      rv[r].push(part.verts.length); part.verts.push(p); part.uv.push([arc / uvTile, vOf(r) / uvTile]);
+      rv[r].push(part.verts.length); part.verts.push(p); part.uv.push(panelL ? [c / Cn, 1 - vOf(r) / panelL] : [arc / uvTile, vOf(r) / uvTile]);
     }
   }
   for (let r = 0; r < Rn - 1; r++) for (let c = 0; c < Cn; c++) {
@@ -412,7 +473,7 @@ function holeLoop(rings, r0, r1, c0, h) {
   return loop;
 }
 // Röhre (Ärmel/Bein) an eine Schleife ansetzen; Ruhelage gerade entlang axisR, Startlage entlang Knochenkette
-function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengthCm, radiusAt, mask, fabOf, outer, group, uvTile }) {
+function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengthCm, radiusAt, mask, fabOf, outer, group, uvTile, mats }) {
   const n = loop.length;
   const cR = mul(loop.reduce((s, i) => add(s, cl.rest[i]), [0, 0, 0]), 1 / n);
   const cI = mul(loop.reduce((s, i) => add(s, cl.init[i]), [0, 0, 0]), 1 / n);
@@ -436,28 +497,29 @@ function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengt
     }
     rings.push(ring);
   }
-  return addTube(cl, rings, { fabOf: (r) => fabOf(r * lengthCm / (rows - 1)), group: (r) => group(r * lengthCm / (rows - 1)), uvTile, vOf: (r) => r * lengthCm / (rows - 1) });
+  return addTube(cl, rings, { fabOf: (r) => fabOf(r * lengthCm / (rows - 1)), group: (r) => group(r * lengthCm / (rows - 1)), uvTile, vOf: (r) => r * lengthCm / (rows - 1), mats });
 }
 
-function buildPullover(cl, m, body) {
+function buildTop(cl, m, body, style) {
+  const hood = style === "hoodie", FM = hood ? "fleece" : "strick", FR = hood ? "fleeceRib" : "rib";
   const B = body.B, torsoCm = TORSO_RATIO * B.height, Cn = 64, Rn = 44, L = m.length, hW = 3, HOLES = [0, Cn / 2];
   const sOf = (r) => (r * L) / (Rn - 1);
-  const neckR = 54 / (2 * Math.PI);
+  const neckR = (m.neck ?? 54) / (2 * Math.PI), yokeB = hood ? 13 : 11, armDrop = hood ? -16 : -10;
   const shape = (s) => { // Halbachsen in cm
-    if (s <= 4) return [lerp(neckR, m.shoulder / 2, sm(s / 4)), lerp(neckR, 11, sm(s / 4))];
-    if (s <= m.armpit) { const a = (2 * m.chest) / ELL_K, t = sm((s - 4) / (m.armpit - 4)); return [lerp(m.shoulder / 2, a, t), lerp(11, a / 1.4, t)]; }
+    if (s <= 4) return [lerp(neckR, m.shoulder / 2, sm(s / 4)), lerp(neckR, yokeB, sm(s / 4))];
+    if (s <= m.armpit) { const a = (2 * m.chest) / ELL_K, t = sm((s - 4) / (m.armpit - 4)); return [lerp(m.shoulder / 2, a, t), lerp(yokeB, a / 1.4, t)]; }
     const waistS = 3 + T_WAIST * torsoCm;
-    const C = s > L - m.rib ? 2 * m.hem : s < waistS ? lerp(2 * m.chest, 2 * m.waistF, (s - m.armpit) / (waistS - m.armpit)) : lerp(2 * m.waistF, 2 * m.hem + 4, (s - waistS) / (L - m.rib - waistS));
+    const C = !hood && s > L - m.rib ? 2 * m.hem : s < waistS ? lerp(2 * m.chest, 2 * m.waistF, (s - m.armpit) / (waistS - m.armpit)) : lerp(2 * m.waistF, 2 * m.hem + 4, (s - waistS) / (L - m.rib - waistS));
     return [C / ELL_K, C / ELL_K / 1.4];
   };
-  const hOff = (s) => (s <= 4 ? lerp(12, 9, s / 4) : s <= m.armpit ? lerp(9, -10, (s - 4) / (m.armpit - 4)) : -10 - (s - m.armpit)); // cm über der Schulterlinie
-  const isRib = (s) => s < 2 || s > L - m.rib;
+  const hOff = (s) => (s <= 4 ? lerp(12, 9, s / 4) : s <= m.armpit ? lerp(9, armDrop, (s - 4) / (m.armpit - 4)) : armDrop - (s - m.armpit)); // cm über der Schulterlinie
+  const isRib = (s) => !hood && (s < 2 || s > L - m.rib); // Hoodie: Saumband ohne Rippe, Kapuze statt Kragen
   const rA = Math.round((4 / L) * (Rn - 1)) + 1, rB = Math.round((m.armpit / L) * (Rn - 1));
   const cd = (c, c0) => { let d = (((c - c0) % Cn) + Cn) % Cn; if (d > Cn / 2) d -= Cn; return d; };
   const hole = (r, c) => r >= rA && r < rB && HOLES.some((c0) => cd(c, c0) >= -hW && cd(c, c0) < hW);
   const inside = (r, c) => r > rA && r < rB && HOLES.some((c0) => Math.abs(cd(c, c0)) < hW);
   const rings = [];
-  const mask = G.TORSO | G.SHOULDER | G.NECK | G.HEAD | G.LEGL | G.LEGR;
+  const mask = G.TORSO | G.SHOULDER | G.NECK | G.HEAD | G.LEGL | G.LEGR | G.ARML | G.ARMR;
   for (let r = 0; r < Rn; r++) {
     const s = sOf(r), [a, b] = shape(s), t = -hOff(s) / torsoCm, tf = torsoFrame(body, clamp(t, -0.1, 1.3));
     const cI = add(body.sM, mul(body.dir, -hOff(s) / 100)), lat = tf.lat, fw = tf.fw;
@@ -468,11 +530,13 @@ function buildPullover(cl, m, body) {
       if (inside(r, c)) { ring.push(-1); continue; }
       const rest = [Math.cos(ph) * a / 100, -s / 100, -Math.sin(ph) * b / 100]; // gleiche Händigkeit wie der Körper (Seite, oben, vorne = −z)
       const init = add(cI, add(mul(lat, Math.cos(ph) * aI), mul(fw, Math.sin(ph) * bI)));
-      ring.push(cl.addP(rest, init, mask, isRib(s) ? "rib" : "strick", 1));
+      ring.push(cl.addP(rest, init, mask, isRib(s) ? FR : FM, 1));
     }
     rings.push(ring);
   }
-  addTube(cl, rings, { fabOf: (r) => (isRib(sOf(r)) ? "rib" : "strick"), hole, group: (r) => (isRib(sOf(r)) ? 1 : 0), uvTile: 5, vOf: sOf });
+  addTube(cl, rings, { fabOf: (r) => (isRib(sOf(r)) ? FR : FM), hole, group: (r) => (isRib(sOf(r)) ? 1 : 0), uvTile: 5, vOf: sOf,
+    mats: hood ? ["hoodiePanel", "hoodiePanel"] : ["knit", "rib"], panelL: hood ? L : 0 });
+  if (hood) buildHood(cl, rings[0], m, body, FM);
   // Ärmel: Lochrand bei φ = 0 (rechte Körperseite, +lat) und φ = π (links)
   const P = (k) => [TRACK.J0[k * 3], TRACK.J0[k * 3 + 1], TRACK.J0[k * 3 + 2]];
   const up = mul(body.dir, -1);
@@ -484,16 +548,33 @@ function buildPullover(cl, m, body) {
       axisR, e1R: [0, 1, 0], chain: [P(el), wrist, add(wrist, mul(fore, 0.3))], upInit: up, rows: 38, lengthCm: m.sleeve,
       radiusAt: (s) => (s > m.sleeve - m.rib ? 2 * m.cuff : s < upperCm ? lerp(2 * m.sleeveTop, 2 * m.elbow, s / upperCm) : lerp(2 * m.elbow, 2 * m.cuff + 3, (s - upperCm) / (m.sleeve - m.rib - upperCm))) / (2 * Math.PI),
       startDir: mul(body.latT, c0 === 0 ? 1 : -1),
-      mask: g | G.SHOULDER | G.TORSO | G.NECK | G.LEGL | G.LEGR, fabOf: (s) => (s > m.sleeve - m.rib ? "rib" : "strick"), outer: 1,
-      group: (s) => (s > m.sleeve - m.rib ? 1 : 0), uvTile: 5,
+      mask: g | G.SHOULDER | G.TORSO | G.NECK | G.LEGL | G.LEGR, fabOf: (s) => (s > m.sleeve - m.rib ? FR : FM), outer: 1,
+      group: (s) => (s > m.sleeve - m.rib ? 1 : 0), uvTile: 5, mats: hood ? ["fleeceTop", "fleeceTopRib"] : ["knit", "rib"],
     });
   }
 }
+// Kapuze: offene Bahn am Halsausschnitt (vorne offen), oben eine Naht, die die beiden Hälften zusammenzieht.
+// Start: schräg nach hinten gekippt (längentreu); unter der Schwerkraft legt sie sich auf den Rücken.
+function buildHood(cl, ring0, m, body, FM) {
+  const Cn = ring0.length, cf = Cn / 4, open = 5, cols = [];
+  for (let i = cf + open + 1; i <= cf + Cn - open - 1; i++) cols.push(ring0[i % Cn]);
+  const Rh = 20, dh = m.hood / 100 / (Rh - 1), beta = (120 * Math.PI) / 180;
+  const up = mul(body.dir, -1), dirH = norm(add(mul(up, Math.cos(beta)), mul(body.fw, -Math.sin(beta))));
+  const mask = G.TORSO | G.SHOULDER | G.NECK | G.HEAD, rows = [cols.slice()];
+  for (let r = 1; r < Rh; r++) rows.push(cols.map((i) => cl.addP(add(cl.rest[i], [0, r * dh, 0]), add(cl.init[i], mul(dirH, r * dh)), mask, FM, 1)));
+  addTube(cl, rows, { fabOf: () => FM, group: () => 0, uvTile: 5, vOf: (r) => r * dh * 100, mats: ["fleeceTop", "fleeceTop"], open: true });
+  const top = rows[Rh - 1], Q = top.length;
+  for (let q = 0; q < Math.floor(Q / 2); q++) cl.con(top[q], top[Q - 1 - q], "l", "seam", 0.004); // genäht: Ruhelänge ≈ 0
+}
 
-function buildJeans(cl, m, body) {
+function buildBottom(cl, m, body, style) {
+  const jog = style === "jogger", FM = jog ? "fleece" : "denim", FR = jog ? "elastic" : "denim";
   const B = body.B, torsoCm = TORSO_RATIO * B.height, Cn = 56, Rn = 17, L = m.rise;
   const sOf = (r) => (r * L) / (Rn - 1);
-  const circ = (s) => (s < L * 0.65 ? lerp(2 * m.waist, 2 * m.hip, s / (L * 0.65)) : 2 * m.hip);
+  // Jogginghose: Gummizug im Ruhezustand enger als die Taille, darunter gerafft weit
+  const circ = (s) => (jog ? (s < m.band ? 2 * m.waist : lerp(2 * m.hip * 0.97, 2 * m.hip, clamp((s - m.band) / (L * 0.65 - m.band), 0, 1)))
+    : s < L * 0.65 ? lerp(2 * m.waist, 2 * m.hip, s / (L * 0.65)) : 2 * m.hip);
+  const inBand = (s) => (jog ? s < m.band : s < 4);
   const mask = G.TORSO | G.LEGL | G.LEGR | G.FOOT;
   const rings = [];
   for (let r = 0; r < Rn; r++) {
@@ -501,14 +582,14 @@ function buildJeans(cl, m, body) {
     const aI = a / 100, bI = b / 100, ring = [];
     for (let c = 0; c < Cn; c++) {
       const ph = (2 * Math.PI * c) / Cn;
-      ring.push(cl.addP([Math.cos(ph) * a / 100, -s / 100, -Math.sin(ph) * b / 100], add(tf.c0, add(mul(tf.lat, Math.cos(ph) * aI), mul(tf.fw, Math.sin(ph) * bI))), mask, "denim"));
+      ring.push(cl.addP([Math.cos(ph) * a / 100, -s / 100, -Math.sin(ph) * b / 100], add(tf.c0, add(mul(tf.lat, Math.cos(ph) * aI), mul(tf.fw, Math.sin(ph) * bI))), mask, jog && inBand(s) ? FR : FM));
     }
     rings.push(ring);
   }
-  addTube(cl, rings, { fabOf: () => "denim", group: (r) => (sOf(r) < 4 ? 1 : 0), uvTile: 4, vOf: sOf });
+  addTube(cl, rings, { fabOf: (r) => (jog && inBand(sOf(r)) ? FR : FM), group: (r) => (inBand(sOf(r)) ? 1 : 0), uvTile: 4, vOf: sOf, mats: jog ? ["pantsMain", "pantsRib"] : ["denim", "band"] });
   // Schrittnaht: neue Punkte quer von vorne nach hinten in der untersten Reihe
   const last = rings[Rn - 1], front = last[Cn / 4], back = last[(3 * Cn) / 4], seam = [];
-  for (let k = 1; k <= 6; k++) { const f = k / 7; seam.push(cl.addP(mix(cl.rest[front], cl.rest[back], f), mix(cl.init[front], cl.init[back], f), mask, "denim")); }
+  for (let k = 1; k <= 6; k++) { const f = k / 7; seam.push(cl.addP(mix(cl.rest[front], cl.rest[back], f), mix(cl.init[front], cl.init[back], f), mask, FM)); }
   const rightLoop = [back]; for (let c = (3 * Cn) / 4 + 1; c <= Cn + Cn / 4; c++) rightLoop.push(last[c % Cn]); rightLoop.push(...seam);
   const leftLoop = []; for (let c = Cn / 4; c <= (3 * Cn) / 4; c++) leftLoop.push(last[c]); leftLoop.push(...[...seam].reverse());
   const P = (k) => [TRACK.J0[k * 3], TRACK.J0[k * 3 + 1], TRACK.J0[k * 3 + 2]];
@@ -517,11 +598,26 @@ function buildJeans(cl, m, body) {
     const ankle = P(an), shin = norm(sub(ankle, P(kn)));
     attachLimb(cl, loop, {
       axisR: [0, -1, 0], e1R: [0, 0, -1], chain: [P(kn), ankle, add(ankle, mul(shin, 0.4))], upInit: body.fw, rows: 44, lengthCm: Lleg,
-      radiusAt: (s) => (s < thighCm - 10 ? lerp(2 * m.thigh + 2, 2 * m.knee, s / (thighCm - 10)) : lerp(2 * m.knee, 2 * m.hem, clamp((s - thighCm + 10) / (Lleg - thighCm + 10), 0, 1))) / (2 * Math.PI),
+      radiusAt: (s) => (jog && s > Lleg - m.cuffH ? 2 * m.cuff : s < thighCm - 10 ? lerp(2 * m.thigh + 2, 2 * m.knee, s / (thighCm - 10)) : lerp(2 * m.knee, 2 * m.hem, clamp((s - thighCm + 10) / (Lleg - (jog ? m.cuffH : 0) - thighCm + 10), 0, 1))) / (2 * Math.PI),
       startDir: body.dir,
-      mask, fabOf: () => "denim", outer: 0, group: (s) => (s > Lleg - 2.5 ? 1 : 0), uvTile: 4,
+      mask, fabOf: (s) => (jog && s > Lleg - m.cuffH ? FR : FM), outer: 0,
+      group: (s) => (jog ? (s > Lleg - m.cuffH ? 1 : 0) : s > Lleg - 2.5 ? 1 : 0), uvTile: 4, mats: jog ? ["pantsMain", "pantsRib"] : ["denim", "band"],
     });
   }
+  // Kordeln: zwei frei hängende Schnüre vorne am Gummizug (Masse, Schwerkraft, Pendeln)
+  const cords = [];
+  if (jog) for (const dc of [-2, 2]) {
+    const att = rings[0][Cn / 4 + dc], nodes = [], sp = 0.025;
+    for (let k = 0; k < 16; k++) {
+      const off = [0, -(k + 1) * sp, -0.006], offI = add(mul(body.dir, (k + 1) * sp), mul(body.fw, 0.006));
+      nodes.push(cl.addP(add(cl.rest[att], off), add(cl.init[att], offI), G.TORSO | G.LEGL | G.LEGR, "cord"));
+    }
+    cl.con(att, nodes[0], "l", "cord");
+    for (let k = 0; k < 15; k++) cl.con(nodes[k], nodes[k + 1], "l", "cord");
+    for (let k = 0; k < 14; k++) cl.con(nodes[k], nodes[k + 2], "h", "cord");
+    cords.push(nodes);
+  }
+  return { cords };
 }
 
 // ============================================================================
@@ -532,8 +628,8 @@ function setupSim(sizes) {
   const J0 = TIMELINE.A; TRACK.J0 = J0; // Kleidung wird in der Grundhaltung angezogen
   const body0 = makeBody(J0, BODY);
   const cl = new Cloth();
-  const jeansStart = 0; buildJeans(cl, sized("jeans", sizes.jeans), body0);
-  const pulloverStart = cl.rest.length; buildPullover(cl, sized("pullover", sizes.pullover), body0);
+  const jeansStart = 0, { cords } = buildBottom(cl, sized(OUTFIT.bottom, sizes.bottom), body0, OUTFIT.bottom);
+  const pulloverStart = cl.rest.length; buildTop(cl, sized(OUTFIT.top, sizes.top), body0, OUTFIT.top);
   const N = cl.rest.length;
   const x = new Float32Array(N * 3), o = new Float32Array(N * 3), v = new Float32Array(N * 3), w = new Float32Array(N), area = new Float32Array(N), nrm = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) x[i * 3 + k] = o[i * 3 + k] = cl.init[i][k];
@@ -542,7 +638,7 @@ function setupSim(sizes) {
   const E = [...cl.edges.values()], M = E.length;
   const ca = new Int32Array(M), cb = new Int32Array(M), rest = new Float32Array(M), comp = new Float32Array(M), lim = new Float32Array(M);
   E.forEach((e, i) => {
-    ca[i] = e.a; cb[i] = e.b; rest[i] = len(sub(cl.rest[e.a], cl.rest[e.b]));
+    ca[i] = e.a; cb[i] = e.b; rest[i] = e.restLen ?? len(sub(cl.rest[e.a], cl.rest[e.b]));
     const f = FAB[e.fab]; comp[i] = 1 / (e.type === "r" ? f.kr : e.type === "l" ? f.kl : f.shear); lim[i] = e.type === "h" ? 9 : f.lim;
   });
   // Biegung: Abstand der gegenüberliegenden Ecken zweier Nachbardreiecke (stabil, Standard in Echtzeit-Stoff).
@@ -565,9 +661,10 @@ function setupSim(sizes) {
   for (let i = 0; i < bend.length / 6; i++) { for (let j = 0; j < 4; j++) bi[i * 4 + j] = bend[i * 6 + j]; bp[i * 2] = bend[i * 6 + 4]; bp[i * 2 + 1] = bend[i * 6 + 5]; }
   const tris = Int32Array.from(cl.tris.flat());
   const gid = new Uint8Array(N); for (let i = pulloverStart; i < N; i++) gid[i] = 1;
+  for (const c of cords) for (const i of c) gid[i] = 2; // Kordeln stoßen an Hose und Hoodie
   SIM = { cl, N, x, o, v, w, area, nrm, ca, cb, rest, comp, lim, tris, bi, bp, gid, rest3: Float32Array.from(cl.rest.flat()),
     mask: Uint16Array.from(cl.mask), outer: Uint8Array.from(cl.outer),
-    mu: Float32Array.from(cl.fab.map((f) => FAB[f].mu)), jeansStart, pulloverStart, sizes,
+    mu: Float32Array.from(cl.fab.map((f) => FAB[f].mu)), jeansStart, pulloverStart, sizes, cords,
     hHead: new Int32Array(1 << 17), hNext: new Int32Array(N) };
 }
 function computeNormals(S, pos, out) {
@@ -584,6 +681,10 @@ function computeNormals(S, pos, out) {
 function bodyWithVel(now, prev, dt) {
   now.cones.forEach((c, i) => { const p = prev.cones[i]; c.va = mul(sub(c.a, p.a), 1 / dt); c.vb = mul(sub(c.b, p.b), 1 / dt); });
   now.vTop = mul(sub(now.sM, prev.sM), 1 / dt); now.vBot = mul(sub(now.hM, prev.hM), 1 / dt);
+  // Winkelgeschwindigkeit (kleine Drehung): ω ≈ ½ Σ eᵢ × eᵢ' / dt über die drei Achsen
+  const omega = (a0, a1) => mul(a0.reduce((s, e, i) => add(s, cross(e, a1[i])), [0, 0, 0]), 0.5 / dt);
+  const ax = (b, lat) => { const l = norm(perpTo(lat, b.dir)); return [l, b.dir, mul(norm(cross(b.dir, l)), b.fsign)]; };
+  now.wTop = omega(ax(prev, prev.latT), ax(now, now.latT)); now.wBot = omega(ax(prev, prev.latB), ax(now, now.latB));
   return now;
 }
 // Selbstkollision: Stoffpunkte halten Mindestabstand (räumliches Hashgitter).
@@ -677,7 +778,9 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
           const k = (rl / A) * tf.dadz;
           let nx = rx / rl - tops[1][0] * k, ny = ry / rl - tops[1][1] * k, nz = rz / rl - tops[1][2] * k; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
           const depth = (tx - px) * nx + (ty - py) * ny + (tz - pz) * nz;
-          const bv = mix(body.vTop, body.vBot, clamp(t, 0, 1));
+          // Oberflächengeschwindigkeit = Verschiebung + Drehung (ω × r): Haftreibung nimmt den Stoff bei Drehungen mit
+          const tc = clamp(t, 0, 1), w = body.wTop ? mix(body.wTop, body.wBot, tc) : [0, 0, 0], rr = [tx - tf.c[0], ty - tf.c[1], tz - tf.c[2]];
+          const bv = add(mix(body.vTop, body.vBot, tc), cross(w, rr));
           if (depth > 0) resolve(nx, ny, nz, depth, bv[0], bv[1], bv[2]);
         }
       }
@@ -697,6 +800,16 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
     if (py < 0.003) resolve(0, 1, 0, 0.003 - py, 0, 0, 0); // Boden
     x[j] = px; x[j + 1] = py; x[j + 2] = pz;
   }
+  // 3b) Dehnungsbegrenzung nach der Kollision: Stoff darf nicht über seine Dehngrenze geweitet werden,
+  //     auch wenn Körperteile ihn von mehreren Seiten drücken (sonst rutscht er über Schultern/Hüfte)
+  for (let c = 0; c < ca.length; c++) {
+    const L0 = rest[c], lmax = L0 * (1 + lim[c]); if (lim[c] > 5) continue;
+    const a = ca[c] * 3, b = cb[c] * 3, dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2], d = Math.hypot(dx, dy, dz);
+    if (d <= lmax) continue;
+    const wa = w[ca[c]], wb = w[cb[c]], s3 = (d - lmax) / d / (wa + wb);
+    x[a] += dx * s3 * wa; x[a + 1] += dy * s3 * wa; x[a + 2] += dz * s3 * wa;
+    x[b] -= dx * s3 * wb; x[b + 1] -= dy * s3 * wb; x[b + 2] -= dz * s3 * wb;
+  }
   // 4) Geschwindigkeit aus Positionsänderung
   const idt = 1 / dt;
   for (let j = 0; j < N * 3; j++) v[j] = (x[j] - o[j]) * idt;
@@ -704,7 +817,7 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
 
 // Grundhaltung (T-Pose) mit den Knochenlängen der Person: hier wird angezogen,
 // danach bewegt sich der Körper physikalisch in die Pose aus dem Video.
-const BONES = [[-1, 23], [-1, 24], [-1, -2], [-2, 11], [-2, 12], [-2, 0], [-2, 7], [-2, 8], [11, 13], [13, 15], [15, 19], [12, 14], [14, 16], [16, 20],
+const BONES = [[-1, 23], [-1, 24], [-1, -2], [-2, 11], [-2, 12], [-2, 0], [-2, 7], [-2, 8], [11, 13], [13, 15], [15, 19], [15, 17], [15, 21], [12, 14], [14, 16], [16, 20], [16, 18], [16, 22],
   [23, 25], [25, 27], [27, 29], [27, 31], [24, 26], [26, 28], [28, 30], [28, 32]];
 function jp(J, k) { // Gelenk inkl. virtueller Punkte (−1 Becken, −2 Schultermitte)
   if (k === -1) return mix([J[69], J[70], J[71]], [J[72], J[73], J[74]], 0.5);
@@ -730,7 +843,8 @@ function makeAPose(J0) {
   for (const [sh, el, wr, fi, sd] of [[11, 13, 15, 19, -1], [12, 14, 16, 20, 1]]) {
     const s = add(sM, mul(lat, sd * shHalf)); set(sh, s);
     const d = norm(add(mul(lat, sd), mul(up, -0.05))), e = add(s, mul(d, upper)); set(el, e); // T-Pose: Arme waagerecht
-    const wv = add(e, mul(d, fore)); set(wr, wv); set(fi, add(wv, mul(d, 0.08)));
+    const wv = add(e, mul(d, fore)); set(wr, wv); set(fi, add(add(wv, mul(d, 0.08)), mul(fw, 0.02)));
+    set(sd < 0 ? 17 : 18, add(add(wv, mul(d, 0.07)), mul(fw, -0.02))); set(sd < 0 ? 21 : 22, add(add(wv, mul(d, 0.04)), mul(fw, 0.045)));
   }
   return A;
 }
@@ -798,30 +912,27 @@ const out = $("#out"), octx = out.getContext("2d");
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(1280, 720, false); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#1b212c"); scene.fog = new THREE.Fog("#1b212c", 7, 16);
-const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.05, 50);
-scene.add(new THREE.HemisphereLight("#dfe7f2", "#3a3f48", 0.9));
-const key = new THREE.DirectionalLight("#fff3e2", 2.2); key.position.set(2.5, 4.5, 3); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -0.5, near: 0.5, far: 12 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+// Fotostudio: heller, nahtloser Hintergrund, Umgebungslicht mit Reflexionen
+const STUDIO = "#d9dce0";
+scene.background = new THREE.Color(STUDIO); scene.fog = new THREE.Fog(STUDIO, 6, 14);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 9 / 16, 0.05, 50);
+scene.add(new THREE.HemisphereLight("#ffffff", "#8d9096", 0.35));
+const key = new THREE.DirectionalLight("#fff4e8", 1.9); key.position.set(1.8, 4.2, 3.2); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 2.2, bottom: -0.3, near: 0.5, far: 12 }); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.015;
 scene.add(key);
-const rim = new THREE.DirectionalLight("#9fb6ff", 1.1); rim.position.set(-3, 3, -3); scene.add(rim);
-
-function canvasTex(w, h, draw, repeat = true) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-// Boden mit 1-m-Raster (10-cm-Unterteilung)
-const groundTex = canvasTex(512, 512, (c, w, h) => {
-  c.fillStyle = "#8b929d"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1;
-  for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(i * w / 10, 0); c.lineTo(i * w / 10, h); c.moveTo(0, i * h / 10); c.lineTo(w, i * h / 10); c.stroke(); }
-  c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 3; c.strokeRect(0, 0, w, h);
-});
-groundTex.repeat.set(20, 20);
-const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+const rim = new THREE.DirectionalLight("#e8eeff", 0.9); rim.position.set(-2.5, 3, -3); scene.add(rim);
+const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#cfd2d6", roughness: 1 }));
 groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; scene.add(groundMesh);
 
+function canvasTex(w, h, draw, repeat = true, srgb = true) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// Pseudo-Zufall (immer gleich, damit Texturen reproduzierbar sind)
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 // Stofftexturen (5 cm bzw. 4 cm Kachel)
 const knitDraw = (base) => (c, w, h) => {
   c.fillStyle = base; c.fillRect(0, 0, w, h);
@@ -839,103 +950,240 @@ const denimDraw = (base, dark) => (c, w, h) => {
   c.fillStyle = base; c.fillRect(0, 0, w, h); if (dark) { c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(0, 0, w, h); }
   c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 2;
   for (let k = -h; k < w; k += 7) { c.beginPath(); c.moveTo(k, h); c.lineTo(k + h, 0); c.stroke(); }
-  for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(255,255,255,${rnd() * 0.08})`; c.fillRect(rnd() * w, rnd() * h, 2, 2); }
 };
+// Fleece: dichte, matte Oberfläche mit feiner Körnung
+const fleeceDraw = (base, ribbed = false) => (c, w, h) => {
+  c.fillStyle = base; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { const v = rnd(); c.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.10})` : `rgba(0,0,0,${(0.5 - v) * 0.12})`; c.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+  if (ribbed) for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.16)"; c.fillRect(i * w / 16, 0, w / 16, h); }
+};
+const stitchLine = (c, pts, col = "rgba(0,0,0,.28)", wd = 2, dash = [7, 5]) => { c.save(); c.strokeStyle = col; c.lineWidth = wd; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.restore(); };
+// Hoodie-Rumpf als ein Stoffbild: u = rundherum (0 rechte Seite, 0,25 vorne, 0,5 links, 0,75 hinten), v = Ausschnitt → Saum
+const hoodiePanelDraw = (base, bump) => (c, w, h) => {
+  fleeceDraw(base)(c, w, h);
+  const seamCol = bump ? "rgba(0,0,0,.6)" : "rgba(0,0,0,.18)";
+  for (const u of [0, 0.5, 1]) { c.fillStyle = seamCol; c.fillRect(u * w - 2, 0, 4, h); stitchLine(c, [[u * w + 9, 0], [u * w + 9, h]]); stitchLine(c, [[u * w - 9, 0], [u * w - 9, h]]); }
+  const hemY = h * (1 - 5 / 70); c.fillStyle = seamCol; c.fillRect(0, hemY - 1, w, 3); stitchLine(c, [[0, hemY + 8], [w, hemY + 8]]);
+  // Kängurutasche vorne (u ≈ 0,25), Seiten schräg offen, Zipper-Zug oben links
+  const cx = 0.25 * w, top = h * 0.56, bot = h * 0.86, wt = w * 0.095, wb = w * 0.135;
+  c.save(); c.fillStyle = bump ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.05)";
+  c.beginPath(); c.moveTo(cx - wt, top); c.lineTo(cx + wt, top); c.lineTo(cx + wb, bot); c.lineTo(cx - wb, bot); c.closePath(); c.fill();
+  c.strokeStyle = seamCol; c.lineWidth = 3; c.stroke(); c.restore();
+  stitchLine(c, [[cx - wt + 8, top + 8], [cx + wt - 8, top + 8]]);
+  for (const sgn of [-1, 1]) { const g = c.createLinearGradient(cx + sgn * wt, 0, cx + sgn * (wt + 22), 0); g.addColorStop(0, bump ? "rgba(0,0,0,.7)" : "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(cx + sgn * wt, top); c.lineTo(cx + sgn * (wt + 22), top + 10); c.lineTo(cx + sgn * (wb + 22), bot); c.lineTo(cx + sgn * wb, bot); c.closePath(); c.fill(); }
+  c.fillStyle = bump ? "#000" : "#2b2b2d"; c.fillRect(cx - wt * 0.62, top + 4, 4, 52); c.fillRect(cx - wt * 0.62 - 4, top + 52, 12, 20);
+};
+const physFab = (map, bump, color, sheen, rough = 0.95, bumpScale = 1.5) => new THREE.MeshPhysicalMaterial({ map, bumpMap: bump, bumpScale, roughness: rough, sheen: 0.7, sheenRoughness: 0.7, sheenColor: new THREE.Color(sheen), side: THREE.DoubleSide, envMapIntensity: 0.6 });
+const HOODIE = "#c6c2be", PANTS = "#d8403c";
 const mats = {
   knit: new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, knitDraw("#3F7D68")), bumpMap: canvasTex(256, 256, knitDraw("#808080")), bumpScale: 2, roughness: 0.95, side: THREE.DoubleSide }),
   rib: new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, ribDraw("#386F5C")), bumpMap: canvasTex(256, 256, ribDraw("#808080")), bumpScale: 2.5, roughness: 0.95, side: THREE.DoubleSide }),
   denim: new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, denimDraw("#3B5A85")), roughness: 0.82, side: THREE.DoubleSide }),
   band: new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, denimDraw("#3B5A85", true)), roughness: 0.8, side: THREE.DoubleSide }),
-  body: new THREE.MeshStandardMaterial({ color: "#c9cfda", roughness: 0.55, metalness: 0.0 }),
+  hoodiePanel: physFab(canvasTex(2048, 1024, hoodiePanelDraw(HOODIE, false), false), canvasTex(2048, 1024, hoodiePanelDraw("#808080", true), false, false), HOODIE, "#ffffff", 0.95, 2.5),
+  fleeceTop: physFab(canvasTex(256, 256, fleeceDraw(HOODIE)), canvasTex(256, 256, fleeceDraw("#808080"), true, false), HOODIE, "#ffffff"),
+  fleeceTopRib: physFab(canvasTex(256, 256, fleeceDraw("#bdb9b5", true)), canvasTex(256, 256, fleeceDraw("#808080", true), true, false), HOODIE, "#ffffff", 0.95, 3),
+  pantsMain: physFab(canvasTex(256, 256, fleeceDraw(PANTS)), canvasTex(256, 256, fleeceDraw("#808080"), true, false), PANTS, "#ffb0a0"),
+  pantsRib: physFab(canvasTex(256, 256, fleeceDraw("#cc3a36", true)), canvasTex(256, 256, fleeceDraw("#808080", true), true, false), PANTS, "#ffb0a0", 0.95, 3),
+  cord: new THREE.MeshStandardMaterial({ color: "#cf3b37", roughness: 0.8 }),
+  skin: new THREE.MeshPhysicalMaterial({ color: "#d9b29a", roughness: 0.5, sheen: 0.25, sheenColor: new THREE.Color("#ffd6c0"), clearcoat: 0.04, side: THREE.DoubleSide, envMapIntensity: 0.5 }),
+  hair: new THREE.MeshStandardMaterial({ color: "#5d4633", roughness: 0.75, side: THREE.DoubleSide }),
+  shoe: new THREE.MeshStandardMaterial({ color: "#1c1c1f", roughness: 0.55 }),
+  sole: new THREE.MeshStandardMaterial({ color: "#f1f1ee", roughness: 0.7 }),
+  sock: new THREE.MeshStandardMaterial({ color: "#f3f3f0", roughness: 0.95 }),
 };
 
-let clothMeshes = [], bodyGroup = null;
+let clothMeshes = [], bodyGroup = null, cordMeshes = [];
 function buildMeshes() {
-  for (const m of clothMeshes) scene.remove(m);
-  clothMeshes = [];
+  for (const m of [...clothMeshes, ...cordMeshes]) { scene.remove(m); m.geometry.dispose(); }
+  clothMeshes = []; cordMeshes = [];
   SIM.cl.parts.forEach((part, pi) => {
-    const isJeans = part.verts[0] < SIM.pulloverStart;
     const g = new THREE.BufferGeometry(), n = part.verts.length;
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute("uv", new THREE.BufferAttribute(Float32Array.from(part.uv.flat()), 2));
     const i0 = part.tris[0].flat(), i1 = part.tris[1].flat();
     g.setIndex([...i0, ...i1]); g.addGroup(0, i0.length, 0); g.addGroup(i0.length, i1.length, 1);
-    const mesh = new THREE.Mesh(g, isJeans ? [mats.denim, mats.band] : [mats.knit, mats.rib]);
+    const mesh = new THREE.Mesh(g, part.mats.map((k) => mats[k]));
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.userData.part = part; mesh.renderOrder = pi;
     scene.add(mesh); clothMeshes.push(mesh);
   });
   if (bodyGroup) scene.remove(bodyGroup);
   bodyGroup = new THREE.Group(); scene.add(bodyGroup);
 }
-// Körper jedes Bild neu aus denselben Formen wie die Kollision (etwas kleiner gegen Durchscheinen)
-const sphGeo = new THREE.SphereGeometry(1, 20, 14), SHRINK = 0.007; // Körper etwas schlanker zeichnen als er kollidiert
-function drawBody(body) {
-  for (const m of bodyGroup.children) if (m.geometry !== sphGeo) m.geometry.dispose();
+
+// ---------------------------------------------------------------------------
+// Männliche Figur: glatte Hautoberfläche aus weich verschmolzenen Grundformen
+// (Abstandsfunktion + Surface Nets). Gleiche Maße wie die Kollision, etwas schlanker.
+// ---------------------------------------------------------------------------
+const SHRINK = 0.007, SKIN_H = 0.011, SKIN_K = 0.03;
+function smin(a, b, k) { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }
+function headFrame(body, J) {
+  const P = (k) => [J[k * 3], J[k * 3 + 1], J[k * 3 + 2]], hc = mix(P(7), P(8), 0.5);
+  const up = norm(sub(hc, body.sM)); let fw = norm(perpTo(sub(P(0), hc), up));
+  if (dot(fw, body.fw) < 0.2) fw = norm(perpTo(body.fw, up)); // Rückansicht: Nase unsicher → Rumpfrichtung
+  return { hc, up, fw, lat: cross(up, fw) };
+}
+function buildSkin(body, J) {
+  const P = (k) => [J[k * 3], J[k * 3 + 1], J[k * 3 + 2]], sc = BODY.height / 175;
+  const prims = []; // {t:'c', a, b, ra, rb} | {t:'e', c, ax:[x,y,z], r:[rx,ry,rz]} | {t:'torso'}
+  for (const c of body.cones) if (["neck", "trap", "delt", "upper", "fore", "thigh", "shin"].includes(c.kind)) prims.push({ t: "c", a: c.a, b: c.b, ra: c.ra - SHRINK, rb: c.rb - SHRINK });
+  for (const [w, e, ix, pk, th] of [[15, 13, 19, 17, 21], [16, 14, 20, 18, 22]]) { // Hände: Handfläche + Daumen
+    const tip = mix(mix(P(ix), P(pk), 0.5), P(w), 0.15);
+    prims.push({ t: "c", a: P(w), b: tip, ra: 0.026 * sc, rb: 0.022 * sc });
+    prims.push({ t: "c", a: P(w), b: mix(P(w), P(th), 0.9), ra: 0.013 * sc, rb: 0.009 * sc });
+  }
+  const hf = headFrame(body, J), E = (c, r, ax = [hf.lat, hf.up, hf.fw]) => prims.push({ t: "e", c, ax, r: r.map((v) => v * sc) });
+  E(add(hf.hc, mul(hf.up, 0.012 * sc)), [0.076, 0.104, 0.096]);                                   // Schädel
+  E(add(hf.hc, add(mul(hf.up, -0.055 * sc), mul(hf.fw, 0.03 * sc))), [0.058, 0.048, 0.062]);       // Kiefer
+  E(add(hf.hc, add(mul(hf.up, -0.006 * sc), mul(hf.fw, 0.094 * sc))), [0.012, 0.022, 0.016]);      // Nase
+  for (const sg of [-1, 1]) E(add(hf.hc, mul(hf.lat, sg * 0.074 * sc)), [0.012, 0.03, 0.02]);       // Ohren
+  prims.push({ t: "torso" });
+  // Gitter um alle Formen
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  const grow = (p, r) => { for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], p[i] - r); mx[i] = Math.max(mx[i], p[i] + r); } };
+  const boxes = prims.map((q) => {
+    const b0 = [1e9, 1e9, 1e9], b1 = [-1e9, -1e9, -1e9], g2 = (p, r) => { for (let i = 0; i < 3; i++) { b0[i] = Math.min(b0[i], p[i] - r); b1[i] = Math.max(b1[i], p[i] + r); } };
+    if (q.t === "c") { g2(q.a, q.ra + SKIN_K); g2(q.b, Math.max(q.ra, q.rb) + SKIN_K); }
+    else if (q.t === "e") g2(q.c, Math.max(...q.r) + SKIN_K);
+    else for (let k = 0; k <= TAB_N; k++) { const tf = body.tab[k], t = TAB_T0 + k * TAB_DT; if (t < T_TOP - 0.02 || t > T_END + 0.02) continue; g2(tf.c, Math.max(tf.a, tf.b) + SKIN_K); }
+    grow(b0, 0); grow(b1, 0); return [b0, b1];
+  });
+  const h = SKIN_H, o = mn.map((v) => v - 2 * h), nx = Math.ceil((mx[0] - mn[0]) / h) + 5, ny = Math.ceil((mx[1] - mn[1]) / h) + 5, nz = Math.ceil((mx[2] - mn[2]) / h) + 5;
+  const F = new Float32Array(nx * ny * nz).fill(1);
+  prims.forEach((q, qi) => {
+    const [b0, b1] = boxes[qi];
+    const x0 = Math.max(0, Math.floor((b0[0] - o[0]) / h)), x1 = Math.min(nx - 1, Math.ceil((b1[0] - o[0]) / h));
+    const y0 = Math.max(0, Math.floor((b0[1] - o[1]) / h)), y1 = Math.min(ny - 1, Math.ceil((b1[1] - o[1]) / h));
+    const z0 = Math.max(0, Math.floor((b0[2] - o[2]) / h)), z1 = Math.min(nz - 1, Math.ceil((b1[2] - o[2]) / h));
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = o[0] + x * h, py = o[1] + y * h, pz = o[2] + z * h; let d;
+      if (q.t === "c") {
+        const abx = q.b[0] - q.a[0], aby = q.b[1] - q.a[1], abz = q.b[2] - q.a[2], ab2 = abx * abx + aby * aby + abz * abz;
+        const t = ab2 > 1e-12 ? clamp(((px - q.a[0]) * abx + (py - q.a[1]) * aby + (pz - q.a[2]) * abz) / ab2, 0, 1) : 0;
+        d = Math.hypot(px - q.a[0] - abx * t, py - q.a[1] - aby * t, pz - q.a[2] - abz * t) - lerp(q.ra, q.rb || q.ra, t);
+      } else if (q.t === "e") {
+        const rx = px - q.c[0], ry = py - q.c[1], rz = pz - q.c[2];
+        const u = (rx * q.ax[0][0] + ry * q.ax[0][1] + rz * q.ax[0][2]) / q.r[0], v = (rx * q.ax[1][0] + ry * q.ax[1][1] + rz * q.ax[1][2]) / q.r[1], w = (rx * q.ax[2][0] + ry * q.ax[2][1] + rz * q.ax[2][2]) / q.r[2];
+        const k0 = Math.hypot(u, v, w), k1 = Math.hypot(u / q.r[0], v / q.r[1], w / q.r[2]); d = k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -0.01;
+      } else {
+        const t = ((px - body.sM[0]) * body.dir[0] + (py - body.sM[1]) * body.dir[1] + (pz - body.sM[2]) * body.dir[2]) / body.L, tc = clamp(t, T_TOP, T_END - 0.03), tf = torsoLookup(body, tc);
+        const qx = px - tf.c[0], qy = py - tf.c[1], qz = pz - tf.c[2], u = qx * tf.lat[0] + qy * tf.lat[1] + qz * tf.lat[2], w = qx * tf.fw[0] + qy * tf.fw[1] + qz * tf.fw[2];
+        const a = tf.a - SHRINK, b = tf.b - SHRINK, k0 = Math.hypot(u / a, w / b), k1 = Math.hypot(u / (a * a), w / (b * b)), dr = k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -b;
+        const dz = Math.abs(t - tc) * body.L; d = dz > 0 ? Math.max(dr, dz) : dr; // innerhalb: Ellipsenabstand, darüber/darunter: Kappe
+      }
+      const i = x + nx * (y + ny * z); F[i] = smin(F[i], d, SKIN_K);
+    }
+  });
+  return surfaceNets(F, nx, ny, nz, o, h);
+}
+// Surface Nets: ein Punkt je Zelle mit Vorzeichenwechsel, Vierecke über jede geschnittene Gitterkante
+function surfaceNets(F, nx, ny, nz, o, h) {
+  const id = (x, y, z) => x + nx * (y + ny * z), vIdx = new Int32Array(nx * ny * nz).fill(-1), pos = [], ind = [];
+  const C = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
+  const Ed = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], val = new Float32Array(8);
+  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+    let m = 0;
+    for (let c = 0; c < 8; c++) { const v = F[id(x + C[c][0], y + C[c][1], z + C[c][2])]; val[c] = v; if (v < 0) m |= 1 << c; }
+    if (m === 0 || m === 255) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0;
+    for (const [a, b] of Ed) if (((m >> a) & 1) !== ((m >> b) & 1)) { const t = val[a] / (val[a] - val[b]); sx += C[a][0] + t * (C[b][0] - C[a][0]); sy += C[a][1] + t * (C[b][1] - C[a][1]); sz += C[a][2] + t * (C[b][2] - C[a][2]); n++; }
+    vIdx[id(x, y, z)] = pos.length / 3; pos.push(o[0] + (x + sx / n) * h, o[1] + (y + sy / n) * h, o[2] + (z + sz / n) * h);
+  }
+  const quad = (a, b, c, d, flip) => { const A = vIdx[a], B = vIdx[b], Cc = vIdx[c], D = vIdx[d]; if (A < 0 || B < 0 || Cc < 0 || D < 0) return; if (flip) ind.push(A, B, Cc, A, Cc, D); else ind.push(A, Cc, B, A, D, Cc); };
+  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const v0 = F[id(x, y, z)] < 0;
+    if (x < nx - 1 && y > 0 && z > 0 && v0 !== F[id(x + 1, y, z)] < 0) quad(id(x, y - 1, z - 1), id(x, y, z - 1), id(x, y, z), id(x, y - 1, z), v0);
+    if (y < ny - 1 && x > 0 && z > 0 && v0 !== F[id(x, y + 1, z)] < 0) quad(id(x - 1, y, z - 1), id(x - 1, y, z), id(x, y, z), id(x, y, z - 1), v0);
+    if (z < nz - 1 && x > 0 && y > 0 && v0 !== F[id(x, y, z + 1)] < 0) quad(id(x - 1, y - 1, z), id(x, y - 1, z), id(x, y, z), id(x - 1, y, z), v0);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ind); g.computeVertexNormals();
+  return g;
+}
+const capGeo = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.56), capsGeo = new THREE.CapsuleGeometry(1, 2, 8, 24), cylGeo = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true);
+const SHARED = new Set([capGeo, capsGeo, cylGeo]);
+function placeBasis(mesh, c, X, Y, Z, sx, sy, sz) { // Mesh an Position c mit Achsen X/Y/Z und Skalierung
+  mesh.matrixAutoUpdate = false; mesh.matrix.makeBasis(new THREE.Vector3(...mul(X, sx)), new THREE.Vector3(...mul(Y, sy)), new THREE.Vector3(...mul(Z, sz))); mesh.matrix.setPosition(...c);
+}
+function drawBody(body, J) {
+  for (const m of bodyGroup.children) if (!SHARED.has(m.geometry)) m.geometry.dispose();
   bodyGroup.clear();
-  const addMesh = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; bodyGroup.add(m); return m; };
-  for (const c of body.cones) {
-    if (c.hidden) continue;
-    for (const [p, r] of [[c.a, c.ra], [c.b, c.rb]]) { const s = addMesh(sphGeo, mats.body); s.position.set(...p); s.scale.setScalar(r - SHRINK); }
-    const d = sub(c.b, c.a), L = len(d); if (L < 1e-4) continue;
-    const g = new THREE.CylinderGeometry(c.rb - SHRINK, c.ra - SHRINK, L, 20, 1, true);
-    const m = addMesh(g, mats.body); m.position.set(...mix(c.a, c.b, 0.5));
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...norm(d)));
+  const add3 = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; bodyGroup.add(m); return m; };
+  add3(buildSkin(body, J), mats.skin);
+  const P = (k) => [J[k * 3], J[k * 3 + 1], J[k * 3 + 2]], sc = BODY.height / 175, hf = headFrame(body, J);
+  // Kurze Haare: Kappe über Schädel, nach hinten gekippt
+  const upH = norm(sub(hf.up, mul(hf.fw, 0.32))), fwH = norm(perpTo(hf.fw, upH)), latH = cross(upH, fwH);
+  placeBasis(add3(capGeo, mats.hair), add(hf.hc, mul(hf.up, 0.016 * sc)), latH, upH, fwH, 0.081 * sc, 0.105 * sc, 0.101 * sc);
+  // Socken + Sneaker (schwarz, weiße Sohle)
+  for (const [kn, an, he, ft] of [[25, 27, 29, 31], [26, 28, 30, 32]]) {
+    const shin = norm(sub(P(kn), P(an))), sockR = R(BODY.ankle) + 0.002;
+    placeBasis(add3(cylGeo, mats.sock), add(P(an), mul(shin, 0.05)), norm(perpTo([1, 0, 0], shin)), shin, norm(cross(norm(perpTo([1, 0, 0], shin)), shin)), sockR, 0.13, sockR);
+    const heel = add(P(he), [0, 0.012, 0]), toe = add(P(ft), [0, 0.008, 0]), d = sub(toe, heel), Lf = len(d) + 0.035, fd = norm(d);
+    const side = norm(cross(fd, [0, 1, 0])), up = norm(cross(side, fd)), c = add(mix(heel, toe, 0.5), mul(up, 0.022));
+    placeBasis(add3(capsGeo, mats.shoe), c, side, fd, up, 0.047, Lf / 4, 0.04);
+    placeBasis(add3(capsGeo, mats.sole), sub(c, mul(up, 0.03)), side, fd, up, 0.05, Lf / 4 + 0.004, 0.016);
   }
-  // Rumpf als Loft aus Ellipsenringen
-  const RT = 26, CT = 32, pos = [], idx = [];
-  for (let r = 0; r <= RT; r++) {
-    const t = lerp(-0.04, 1.2, r / RT), tf = torsoFrame(body, t), k = r === RT ? 0.55 : 1; // unten zum Becken hin geschlossen
-    for (let c = 0; c < CT; c++) { const ph = (2 * Math.PI * c) / CT; pos.push(...add(tf.c, add(mul(tf.lat, Math.cos(ph) * (tf.a - SHRINK) * k), mul(tf.fw, Math.sin(ph) * (tf.b - SHRINK) * k)))); }
-  }
-  for (let r = 0; r < RT; r++) for (let c = 0; c < CT; c++) { const a = r * CT + c, b = r * CT + ((c + 1) % CT), d = a + CT, e = b + CT; idx.push(a, d, b, b, d, e); }
-  const ctr = pos.length / 3; pos.push(...add(body.hM, mul(body.dir, 0.06 * BODY.height / 100)));
-  for (let c = 0; c < CT; c++) idx.push(RT * CT + c, ctr, RT * CT + ((c + 1) % CT));
-  const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); tg.setIndex(idx); tg.computeVertexNormals();
-  addMesh(tg, mats.body);
-  const nose = addMesh(sphGeo, mats.body); const hc = body.cones[1].a, H = BODY.height / 100;
-  nose.position.set(...add(hc, mul(body.fw, 0.05 * H))); nose.scale.setScalar(0.018);
 }
 function updateCloth(k) {
   const base = k * SIM.N * 3;
   for (const mesh of clothMeshes) {
-    const part = mesh.userData.part, P = mesh.geometry.attributes.position.array, Nn = mesh.geometry.attributes.normal.array;
-    for (let i = 0; i < part.verts.length; i++) { const s = base + part.verts[i] * 3; P[i * 3] = BAKE.pos[s]; P[i * 3 + 1] = BAKE.pos[s + 1]; P[i * 3 + 2] = BAKE.pos[s + 2]; Nn[i * 3] = BAKE.nrm[s]; Nn[i * 3 + 1] = BAKE.nrm[s + 1]; Nn[i * 3 + 2] = BAKE.nrm[s + 2]; }
+    const part = mesh.userData.part, Pp = mesh.geometry.attributes.position.array, Nn = mesh.geometry.attributes.normal.array;
+    for (let i = 0; i < part.verts.length; i++) { const s = base + part.verts[i] * 3; Pp[i * 3] = BAKE.pos[s]; Pp[i * 3 + 1] = BAKE.pos[s + 1]; Pp[i * 3 + 2] = BAKE.pos[s + 2]; Nn[i * 3] = BAKE.nrm[s]; Nn[i * 3 + 1] = BAKE.nrm[s + 1]; Nn[i * 3 + 2] = BAKE.nrm[s + 2]; }
     mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.attributes.normal.needsUpdate = true;
+  }
+  // Kordeln als Röhren durch die simulierten Punkte
+  for (const m of cordMeshes) { scene.remove(m); m.geometry.dispose(); }
+  cordMeshes = [];
+  for (const nodes of SIM.cords ?? []) {
+    const pts = nodes.map((i) => new THREE.Vector3(BAKE.pos[base + i * 3], BAKE.pos[base + i * 3 + 1], BAKE.pos[base + i * 3 + 2]));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.0035, 8, false), mats.cord);
+    m.castShadow = true; scene.add(m); cordMeshes.push(m);
   }
 }
 
-// Ein Ausgabebild: 3D-Szene + Einblendungen
-function renderFrame(k) {
-  const T = TIMELINE, fb = T.fb(k), J = T.joints(k), body = makeBody(J, BODY), ph = T.phase(k);
-  drawBody(body); updateCloth(k);
-  const H = BODY.height / 100, motion = Math.max(0, k - T.M0) / Math.max(1, T.total - T.M0);
-  const theta = ph < 3 ? lerp(-0.75, -0.45, k / T.M0) : -0.45 + motion * Math.PI * 2, dist = (ph < 3 ? lerp(2.6, 3.0, sm(k / T.M0)) : 3.0) * H / 1.75;
-  const target = new THREE.Vector3(body.hM[0], 0.52 * H, 0);
-  camera.position.set(target.x + Math.sin(theta) * dist, 1.25 * H / 1.75, Math.cos(theta) * dist); camera.lookAt(target);
+// Ausgabe-Einstellungen
+const VIEW = { portrait: true, hud: false, dress: false };
+function outW() { return VIEW.portrait ? 1080 : 1280; }
+function outH() { return VIEW.portrait ? 1920 : 720; }
+function applyFormat() {
+  out.width = outW(); out.height = outH(); renderer.setSize(outW(), outH(), false);
+  camera.aspect = outW() / outH(); camera.fov = VIEW.portrait ? 30 : 35; camera.updateProjectionMatrix();
+}
+function frameOffset() { return VIEW.dress ? 0 : TIMELINE.M0; }
+function outFrames() { return BAKE ? BAKE.frames - frameOffset() : 0; }
+
+// Ein Ausgabebild (k = Bild im Video, ohne Vorbereitung sofern ausgeblendet)
+function renderFrame(kOut) {
+  const T = TIMELINE, k = kOut + frameOffset(), fb = T.fb(k), J = T.joints(k), body = makeBody(J, BODY), ph = T.phase(k);
+  drawBody(body, J); updateCloth(k);
+  const H = BODY.height / 100, Wd = outW(), Ht = outH();
+  const motion = Math.max(0, k - T.M0) / Math.max(1, T.total - T.M0);
+  let theta, dist, camY, target;
+  if (VIEW.portrait) { // ruhige Kamerafahrt von links-vorne nach rechts-vorne, ganze Figur im Bild
+    theta = ph < 3 ? -0.3 : lerp(-0.3, 0.3, sm(motion)); dist = 4.3 * H / 1.75; camY = 1.05 * H / 1.75;
+    target = new THREE.Vector3(body.hM[0], 0.9 * H / 1.75, 0);
+  } else {
+    theta = ph < 3 ? lerp(-0.75, -0.45, k / T.M0) : -0.45 + motion * Math.PI * 2; dist = (ph < 3 ? lerp(2.6, 3.0, sm(k / T.M0)) : 3.0) * H / 1.75; camY = 1.25 * H / 1.75;
+    target = new THREE.Vector3(body.hM[0], 0.52 * H, 0);
+  }
+  camera.position.set(target.x + Math.sin(theta) * dist, camY, Math.cos(theta) * dist); camera.lookAt(target);
   key.target.position.copy(target); key.target.updateMatrixWorld();
   renderer.render(scene, camera);
-  // Zusammensetzen
   octx.drawImage(renderer.domElement, 0, 0);
-  octx.save(); octx.textAlign = "left"; octx.font = "600 26px Space Grotesk, Segoe UI, sans-serif"; octx.fillStyle = "#fff"; octx.textBaseline = "top";
+  if (!VIEW.hud) return;
+  // Einblendungen
+  octx.save(); octx.textAlign = "left"; octx.textBaseline = "top";
   const box = (x, y, w, h) => { octx.fillStyle = "rgba(10,13,18,.62)"; octx.beginPath(); octx.roundRect(x, y, w, h, 10); octx.fill(); };
-  box(20, 20, 520, 78);
-  octx.fillStyle = "#fff"; octx.fillText("Stoffspiegel 3D", 36, 32);
+  box(20, 20, Math.min(560, Wd - 40), 78);
+  octx.font = "600 26px Space Grotesk, Segoe UI, sans-serif"; octx.fillStyle = "#fff"; octx.fillText("Stoffspiegel 3D", 36, 32);
   octx.font = "500 16px Inter, Segoe UI, sans-serif"; octx.fillStyle = "#d8dde6";
-  octx.fillText(`Strickpulli ${SIZES[SIM.sizes.pullover]} · Jeans ${SIZES[SIM.sizes.jeans]} – beste Passform für ${BODY.height} cm / ${BODY.weight} kg`, 36, 66);
-  box(20, 720 - 132, 520, 112);
+  octx.fillText(`${SPEC[OUTFIT.top].name} ${SIZES[SIM.sizes.top]} · ${SPEC[OUTFIT.bottom].name} ${SIZES[SIM.sizes.bottom]} – beste Passform`, 36, 66);
+  box(20, Ht - 132, Math.min(560, Wd - 40), 112);
   octx.font = "500 14px IBM Plex Mono, Menlo, monospace"; octx.fillStyle = "#e9ecf2";
-  ["Schwerkraft g = 9,81 m/s² · Luft ρ = 1,225 kg/m³", "Strick 300 g/m² · B 6·10⁻⁶ N·m · 250/600 N/m", "Jeans 380 g/m² · B 6·10⁻⁵ N·m · 9000 N/m", "600 Schritte/s · Biegung · Reibung · Selbstkollision"].forEach((t, i) => octx.fillText(t, 36, 720 - 118 + i * 24));
-  // Vorlage
-  const th = TRACK.thumbs[Math.round(fb)], iw = 300, ih = iw * TRACK.aspect, ix = 1280 - iw - 20, iy = 20;
-  box(ix - 8, iy - 8, iw + 16, ih + 40); octx.drawImage(th, ix, iy, iw, ih);
-  const I = TRACK.img, f0 = Math.round(fb), L = (kk) => [ix + I[(f0 * 33 + kk) * 3] * iw, iy + I[(f0 * 33 + kk) * 3 + 1] * ih];
-  octx.strokeStyle = "#F0BB2B"; octx.lineWidth = 2;
-  for (const [a, b] of [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]]) { octx.beginPath(); octx.moveTo(...L(a)); octx.lineTo(...L(b)); octx.stroke(); }
-  octx.font = "500 13px Inter, Segoe UI, sans-serif"; octx.fillStyle = "#d8dde6"; octx.fillText("Vorlage: Originalvideo + erkannte Pose", ix, iy + ih + 10);
-  const phase = ["", "1 · Angezogen in T-Pose: Stoff setzt sich unter Schwerkraft", "2 · Körper bewegt sich in die Pose – Kleidung folgt", "3 · Bewegung aus dem Video, Kamera umkreist die Szene"][ph];
-  octx.font = "600 16px Inter, Segoe UI, sans-serif"; const pw = octx.measureText(phase).width + 32;
-  box(1280 - pw - 20, 720 - 56, pw, 36); octx.fillStyle = "#fff"; octx.fillText(phase, 1280 - pw - 4, 720 - 46);
+  ["Schwerkraft g = 9,81 m/s² · Luft ρ = 1,225 kg/m³", "Fleece 340 g/m² · B 2,5·10⁻⁵ N·m", "Gummizug/Bündchen dehnbar bis 60 %", "600 Schritte/s · Biegung · Reibung · Selbstkollision"].forEach((t, i) => octx.fillText(t, 36, Ht - 118 + i * 24));
+  const th = TRACK.thumbs[Math.round(fb)], iw = VIEW.portrait ? 260 : 300, ih = iw * TRACK.aspect, ix = Wd - iw - 20, iy = 20;
+  box(ix - 8, iy - 8, iw + 16, ih + 16); octx.drawImage(th, ix, iy, iw, ih);
   octx.restore();
 }
 
@@ -946,18 +1194,21 @@ function setStatus(t, f) { $("#status").textContent = t; if (f !== undefined) $(
 let playing = false, playStart = 0, rafId = 0;
 function play() {
   if (!BAKE) return; playing = true; playStart = performance.now(); $("#play").textContent = "Pause";
-  const loop = (now) => { if (!playing) return; renderFrame(Math.floor(((now - playStart) / 1000) * FPS) % BAKE.frames); rafId = requestAnimationFrame(loop); };
+  const loop = (now) => { if (!playing) return; renderFrame(Math.floor(((now - playStart) / 1000) * FPS) % outFrames()); rafId = requestAnimationFrame(loop); };
   rafId = requestAnimationFrame(loop);
 }
 function pause() { playing = false; cancelAnimationFrame(rafId); $("#play").textContent = "Abspielen"; }
 async function computeAll() {
   $("#play").disabled = $("#save").disabled = true; pause(); BAKE = null;
   BODY = readBody(); renderResults();
-  const sizes = { pullover: bestSize("pullover")?.size ?? 2, jeans: bestSize("jeans")?.size ?? 2 };
+  Object.assign(OUTFIT, { top: $("#o-top").value, bottom: $("#o-bottom").value });
+  Object.assign(VIEW, { portrait: $("#o-fmt").value === "portrait", hud: $("#o-hud").checked, dress: $("#o-dress").checked });
+  renderResults(); applyFormat();
+  const sizes = { top: bestSize(OUTFIT.top)?.size ?? 2, bottom: bestSize(OUTFIT.bottom)?.size ?? 2 };
   makeTimeline(); setupSim(sizes); buildMeshes();
   setStatus("Berechne Stoffphysik in 3D …", 0.6); await tick();
   await bake();
-  setStatus(`Fertig: ${BAKE.frames} Bilder (${(BAKE.frames / FPS).toFixed(1)} s), ${SIM.N} Stoffpunkte, ${SIM.ca.length} Bedingungen.`, 1);
+  setStatus(`Fertig: ${outFrames()} Bilder (${(outFrames() / FPS).toFixed(1)} s, 30 fps), ${SIM.N} Stoffpunkte, ${SIM.ca.length} Bedingungen.`, 1);
   $("#play").disabled = $("#save").disabled = false;
   renderFrame(0); play();
 }
@@ -969,7 +1220,7 @@ async function exportVideo() {
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data); const done = new Promise((r) => (rec.onstop = r));
   rec.start(250); setStatus("Nehme auf …");
   const t0 = performance.now();
-  await new Promise((r) => { const step = (now) => { const k = Math.floor(((now - t0) / 1000) * FPS); if (k >= BAKE.frames) return r(); renderFrame(k); requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  await new Promise((r) => { const step = (now) => { const k = Math.floor(((now - t0) / 1000) * FPS); if (k >= outFrames()) return r(); renderFrame(k); requestAnimationFrame(step); }; requestAnimationFrame(step); });
   rec.stop(); await done;
   const blob = new Blob(chunks, { type: rec.mimeType || "video/webm" }), ext = (rec.mimeType || "").includes("mp4") ? "mp4" : "webm";
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `stoffspiegel-3d.${ext}`; document.body.append(a); a.click(); a.remove();
@@ -992,14 +1243,14 @@ for (const k of FIELDS) $("#m-" + k).addEventListener("input", () => {
   BODY = readBody(); renderResults();
   if (TRACK) { clearTimeout(recomputeTimer); recomputeTimer = setTimeout(computeAll, 600); }
 });
-$("#pingpong").addEventListener("change", () => TRACK && computeAll());
+for (const id of ["#pingpong", "#o-top", "#o-bottom", "#o-fmt", "#o-hud", "#o-dress"]) $(id).addEventListener("change", () => TRACK && computeAll());
 
 // Startbild
 octx.fillStyle = "#1b212c"; octx.fillRect(0, 0, 1280, 720);
 octx.fillStyle = "#d8dde6"; octx.font = "500 22px Inter, Segoe UI, sans-serif"; octx.textAlign = "center";
-octx.fillText("Video hochladen, um das 3D-Video zu erstellen", 640, 360);
+octx.fillText("Video hochladen, um das 3D-Video zu erstellen", out.width / 2, out.height / 2);
 // Schnittstelle für automatisiertes Rendern (Bild für Bild)
-window.__s3d = { get ready() { return !!BAKE; }, get frames() { return BAKE?.frames ?? 0; }, renderFrame(k) { pause(); renderFrame(k); return out.toDataURL("image/jpeg", 0.92); }, stats: () => ({ N: SIM?.N, C: SIM?.ca.length, sizes: SIM?.sizes }), dbg: () => ({ SIM, BAKE, TIMELINE, makeBody, BODY, torsoFrame, setupSim, substep, bodyWithVel, selfCollide, FAB, torsoLookup }) };
+window.__s3d = { get ready() { return !!BAKE; }, get frames() { return outFrames(); }, renderFrame(k) { pause(); renderFrame(k); return out.toDataURL("image/jpeg", 0.92); }, stats: () => ({ N: SIM?.N, C: SIM?.ca.length, sizes: SIM?.sizes }), dbg: () => ({ buildSkin, TRACK, SIM, BAKE, TIMELINE, makeBody, BODY, torsoFrame, setupSim, substep, bodyWithVel, selfCollide, FAB, torsoLookup }) };
 </script>
 </body>
 </html>
