@@ -163,7 +163,7 @@ const SPEC = {
   hoodie: { name: "Oversized-Hoodie", m: { shoulder: 60, chest: 64, waistF: 63, hem: 61, length: 70, armpit: 28, sleeve: 60, sleeveTop: 25, elbow: 19.5, cuff: 9, rib: 6, neck: 62, hood: 34 },
     step: { shoulder: 2, chest: 3.5, waistF: 3.5, hem: 3.5, length: 1.5, armpit: 0.7, sleeve: 0.8, sleeveTop: 1, elbow: 0.7, cuff: 0.3, rib: 0, neck: 0.5, hood: 0.5 },
     zones: [["Brust", "chest", "chest", 30, 0.18], ["Taille", "waistF", "waist", null, 0.18], ["Oberarm", "sleeveTop", "upperArm", null, 0.18], ["Bündchen", "cuff", "wrist", null, 0.6]] },
-  jogger: { name: "Jogginghose", m: { waist: 36, hip: 54, thigh: 33, knee: 25, hem: 22, cuff: 11, cuffH: 7, inseam: 82, rise: 30, band: 5 },
+  jogger: { name: "Jogginghose", m: { waist: 36, hip: 54, thigh: 33, knee: 25, hem: 22, cuff: 9.5, cuffH: 7, inseam: 82, rise: 30, band: 5 },
     step: { waist: 2, hip: 2.5, thigh: 1.3, knee: 1, hem: 0.7, cuff: 0.4, cuffH: 0, inseam: 0, rise: 0.5, band: 0 },
     zones: [["Bund (Gummizug)", "waist", "waist", null, 0.6], ["Hüfte", "hip", "hip", 8, 0.18], ["Oberschenkel", "thigh", "thigh", 8, 0.18], ["Knöchelbündchen", "cuff", "ankle", null, 0.6]] },
   jeans: { name: "Jeans", m: { waist: 42, hip: 51, thigh: 30, knee: 21, hem: 18.5, inseam: 80, rise: 26 },
@@ -271,13 +271,14 @@ function fillGaps(vals, good) {
   return out;
 }
 
+let TILT_DEG = 0; // herausgerechnete Kameraneigung
 let TRACK = null; // { frames, J: Float32Array(frames*33*3) in Metern, img: normalisiert, thumbs, aspect }
 async function analyze() {
   await ensureLandmarker();
   if (!Number.isFinite(video.duration)) { await new Promise((r) => { const d = () => { if (Number.isFinite(video.duration)) { video.removeEventListener("durationchange", d); r(); } }; video.addEventListener("durationchange", d); video.currentTime = 1e7; setTimeout(r, 4000); }); }
   const dur = Math.min(video.duration, MAX_S), frames = Math.max(2, Math.floor(dur * FPS));
   const W = new Float32Array(frames * 33 * 3), I = new Float32Array(frames * 33 * 3), seen = new Uint8Array(frames), thumbs = [];
-  const tw = 320, th = Math.round(320 * video.videoHeight / video.videoWidth);
+  const tw = 180, th = Math.round(180 * video.videoHeight / video.videoWidth);
   for (let i = 0; i < frames; i++) {
     await seekTo(Math.min(dur - 0.001, i / FPS + 0.0005));
     const tc = document.createElement("canvas"); tc.width = tw; tc.height = th; tc.getContext("2d").drawImage(video, 0, 0, tw, th); thumbs.push(tc);
@@ -317,6 +318,21 @@ async function analyze() {
     const v = new Float32Array(frames); for (let i = 0; i < frames; i++) v[i] = A[(i * 33 + k) * 3 + c];
     const f = gauss(fillGaps(v, seen), A === W ? 2 : 1.5); for (let i = 0; i < frames; i++) A[(i * 33 + k) * 3 + c] = f[i];
   }
+  // Kameraneigung herausrechnen: MediaPipe liefert Koordinaten relativ zur (oft gekippten) Handykamera.
+  // Die mittlere Körperachse (Knöchel → Schultern) über das ganze Video wird senkrecht gestellt.
+  {
+    let ux = 0, uy = 0, uz = 0;
+    for (let i = 0; i < frames; i++) {
+      const g = (k, c) => W[(i * 33 + k) * 3 + c];
+      ux += (g(11, 0) + g(12, 0) - g(27, 0) - g(28, 0)) / 2; uy += (g(11, 1) + g(12, 1) - g(27, 1) - g(28, 1)) / 2; uz += (g(11, 2) + g(12, 2) - g(27, 2) - g(28, 2)) / 2;
+    }
+    const u = norm([ux, uy, uz]), axis = cross(u, [0, 1, 0]), sn = len(axis), cs = u[1];
+    if (sn > 1e-4) {
+      const k = mul(axis, 1 / sn), rot = (v) => add(add(mul(v, cs), mul(cross(k, v), sn)), mul(k, dot(k, v) * (1 - cs))); // Rodrigues
+      for (let i = 0; i < frames * 33; i++) { const r = rot([W[i * 3], W[i * 3 + 1], W[i * 3 + 2]]); W[i * 3] = r[0]; W[i * 3 + 1] = r[1]; W[i * 3 + 2] = r[2]; }
+    }
+    TILT_DEG = (Math.asin(Math.min(1, sn)) * 180) / Math.PI;
+  }
   // Maßstab aus Knochenlängen (unabhängig von der Pose): Rumpf + Oberschenkel + Unterschenkel ≈ 0,781 × Größe
   const H = BODY.height / 100, P = (A, i, k) => [A[(i * 33 + k) * 3], A[(i * 33 + k) * 3 + 1], A[(i * 33 + k) * 3 + 2]];
   const boneSum = (Q) => len(sub(mix(Q(11), Q(12), 0.5), mix(Q(23), Q(24), 0.5))) + (len(sub(Q(23), Q(25))) + len(sub(Q(24), Q(26)))) / 2 + (len(sub(Q(25), Q(27))) + len(sub(Q(26), Q(28)))) / 2;
@@ -341,7 +357,7 @@ async function analyze() {
     const o = (i * 33 + k) * 3;
     J[o] = W[o] * scale + rS[i]; J[o + 1] = W[o + 1] * scale - gS[i]; J[o + 2] = W[o + 2] * scale;
   }
-  TRACK = { frames, J, img: I, thumbs, aspect: th / tw, dur, swaps, seen };
+  TRACK = { frames, J, img: I, thumbs, aspect: th / tw, dur, swaps, seen, tilt: TILT_DEG };
   // Plausibilität: Arme können nicht im Oberkörper stecken (bei verdecktem Arm schätzt die Kamera das oft so).
   // Ellbogen, Handgelenke und Hände werden je Bild aus dem Rumpf geschoben – mit Platz für Armdicke und zwei Stofflagen.
   const ARMPTS = [[13, R(BODY.elbow), []], [14, R(BODY.elbow), []], [15, R(BODY.wrist), [17, 19, 21]], [16, R(BODY.wrist), [18, 20, 22]]];
@@ -351,7 +367,7 @@ async function analyze() {
     for (const [k, r, follow] of ARMPTS) {
       const p = [Ji[k * 3], Ji[k * 3 + 1], Ji[k * 3 + 2]], t = dot(sub(p, body.sM), body.dir) / body.L;
       if (t < 0.03 || t > 1.2) continue;
-      const tf = torsoLookup(body, t), q = sub(p, tf.c), u = dot(q, tf.lat), w = dot(q, tf.fw), m = r + 0.025;
+      const tf = torsoLookup(body, t), q = sub(p, tf.c), u = dot(q, tf.lat), w = dot(q, tf.fw), m = r + 0.045; // Armdicke + Platz für zwei Stofflagen
       const e = Math.hypot(u / (tf.a + m), w / (tf.b + m)); if (e >= 1) continue;
       const sc = 1 / Math.max(e, 0.15), np = add(tf.c, add(add(mul(tf.lat, u * sc), mul(tf.fw, w * sc)), mul(body.dir, dot(q, body.dir))));
       const dlt = sub(np, p); fixes++;
@@ -370,9 +386,15 @@ async function analyze() {
 // ============================================================================
 const G = { TORSO: 1, SHOULDER: 2, NECK: 4, HEAD: 8, ARML: 16, ARMR: 32, LEGL: 64, LEGR: 128, FOOT: 256 };
 const R = (C) => C / (2 * Math.PI) / 100; // Umfang (cm) → Radius (m)
+// Kubische Interpolation (Catmull-Rom) zwischen den Videobildern: stetige Geschwindigkeit, keine
+// Beschleunigungsspitzen an den Bildgrenzen (lineare Interpolation würde die Kleidung 30-mal pro Sekunde rütteln)
 function jointsAt(f) {
-  const T = TRACK, i0 = clamp(Math.floor(f), 0, T.frames - 1), i1 = Math.min(i0 + 1, T.frames - 1), a = clamp(f - i0, 0, 1), out = new Float32Array(99);
-  for (let k = 0; k < 99; k++) out[k] = lerp(T.J[i0 * 99 + k], T.J[i1 * 99 + k], a);
+  const T = TRACK, n = T.frames, i1 = clamp(Math.floor(f), 0, n - 1), i2 = Math.min(i1 + 1, n - 1), i0 = Math.max(i1 - 1, 0), i3 = Math.min(i1 + 2, n - 1);
+  const t = clamp(f - i1, 0, 1), t2 = t * t, t3 = t2 * t, out = new Float32Array(99);
+  for (let k = 0; k < 99; k++) {
+    const p0 = T.J[i0 * 99 + k], p1 = T.J[i1 * 99 + k], p2 = T.J[i2 * 99 + k], p3 = T.J[i3 * 99 + k];
+    out[k] = 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+  }
   return out;
 }
 function torsoProfile(t, B) { // Umfang (cm) entlang Schulter(0) → Hüfte(1)
@@ -406,9 +428,9 @@ function makeBody(J, B, grow = 1) {
   }
   for (const [h, k, a, he, ft, g] of [[23, 25, 27, 29, 31, G.LEGL], [24, 26, 28, 30, 32, G.LEGR]]) {
     kind = "thigh"; cone(P(h), P(k), R(B.thigh), R(B.knee), g); kind = "shin"; cone(P(k), P(a), R(B.calf), R(B.ankle), g);
-    kind = "shoe"; cone(add(P(he), [0, 0.01, 0]), add(P(ft), [0, 0.01, 0]), 0.047, 0.043, G.FOOT); // Schuh
+    kind = "shoe"; cone(add(P(he), [0, 0.006, 0]), add(P(ft), [0, 0.006, 0]), 0.043, 0.04, G.FOOT); // Schuh
   }
-  const body = { sM, hM, dir, L, latT, latB, fw, fsign, cones, B, grow };
+  const body = { sM, hM, dir, L, latT, latB, fw, fsign, cones, B, grow, J };
   body.tab = []; for (let k = 0; k <= TAB_N; k++) body.tab.push(torsoFrame(body, TAB_T0 + k * TAB_DT)); // Querschnitte vorberechnet
   // Steigung der Oberfläche (da/dz): wird der Rumpf nach unten breiter (Taille → Hüfte), trägt er Stoff von unten
   for (let k = 0; k <= TAB_N; k++) { const lo = body.tab[Math.max(0, k - 1)], hi = body.tab[Math.min(TAB_N, k + 1)]; body.tab[k].dadz = (hi.a - lo.a) / (((Math.min(TAB_N, k + 1) - Math.max(0, k - 1)) * TAB_DT) * L); }
@@ -432,7 +454,7 @@ function torsoFrame(body, t) {
 // Kleidung: Schnitt → Partikel, Dreiecke, Bedingungen
 // ============================================================================
 class Cloth {
-  constructor() { this.rest = []; this.init = []; this.mask = []; this.fab = []; this.outer = []; this.tris = []; this.edges = new Map(); this.parts = []; }
+  constructor() { this.rest = []; this.init = []; this.mask = []; this.fab = []; this.outer = []; this.tris = []; this.edges = new Map(); this.parts = []; this.attach = []; this.limb = []; }
   addP(rest, init, mask, fab, outer = 0) { this.rest.push(rest); this.init.push(init); this.mask.push(mask); this.fab.push(fab); this.outer.push(outer); return this.rest.length - 1; }
   con(a, b, type, fab, restLen) { if (a < 0 || b < 0 || a === b) return; const k = a < b ? a + "," + b : b + "," + a; if (!this.edges.has(k)) this.edges.set(k, { a, b, type, fab, restLen }); }
 }
@@ -473,7 +495,7 @@ function holeLoop(rings, r0, r1, c0, h) {
   return loop;
 }
 // Röhre (Ärmel/Bein) an eine Schleife ansetzen; Ruhelage gerade entlang axisR, Startlage entlang Knochenkette
-function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengthCm, radiusAt, mask, fabOf, outer, group, uvTile, mats }) {
+function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengthCm, radiusAt, mask, fabOf, outer, group, uvTile, mats, limbChain = 0 }) {
   const n = loop.length;
   const cR = mul(loop.reduce((s, i) => add(s, cl.rest[i]), [0, 0, 0]), 1 / n);
   const cI = mul(loop.reduce((s, i) => add(s, cl.init[i]), [0, 0, 0]), 1 / n);
@@ -495,6 +517,7 @@ function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengt
       const ct = Math.cos(th[j]), st = Math.sin(th[j]);
       ring.push(cl.addP(add(cRk, add(mul(e1R, ct * rad), mul(e2R, st * rad))), add(cK, add(mul(e1, ct * rI), mul(e2, st * rI))), mask, fabOf(sCm), outer));
     }
+    if (limbChain && sCm > 12) cl.limb.push([ring.slice(), limbChain, rad]); // Ring-Führung: Arm/Bein muss im Ring stecken
     rings.push(ring);
   }
   return addTube(cl, rings, { fabOf: (r) => fabOf(r * lengthCm / (rows - 1)), group: (r) => group(r * lengthCm / (rows - 1)), uvTile, vOf: (r) => r * lengthCm / (rows - 1), mats });
@@ -504,17 +527,17 @@ function buildTop(cl, m, body, style) {
   const hood = style === "hoodie", FM = hood ? "fleece" : "strick", FR = hood ? "fleeceRib" : "rib";
   const B = body.B, torsoCm = TORSO_RATIO * B.height, Cn = 64, Rn = 44, L = m.length, hW = 3, HOLES = [0, Cn / 2];
   const sOf = (r) => (r * L) / (Rn - 1);
-  const neckR = (m.neck ?? 54) / (2 * Math.PI), yokeB = hood ? 13 : 11, armDrop = hood ? -16 : -10;
+  const neckR = (m.neck ?? 54) / (2 * Math.PI), yokeB = hood ? 13 : 11, armDrop = hood ? -16 : -10, Y = hood ? 10 : 4; // Y = Länge der Schulterpartie (cm)
   const shape = (s) => { // Halbachsen in cm
-    if (s <= 4) return [lerp(neckR, m.shoulder / 2, sm(s / 4)), lerp(neckR, yokeB, sm(s / 4))];
-    if (s <= m.armpit) { const a = (2 * m.chest) / ELL_K, t = sm((s - 4) / (m.armpit - 4)); return [lerp(m.shoulder / 2, a, t), lerp(yokeB, a / 1.4, t)]; }
+    if (s <= Y) return [lerp(neckR, m.shoulder / 2, sm(s / Y)), lerp(neckR, yokeB, sm(s / Y))];
+    if (s <= m.armpit) { const a = (2 * m.chest) / ELL_K, t = sm((s - Y) / (m.armpit - Y)); return [lerp(m.shoulder / 2, a, t), lerp(yokeB, a / 1.4, t)]; }
     const waistS = 3 + T_WAIST * torsoCm;
     const C = !hood && s > L - m.rib ? 2 * m.hem : s < waistS ? lerp(2 * m.chest, 2 * m.waistF, (s - m.armpit) / (waistS - m.armpit)) : lerp(2 * m.waistF, 2 * m.hem + 4, (s - waistS) / (L - m.rib - waistS));
     return [C / ELL_K, C / ELL_K / 1.4];
   };
-  const hOff = (s) => (s <= 4 ? lerp(12, 9, s / 4) : s <= m.armpit ? lerp(9, armDrop, (s - 4) / (m.armpit - 4)) : armDrop - (s - m.armpit)); // cm über der Schulterlinie
+  const hOff = (s) => (s <= Y ? lerp(12, 8, s / Y) : s <= m.armpit ? lerp(8, armDrop, (s - Y) / (m.armpit - Y)) : armDrop - (s - m.armpit)); // cm über der Schulterlinie
   const isRib = (s) => !hood && (s < 2 || s > L - m.rib); // Hoodie: Saumband ohne Rippe, Kapuze statt Kragen
-  const rA = Math.round((4 / L) * (Rn - 1)) + 1, rB = Math.round((m.armpit / L) * (Rn - 1));
+  const rA = Math.round(((Y - 1) / L) * (Rn - 1)) + 1, rB = Math.round((m.armpit / L) * (Rn - 1));
   const cd = (c, c0) => { let d = (((c - c0) % Cn) + Cn) % Cn; if (d > Cn / 2) d -= Cn; return d; };
   const hole = (r, c) => r >= rA && r < rB && HOLES.some((c0) => cd(c, c0) >= -hW && cd(c, c0) < hW);
   const inside = (r, c) => r > rA && r < rB && HOLES.some((c0) => Math.abs(cd(c, c0)) < hW);
@@ -540,17 +563,19 @@ function buildTop(cl, m, body, style) {
   // Ärmel: Lochrand bei φ = 0 (rechte Körperseite, +lat) und φ = π (links)
   const P = (k) => [TRACK.J0[k * 3], TRACK.J0[k * 3 + 1], TRACK.J0[k * 3 + 2]];
   const up = mul(body.dir, -1);
+  if (hood) for (const i of rings[0]) cl.attach.push([i, 0, 8]); // Halsausschnitt: schwache Haftung
   for (const [c0, axisR, el, wr, g] of [[0, [1, 0, 0], 14, 16, G.ARMR], [Cn / 2, [-1, 0, 0], 13, 15, G.ARML]]) {
-    const loop = holeLoop(rings, rA, rB, c0, hW);
+    const loop = holeLoop(rings, rA, rB, c0, hW), first = cl.rest.length;
     const wrist = P(wr), fore = norm(sub(wrist, P(el)));
     const B2 = body.B, upperCm = UPPER_ARM * B2.height - 2;
     attachLimb(cl, loop, {
       axisR, e1R: [0, 1, 0], chain: [P(el), wrist, add(wrist, mul(fore, 0.3))], upInit: up, rows: 38, lengthCm: m.sleeve,
       radiusAt: (s) => (s > m.sleeve - m.rib ? 2 * m.cuff : s < upperCm ? lerp(2 * m.sleeveTop, 2 * m.elbow, s / upperCm) : lerp(2 * m.elbow, 2 * m.cuff + 3, (s - upperCm) / (m.sleeve - m.rib - upperCm))) / (2 * Math.PI),
-      startDir: mul(body.latT, c0 === 0 ? 1 : -1),
+      startDir: mul(body.latT, c0 === 0 ? 1 : -1), limbChain: el === 13 ? 1 : 2,
       mask: g | G.SHOULDER | G.TORSO | G.NECK | G.LEGL | G.LEGR, fabOf: (s) => (s > m.sleeve - m.rib ? FR : FM), outer: 1,
       group: (s) => (s > m.sleeve - m.rib ? 1 : 0), uvTile: 5, mats: hood ? ["fleeceTop", "fleeceTopRib"] : ["knit", "rib"],
     });
+    for (let i = first; i < cl.rest.length; i++) if (cl.fab[i] === FR) cl.attach.push([i, el === 13 ? 1 : 2, 12]); // Ärmelbündchen am Unterarm
   }
 }
 // Kapuze: offene Bahn am Halsausschnitt (vorne offen), oben eine Naht, die die beiden Hälften zusammenzieht.
@@ -587,6 +612,7 @@ function buildBottom(cl, m, body, style) {
     rings.push(ring);
   }
   addTube(cl, rings, { fabOf: (r) => (jog && inBand(sOf(r)) ? FR : FM), group: (r) => (inBand(sOf(r)) ? 1 : 0), uvTile: 4, vOf: sOf, mats: jog ? ["pantsMain", "pantsRib"] : ["denim", "band"] });
+  for (let r = 0; r < Rn; r++) if (inBand(sOf(r))) for (const i of rings[r]) cl.attach.push([i, 0, 20]); // Bund: Haftung am Rumpf
   // Schrittnaht: neue Punkte quer von vorne nach hinten in der untersten Reihe
   const last = rings[Rn - 1], front = last[Cn / 4], back = last[(3 * Cn) / 4], seam = [];
   for (let k = 1; k <= 6; k++) { const f = k / 7; seam.push(cl.addP(mix(cl.rest[front], cl.rest[back], f), mix(cl.init[front], cl.init[back], f), mask, FM)); }
@@ -595,14 +621,15 @@ function buildBottom(cl, m, body, style) {
   const P = (k) => [TRACK.J0[k * 3], TRACK.J0[k * 3 + 1], TRACK.J0[k * 3 + 2]];
   const thighCm = THIGH * B.height, Lleg = m.inseam;
   for (const [loop, kn, an, g] of [[rightLoop, 26, 28, G.LEGR], [leftLoop, 25, 27, G.LEGL]]) {
-    const ankle = P(an), shin = norm(sub(ankle, P(kn)));
+    const ankle = P(an), shin = norm(sub(ankle, P(kn))), first = cl.rest.length;
     attachLimb(cl, loop, {
       axisR: [0, -1, 0], e1R: [0, 0, -1], chain: [P(kn), ankle, add(ankle, mul(shin, 0.4))], upInit: body.fw, rows: 44, lengthCm: Lleg,
       radiusAt: (s) => (jog && s > Lleg - m.cuffH ? 2 * m.cuff : s < thighCm - 10 ? lerp(2 * m.thigh + 2, 2 * m.knee, s / (thighCm - 10)) : lerp(2 * m.knee, 2 * m.hem, clamp((s - thighCm + 10) / (Lleg - (jog ? m.cuffH : 0) - thighCm + 10), 0, 1))) / (2 * Math.PI),
-      startDir: body.dir,
+      startDir: body.dir, limbChain: kn === 25 ? 3 : 4,
       mask, fabOf: (s) => (jog && s > Lleg - m.cuffH ? FR : FM), outer: 0,
       group: (s) => (jog ? (s > Lleg - m.cuffH ? 1 : 0) : s > Lleg - 2.5 ? 1 : 0), uvTile: 4, mats: jog ? ["pantsMain", "pantsRib"] : ["denim", "band"],
     });
+    if (jog) for (let i = first; i < cl.rest.length; i++) if (cl.fab[i] === FR) cl.attach.push([i, kn === 25 ? 3 : 4, 20]); // Knöchelbündchen am Unterschenkel
   }
   // Kordeln: zwei frei hängende Schnüre vorne am Gummizug (Masse, Schwerkraft, Pendeln)
   const cords = [];
@@ -665,7 +692,10 @@ function setupSim(sizes) {
   SIM = { cl, N, x, o, v, w, area, nrm, ca, cb, rest, comp, lim, tris, bi, bp, gid, rest3: Float32Array.from(cl.rest.flat()),
     mask: Uint16Array.from(cl.mask), outer: Uint8Array.from(cl.outer),
     mu: Float32Array.from(cl.fab.map((f) => FAB[f].mu)), jeansStart, pulloverStart, sizes, cords,
-    hHead: new Int32Array(1 << 17), hNext: new Int32Array(N) };
+    hHead: new Int32Array(1 << 17), hNext: new Int32Array(N),
+    thread: new Uint8Array(N),
+    limb: cl.limb.map(([ids, chain, rad]) => ({ ids: Int32Array.from(ids), chain, maxD: rad * 0.6 })),
+    att: { idx: Int32Array.from(cl.attach.map((a) => a[0])), bone: Int8Array.from(cl.attach.map((a) => a[1])), k: Float32Array.from(cl.attach.map((a) => a[2])), loc: new Float32Array(cl.attach.length * 3), ready: false } };
 }
 function computeNormals(S, pos, out) {
   out.fill(0); const t = S.tris;
@@ -708,6 +738,23 @@ function selfCollide(S) {
       }
     }
   }
+}
+// Haftung von Gummizügen/Bündchen: Punkt wird in Knochen-Koordinaten gemerkt (Rumpf: t, seitlich, vorne;
+// Arm/Bein: entlang, quer1, quer2) und mit weicher Feder (XPBD) dort gehalten – bildet die starke Haftreibung ab.
+const BONE_SEG = [null, [13, 15], [14, 16], [25, 27], [26, 28]];
+function boneLocal(body, bone, p) {
+  if (bone === 0) { const t = dot(sub(p, body.sM), body.dir) / body.L, tf = torsoLookup(body, t), q = sub(p, tf.c); return [t, dot(q, tf.lat), dot(q, tf.fw)]; }
+  const [i, j] = BONE_SEG[bone], a = [body.J[i * 3], body.J[i * 3 + 1], body.J[i * 3 + 2]], d = norm(sub([body.J[j * 3], body.J[j * 3 + 1], body.J[j * 3 + 2]], a));
+  const e1 = norm(perpTo(body.fw, d)), e2 = cross(d, e1), q = sub(p, a); return [dot(q, d), dot(q, e1), dot(q, e2)];
+}
+function boneWorld(body, bone, l) {
+  if (bone === 0) { const tf = torsoLookup(body, l[0]); return add(tf.c, add(mul(tf.lat, l[1]), mul(tf.fw, l[2]))); }
+  const [i, j] = BONE_SEG[bone], a = [body.J[i * 3], body.J[i * 3 + 1], body.J[i * 3 + 2]], d = norm(sub([body.J[j * 3], body.J[j * 3 + 1], body.J[j * 3 + 2]], a));
+  const e1 = norm(perpTo(body.fw, d)), e2 = cross(d, e1); return add(a, add(add(mul(d, l[0]), mul(e1, l[1])), mul(e2, l[2])));
+}
+function captureAttach(S, body) {
+  const A = S.att; for (let n = 0; n < A.idx.length; n++) { const i = A.idx[n], l = boneLocal(body, A.bone[n], [S.x[i * 3], S.x[i * 3 + 1], S.x[i * 3 + 2]]); A.loc.set(l, n * 3); }
+  A.ready = true;
 }
 function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
   const { N, x, o, v, w, ca, cb, rest, comp, lim, mask, mu } = S;
@@ -786,7 +833,7 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
       }
     }
     for (const cn of body.cones) {
-      if (!(mk & cn.g)) continue;
+      if (!(mk & cn.g) || (S.thread[i] && (cn.g & (G.ARML | G.ARMR | G.LEGL | G.LEGR)))) continue;
       const abx = cn.b[0] - cn.a[0], aby = cn.b[1] - cn.a[1], abz = cn.b[2] - cn.a[2], ab2 = abx * abx + aby * aby + abz * abz;
       let t = ab2 > 1e-12 ? ((px - cn.a[0]) * abx + (py - cn.a[1]) * aby + (pz - cn.a[2]) * abz) / ab2 : 0; t = clamp(t, 0, 1);
       const qx = cn.a[0] + abx * t, qy = cn.a[1] + aby * t, qz = cn.a[2] + abz * t, r = lerp(cn.ra, cn.rb, t) + THICK;
@@ -799,6 +846,36 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
     }
     if (py < 0.003) resolve(0, 1, 0, 0.003 - py, 0, 0, 0); // Boden
     x[j] = px; x[j + 1] = py; x[j + 2] = pz;
+  }
+  // 3a) Haftung der Gummizüge/Bündchen
+  if (S.att.ready) {
+    const A = S.att;
+    for (let n = 0; n < A.idx.length; n++) {
+      const i = A.idx[n], j = i * 3, tg = boneWorld(body, A.bone[n], [A.loc[n * 3], A.loc[n * 3 + 1], A.loc[n * 3 + 2]]);
+      const f = w[i] / (w[i] + 1 / (A.k[n] * dt * dt));
+      x[j] += (tg[0] - x[j]) * f; x[j + 1] += (tg[1] - x[j + 1]) * f; x[j + 2] += (tg[2] - x[j + 2]) * f;
+    }
+  }
+  // 3a') Ärmel-/Hosenbein-Führung: steckt ein Arm in einem Ärmelring, kann der Ringmittelpunkt höchstens
+  //      (Ringradius − Armradius) von der Armachse entfernt sein. Liegt er weiter weg, wurde der Arm zwischen Arm und
+  //      Rumpf herausgequetscht – dann wird der ganze Ring zum Arm geschoben (fädelt wieder ein). Sonst keine Wirkung.
+  {
+    const CH = [null, [11, 13, 15], [12, 14, 16], [23, 25, 27], [24, 26, 28]], Jb = body.J;
+    for (const ring of S.limb) {
+      const ids = ring.ids, n = ids.length, ch = CH[ring.chain]; let cx = 0, cy = 0, cz = 0;
+      for (let q = 0; q < n; q++) { cx += x[ids[q] * 3]; cy += x[ids[q] * 3 + 1]; cz += x[ids[q] * 3 + 2]; }
+      cx /= n; cy /= n; cz /= n; let best = 1e9, bq = null;
+      for (let g = 0; g < 2; g++) {
+        const a = ch[g] * 3, b = ch[g + 1] * 3, abx = Jb[b] - Jb[a], aby = Jb[b + 1] - Jb[a + 1], abz = Jb[b + 2] - Jb[a + 2], ab2 = abx * abx + aby * aby + abz * abz || 1e-9;
+        const tu = ((cx - Jb[a]) * abx + (cy - Jb[a + 1]) * aby + (cz - Jb[a + 2]) * abz) / ab2;
+        if (tu < 0 || tu > 1) continue; // nur quer zum Knochen führen; Überstand hinter Handgelenk/Knöchel bleibt frei
+        const t = tu;
+        const qx = Jb[a] + abx * t, qy = Jb[a + 1] + aby * t, qz = Jb[a + 2] + abz * t, d = Math.hypot(cx - qx, cy - qy, cz - qz);
+        if (d < best) { best = d; bq = [qx - cx, qy - cy, qz - cz]; }
+      }
+      const out = bq && best > ring.maxD; for (let q = 0; q < n; q++) S.thread[ids[q]] = out ? 1 : 0; // ausgefädelt → darf durch den Arm zurückgleiten
+      if (out) { const f = ((best - ring.maxD) / best) * 0.5; for (let q = 0; q < n; q++) { const j = ids[q] * 3; x[j] += bq[0] * f; x[j + 1] += bq[1] * f; x[j + 2] += bq[2] * f; } }
+    }
   }
   // 3b) Dehnungsbegrenzung nach der Kollision: Stoff darf nicht über seine Dehngrenze geweitet werden,
   //     auch wenn Körperteile ihn von mehreren Seiten drücken (sonst rutscht er über Schultern/Hüfte)
@@ -894,6 +971,7 @@ async function bake() {
     if (s % 60 === 0) { setStatus("Ziehe an …", 0.6); await tick(); }
   }
   for (let k = 0; k < frames; k++) {
+    if (k === PRE_FRAMES) captureAttach(S, makeBody(T.joints(k), BODY)); // Stoff hat sich gesetzt → Haftstellen merken
     for (let s = 1; s <= SUB; s++) {
       const body = bodyWithVel(makeBody(T.joints(Math.max(0, k - 1 + s / SUB)), BODY), prevBody, DT);
       substep(S, body, DT, stepCount % 4 === 0, stepCount % 2 === 0); stepCount++; prevBody = body;
@@ -1017,7 +1095,7 @@ function buildMeshes() {
 // Männliche Figur: glatte Hautoberfläche aus weich verschmolzenen Grundformen
 // (Abstandsfunktion + Surface Nets). Gleiche Maße wie die Kollision, etwas schlanker.
 // ---------------------------------------------------------------------------
-const SHRINK = 0.007, SKIN_H = 0.011, SKIN_K = 0.03;
+const SHRINK = 0.009, SKIN_H = 0.011, SKIN_K = 0.02;
 function smin(a, b, k) { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }
 function headFrame(body, J) {
   const P = (k) => [J[k * 3], J[k * 3 + 1], J[k * 3 + 2]], hc = mix(P(7), P(8), 0.5);
