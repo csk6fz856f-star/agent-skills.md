@@ -43,3 +43,23 @@ export {
   studioProfile,
   VISION_PROMPT,
 } from "../../lib/outfit/training";
+export {
+  draftPattern,
+  FIT_LABEL,
+  FITS_FOR,
+  GARMENT_PATTERN_LABEL,
+  optionsFromCut,
+} from "../../lib/pattern/draft";
+export {
+  buildSheet,
+  fabricEstimate,
+  pdfPages,
+  sheetToPdf,
+  sheetToSvg,
+} from "../../lib/pattern/sheet";
+export {
+  MEASUREMENT_LABEL,
+  measurementsFor,
+  SIZES,
+  withCustom,
+} from "../../lib/pattern/sizes";

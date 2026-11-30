@@ -107,6 +107,16 @@ label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
 .wishbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:8px 12px;font-size:13px}
 .wishbar[hidden],section[hidden],.panel[hidden]{display:none}
 .t-shot-wrap[hidden]{display:none}
+label[hidden]{display:none}
+.pat-btn{margin-left:6px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.sheet-preview{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:80vh}
+.sheet-preview svg{display:block;width:100%;height:auto}
+.pieces{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.pieces li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:4px}
+.pieces li:first-child{border-top:0}
+.ok-line{color:var(--ok);font-size:13px}
+.measure-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+details summary{cursor:pointer;font-weight:600;font-size:13px}
 .trained{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .trained li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
 .trained li span{min-width:0;overflow-wrap:anywhere}
@@ -155,6 +165,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     <a href="#real" data-tab="real">Outfits real</a>
     <a href="#outfits" data-tab="outfits">Outfits gezeichnet</a>
     <a href="#logos" data-tab="logos">Logos</a>
+    <a href="#schnitt" data-tab="schnitt">Schnittmuster</a>
     <a href="#profil" data-tab="profil">Profil</a>
   </nav>
 
@@ -213,6 +224,50 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
 
   <main id="views"></main>
 
+  <section id="view-schnitt" hidden>
+    <div class="studio">
+      <div class="sheet-preview" id="pat-preview" role="img" aria-label="Vorschau Schnittbogen"></div>
+      <div class="spec">
+        <form class="panel" id="pat-form">
+          <h2>Schnittmuster erzeugen</h2>
+          <div class="form-grid">
+            <label for="pat-garment">Kleidungsstück<select id="pat-garment"><option value="tshirt">T-Shirt</option><option value="hoodie">Hoodie</option><option value="jogger">Jogger</option><option value="jeans">Jeans</option><option value="muetze">Mütze</option></select></label>
+            <label for="pat-fit">Passform<select id="pat-fit"></select></label>
+            <label for="pat-size">Größe<select id="pat-size"></select></label>
+            <label for="pat-sa">Nahtzugabe<select id="pat-sa"><option value="0.7">0,7 cm (Overlock)</option><option value="1" selected>1 cm</option><option value="1.5">1,5 cm</option></select></label>
+            <label for="pat-length" data-for="tshirt hoodie">Länge<select id="pat-length"><option value="regular">Regulär</option><option value="cropped">Cropped</option><option value="longline">Longline</option></select></label>
+            <label for="pat-zip" data-for="hoodie">Verschluss<select id="pat-zip"><option value="none">ohne (Kängurutasche)</option><option value="full">Reißverschluss</option><option value="half">Half-Zip</option></select></label>
+            <label for="pat-sleeve" data-for="tshirt">Ärmel<select id="pat-sleeve"><option value="short">kurz</option><option value="long">lang</option></select></label>
+            <label for="pat-cuffs" data-for="jogger">Beinabschluss<select id="pat-cuffs"><option value="1">Bündchen</option><option value="0">gerader Saum</option></select></label>
+            <label for="pat-short" data-for="muetze">Form<select id="pat-short"><option value="0">mit Umschlag</option><option value="1">kurz (Watch Cap)</option></select></label>
+            <label for="pat-pocket" data-for="tshirt jogger">Tasche<select id="pat-pocket"><option value="0">ohne</option><option value="1">mit (Brust- bzw. Cargotasche)</option></select></label>
+          </div>
+          <details id="pat-own">
+            <summary>Eigene Körpermaße eintragen (empfohlen)</summary>
+            <p class="note">Leere Felder nehmen den Wert der gewählten Größe. Maße in cm, am Körper gemessen, nicht am Kleidungsstück.</p>
+            <div class="measure-grid" id="pat-measures"></div>
+          </details>
+          <p class="msg" id="pat-msg" aria-live="polite"></p>
+          <div class="row">
+            <button class="primary" type="button" id="pat-pdf">PDF für A4 herunterladen</button>
+            <button type="button" id="pat-svg">SVG 1:1 (Copyshop)</button>
+          </div>
+          <p class="note" id="pat-dl-note"></p>
+        </form>
+        <div class="panel">
+          <h2 id="pat-title"></h2>
+          <span class="note" id="pat-fabric"></span>
+          <ul class="pieces" id="pat-pieces"></ul>
+          <div id="pat-seams"></div>
+          <ul class="note" id="pat-notes" style="margin:0;padding-left:18px;display:grid;gap:4px"></ul>
+        </div>
+        <div class="panel legal" style="padding:12px">
+          <p class="note">Ein vereinfachter Grundschnitt als erster Entwurf. Die Größentabelle sind Richtwerte. Trag eigene Maße ein und näh vor dem Zuschnitt aus gutem Stoff ein Probeteil aus günstigem Stoff, dann Länge und Weite anpassen. Drucke das PDF in Originalgröße (100 %) und prüfe das 10-cm-Quadrat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="view-profil" hidden>
     <div class="split">
       <form class="panel" id="learn">
@@ -253,7 +308,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
 
   // ---------- shared state: one taste profile + saved logos for every studio
   const STUDIO_KEYS = ["kollektion", "real", "outfits", "logos"];
-  const state = { prefs: L.defaultPreferences(), saved: [], wish: {}, wishActive: false, training: { kollektion: [], real: [], outfits: [], logos: [] } };
+  const state = { prefs: L.defaultPreferences(), saved: [], wish: {}, wishActive: false, training: { kollektion: [], real: [], outfits: [], logos: [] }, measures: null, measureKeys: [] };
   const cleanRecord = (r) => {
     if (!r || typeof r !== "object" || typeof r.id !== "string" || !r.signals || typeof r.signals !== "object") return null;
     const num = (o) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([, v]) => typeof v === "number" && isFinite(v)).slice(0, 40));
@@ -273,13 +328,15 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     if (!raw || typeof raw !== "object") return;
     state.prefs = L.normalizePreferences(raw.prefs);
     state.wish = L.sanitizeWish(raw.wish);
+    state.measures = raw.measures && typeof raw.measures === "object" ? L.withCustom(L.measurementsFor("M"), raw.measures).measurements : null;
+    state.measureKeys = Array.isArray(raw.measureKeys) ? raw.measureKeys.filter((k) => typeof k === "string").slice(0, 20) : [];
     state.wishActive = !!raw.wishActive && Object.keys(state.wish).length > 0;
     const tr = raw.training && typeof raw.training === "object" ? raw.training : {};
     state.training = Object.fromEntries(STUDIO_KEYS.map((k) => [k, (Array.isArray(tr[k]) ? tr[k] : []).map(cleanRecord).filter(Boolean).slice(0, 50)]));
     profileCache = {};
     state.saved = Array.isArray(raw.saved) ? raw.saved.filter((x) => x && typeof x.seed === "number" && L.ARCHETYPES.includes(x.archetype)).slice(0, 60) : [];
   };
-  const toRaw = () => ({ prefs: state.prefs, saved: state.saved, wish: state.wish, wishActive: state.wishActive, training: state.training, updatedAt: new Date().toISOString() });
+  const toRaw = () => ({ prefs: state.prefs, saved: state.saved, wish: state.wish, wishActive: state.wishActive, training: state.training, measures: state.measures, measureKeys: state.measureKeys, updatedAt: new Date().toISOString() });
   try { fromRaw(JSON.parse(localStorage.getItem(LKEY) || "null")); } catch (e) {}
 
   let remote = null; // db doc reference once connected
@@ -307,7 +364,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
       const ref = db.collection("data/users/" + uid).doc("studio");
       const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
       remote = ref;
-      if (snap.exists) { fromRaw(snap.data()); refreshAll(); renderWish(); Object.values(views).forEach(renderTraining); }
+      if (snap.exists) { fromRaw(snap.data()); refreshAll(); renderWish(); Object.values(views).forEach(renderTraining); fillMeasures(); if (active === "schnitt") renderPattern(); }
       else persist(); // first visit: move this browser's profile into the account
       setSync(true, "Gespeichert in deinem Claude-Konto, auf allen Geräten gleich");
       ref.onSnapshot((s) => {
@@ -316,6 +373,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
         renderProfile();
         renderWish();
         Object.values(views).forEach(renderTraining);
+        fillMeasures();
       }, () => {});
     } catch (e) { setSync(false, "Nur in diesem Browser gespeichert"); }
   };
@@ -394,7 +452,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
       const it = o.items[g];
       const pat = it.pattern === "uni" ? "Uni" : L.PATTERN_LABEL[it.pattern] + (it.patternColor.hex !== it.color.hex ? " in " + it.patternColor.name : "");
       const corner = it.patternColor.hex !== it.color.hex ? '<i style="background:' + it.patternColor.hex + '"></i>' : "";
-      return '<li class="' + (g === other ? "alt" : "") + '"><span class="sw" style="background:' + it.color.hex + '">' + corner + '</span><div><b>' + esc(L.GARMENT_LABEL[g]) + (g === other ? " (Alternative)" : "") + '</b> · ' + esc(it.cut) +
+      const patBtn = g === "schuhe" ? "" : '<button type="button" class="pat-btn" data-act="pattern" data-garment="' + g + '" data-cut="' + esc(it.cut) + '" aria-label="Schnittmuster für ' + esc(L.GARMENT_LABEL[g]) + '">Schnittmuster</button>';
+      return '<li class="' + (g === other ? "alt" : "") + '"><span class="sw" style="background:' + it.color.hex + '">' + corner + '</span><div><b>' + esc(L.GARMENT_LABEL[g]) + (g === other ? " (Alternative)" : "") + '</b> · ' + esc(it.cut) + patBtn +
         '<small>' + esc(it.color.name) + ' <span class="hex">' + it.color.hex + '</span> · ' + esc(pat) + '</small></div></li>';
     }).join("");
     return '<div class="look-title"><span class="eyebrow">' + new Date(o.createdAt).toLocaleTimeString("de-DE") + ' · Seed ' + o.seed + '</span><h2>' + esc(styleName(o)) + '</h2><span>Palette „' + esc(o.paletteName) + '“ · ' + esc(o.harmony) + '</span></div><ul class="items">' + items + '</ul>';
@@ -607,6 +666,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   });
 
   const onClick = (e, v) => {
+    const patAct = e.target.closest('[data-act="pattern"]');
+    if (patAct) { openPattern(patAct.dataset.garment, patAct.dataset.cut); return; }
     const thumb = e.target.closest(".thumb");
     if (thumb) { show(v, v.items[Number(thumb.dataset.i)]); return; }
     const chip = e.target.closest("[data-group] [data-value]");
@@ -829,8 +890,110 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     const v = views[active]; if (v) next(v);
   });
 
+  // ---------- sewing patterns
+  const PAT_KEYS = Object.keys(L.MEASUREMENT_LABEL);
+  $("pat-size").innerHTML = L.SIZES.map((sz) => '<option' + (sz === "M" ? " selected" : "") + '>' + sz + '</option>').join("");
+  const fillFits = (keep) => {
+    const g = $("pat-garment").value;
+    $("pat-fit").innerHTML = L.FITS_FOR[g].map((f) => '<option value="' + f + '">' + esc(L.FIT_LABEL[f]) + '</option>').join("");
+    if (keep && L.FITS_FOR[g].includes(keep)) $("pat-fit").value = keep;
+    document.querySelectorAll("#pat-form [data-for]").forEach((el) => { el.hidden = !el.dataset.for.split(" ").includes(g); });
+  };
+  const fillMeasures = () => {
+    const base = L.measurementsFor($("pat-size").value);
+    $("pat-measures").innerHTML = PAT_KEYS.map((k) => {
+      const own = state.measures && state.measureKeys.includes(k) ? state.measures[k] : "";
+      return '<label for="pm-' + k + '">' + esc(L.MEASUREMENT_LABEL[k]) + '<input id="pm-' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="0.5" placeholder="' + base[k] + '" value="' + own + '"></label>';
+    }).join("");
+  };
+  const patOptions = () => {
+    const g = $("pat-garment").value;
+    return {
+      garment: g,
+      fit: $("pat-fit").value,
+      length: $("pat-length").value,
+      zip: $("pat-zip").value,
+      sleeve: $("pat-sleeve").value,
+      cuffs: $("pat-cuffs").value === "1",
+      short: $("pat-short").value === "1",
+      pocket: $("pat-pocket").value === "1",
+      seamAllowance: Number($("pat-sa").value),
+    };
+  };
+  const readMeasures = () => {
+    const custom = {};
+    document.querySelectorAll("#pat-measures input").forEach((i) => { if (i.value !== "") custom[i.dataset.k] = i.value; });
+    return { custom, ...L.withCustom(L.measurementsFor($("pat-size").value), custom) };
+  };
+  let current = null;
+  let patNote = "";
+  const renderPattern = () => {
+    const { measurements, rejected, custom } = readMeasures();
+    const opts = patOptions();
+    const p = L.draftPattern(measurements, opts);
+    const sizeLabel = Object.keys(custom).length ? $("pat-size").value + " + eigene Maße" : $("pat-size").value;
+    const sheet = L.buildSheet(p, sizeLabel);
+    current = { p, sheet, sizeLabel };
+    $("pat-preview").innerHTML = L.sheetToSvg(sheet, { preview: true });
+    $("pat-title").textContent = p.title + " · " + sizeLabel;
+    $("pat-fabric").textContent = "Stoff: " + p.fabric + " · Bedarf ca. " + String(L.fabricEstimate(p)).replace(".", ",") + " m bei 140 cm Breite (Bündchenware extra)";
+    $("pat-pieces").innerHTML = p.pieces.map((pc) => '<li><span><b>' + esc(pc.name) + '</b>' + (pc.fabric ? ' <span class="note">(' + esc(pc.fabric) + ')</span>' : "") + '</span><span class="note">' + esc(pc.cut) + '</span></li>').join("");
+    $("pat-seams").innerHTML = p.seams.map((sm) => '<div class="ok-line">✓ ' + esc(sm.name) + ': ' + sm.a.toFixed(1).replace(".", ",") + ' / ' + sm.b.toFixed(1).replace(".", ",") + ' cm</div>').join("");
+    $("pat-notes").innerHTML = p.notes.map((nt) => '<li>' + esc(nt) + '</li>').join("");
+    const pages = L.pdfPages(sheet);
+    $("pat-pdf").textContent = "PDF für A4 herunterladen (" + pages + " Seiten)";
+    const msg = $("pat-msg");
+    msg.className = rejected.length ? "msg warn" : patNote ? "msg ok" : "msg";
+    msg.textContent = rejected.length ? "Unplausible Werte ignoriert: " + rejected.map((k) => L.MEASUREMENT_LABEL[k]).join(", ") + ". Dort gilt die Größentabelle." : patNote;
+  };
+  const saveMeasures = () => {
+    const { measurements, custom, rejected } = readMeasures();
+    state.measures = measurements;
+    state.measureKeys = Object.keys(custom).filter((k) => !rejected.includes(k));
+    persist();
+  };
+  $("pat-garment").addEventListener("change", () => { patNote = ""; fillFits(); renderPattern(); });
+  $("pat-size").addEventListener("change", () => { patNote = ""; fillMeasures(); renderPattern(); });
+  $("pat-form").addEventListener("change", (e) => {
+    patNote = "";
+    if (e.target.id === "pat-garment" || e.target.id === "pat-size") return;
+    if (e.target.closest("#pat-measures")) saveMeasures();
+    renderPattern();
+  });
+  $("pat-form").addEventListener("submit", (e) => e.preventDefault());
+  const openPattern = (garment, cut) => {
+    const o = L.optionsFromCut(garment, cut || "");
+    $("pat-garment").value = garment;
+    fillFits(o.fit);
+    if (o.length) $("pat-length").value = o.length;
+    if (o.zip) $("pat-zip").value = o.zip;
+    $("pat-cuffs").value = o.cuffs === false ? "0" : "1";
+    $("pat-short").value = o.short ? "1" : "0";
+    $("pat-pocket").value = o.pocket ? "1" : "0";
+    patNote = "Übernommen aus dem Outfit: " + (cut || L.GARMENT_PATTERN_LABEL[garment]) + ". Passform und Optionen kannst du hier anpassen.";
+    if (location.hash === "#schnitt") renderPattern();
+    else location.hash = "schnitt";
+  };
+  let downloads = null;
+  const fileBase = () => "colup-" + current.p.garment + "-" + current.p.options.fit + "-" + current.sizeLabel.replace(/[^A-Za-z0-9]+/g, "-").replace(/-+$/, "");
+  const save = async (filename, data) => {
+    const msg = $("pat-msg");
+    if (!downloads) { msg.className = "msg warn"; msg.textContent = "Download ist in dieser Ansicht nicht verfügbar. Öffne das Studio im Browser oder in der Claude-App am Computer."; return; }
+    try {
+      await downloads.save({ filename, data });
+      msg.className = "msg ok"; msg.textContent = filename + " gespeichert.";
+    } catch (err) {
+      msg.className = "msg warn";
+      msg.textContent = err && err.code === "cancelled" ? "Download abgebrochen." : "Download hat nicht geklappt (" + (err && err.code ? err.code : "Fehler") + ").";
+    }
+  };
+  $("pat-pdf").addEventListener("click", () => { if (current) save(fileBase() + ".pdf", L.sheetToPdf(current.sheet)); });
+  $("pat-svg").addEventListener("click", () => { if (current) save(fileBase() + ".svg", L.sheetToSvg(current.sheet)); });
+  fillFits();
+  fillMeasures();
+
   // ---------- tabs + one timer for the visible studio
-  const TABS = ["wunsch", "kollektion", "real", "outfits", "logos", "profil"];
+  const TABS = ["wunsch", "kollektion", "real", "outfits", "logos", "schnitt", "profil"];
   let active = "kollektion";
   let remaining = INTERVAL;
   let paused = false;
@@ -841,6 +1004,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     Object.values(views).forEach((v) => { v.el.hidden = v.key !== active; });
     $("view-profil").hidden = active !== "profil";
     $("view-wunsch").hidden = active !== "wunsch";
+    $("view-schnitt").hidden = active !== "schnitt";
+    if (active === "schnitt") renderPattern();
     $("wishbar").hidden = !state.wishActive || active === "wunsch";
     const v = views[active];
     if (v && !v.items.length) next(v);
@@ -850,7 +1015,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   const updateTimer = () => {
     const v = views[active];
     const idle = !v;
-    $("count").textContent = idle ? (active === "wunsch" ? "Wunsch" : "Profil") : paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("count").textContent = idle ? ({ wunsch: "Wunsch", schnitt: "Schnitt" }[active] || "Profil") : paused ? "Pausiert" : "Neu in " + remaining + " s";
     $("timer").classList.toggle("paused", paused);
     $("timer").classList.toggle("idle", idle);
     $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
@@ -877,6 +1042,10 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
       const caps = await s.limits().catch(() => null);
       imageCaps = caps && caps.images ? caps.images : null;
       if (imageCaps) document.querySelectorAll(".t-shot-wrap").forEach((w) => { w.hidden = false; w.querySelector("input").accept = imageCaps.mediaTypes.join(","); });
+    }, () => {});
+    window.claude.use("downloads").then((d) => {
+      downloads = d;
+      $("pat-dl-note").textContent = d ? "PDF: auf A4 in Originalgröße drucken, an den gestrichelten Rahmen zusammenkleben. SVG: im Copyshop 1:1 auf A0 plotten lassen." : "Download ist in dieser Ansicht nicht verfügbar.";
     }, () => {});
     window.claude.use("desktop").then(async (d) => {
       try { if (d && d.install && (await d.install.state()) === "available") {

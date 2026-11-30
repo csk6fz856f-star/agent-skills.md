@@ -143,6 +143,31 @@ Kosten. Zu jedem Outfit steht in der Galerie ein fertiger englischer
 **Prompt für einen KI-Bildgenerator** (z. B. ChatGPT, Midjourney), wenn du ein
 fotorealistisches Bild willst.
 
+## Schnittmuster zum Nähen
+
+Tab „Schnittmuster“ im COLUP Studio, Knopf „Schnittmuster“ an jedem Teil eines
+Outfits (außer Schuhen) oder im Agenten:
+
+```bash
+pnpm outfit pattern --garment hoodie --fit boxy --length cropped --size M
+pnpm outfit pattern --garment jeans --fit straight --size L
+```
+
+- Kleidungsstücke: T-Shirt (kurz/lang, Brusttasche), Hoodie (ohne/Zip/Half-Zip,
+  Kapuze, Kängurutasche, Bündchen), Jogger (Bündchen oder gerader Saum,
+  Cargotasche), Jeans (Slim, Straight, Tapered, Relaxed, Flared, Wide; Passe,
+  Schlitzbeleg, Bund, Taschen), Mütze (mit Umschlag oder Watch Cap).
+- Größen XS–XXL (Richtwerte in `lib/pattern/sizes.ts`) oder eigene Körpermaße.
+- Jedes Teil mit Nahtzugabe, Nählinie, Fadenlauf, Stoffbruch und Zuschnitt-Angabe.
+  Lange Streifen (Bündchen, Bund) werden als Zuschnitt nach Maß angegeben.
+- Zusammengehörige Nähte werden auf gleiche Länge konstruiert und geprüft
+  (Armkugel/Armloch, Kapuze/Halsausschnitt, Innenbeinnähte); Tests in
+  `lib/pattern/pattern.test.ts`.
+- Ausgabe: PDF auf A4 (in Originalgröße drucken, 10-cm-Prüfquadrat,
+  Seitenraster A1, A2 …) und SVG 1:1 für den Copyshop (A0-Plot).
+- Vereinfachter Grundschnitt: vor dem Zuschnitt aus gutem Stoff ein Probeteil
+  nähen und anpassen.
+
 ## Fotorealistische Bilder (KI-Bildmodell)
 
 Zusätzlich zu den Zeichnungen kann der Agent echte Fotos über die OpenAI
