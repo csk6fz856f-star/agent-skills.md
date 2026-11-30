@@ -1,0 +1,750 @@
+<title>COLUP Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:wght@600&family=Cinzel:wght@600&family=Cormorant+Garamond:wght@600&family=Graduate&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@600;700;800&family=Oswald:wght@700&family=Playfair+Display:wght@600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one studio shell. Tabs pick the generator; every generator shares the
+   stage (left) + spec sheet (right) + proof strip (below) layout and one taste profile */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --sunk:#e4e7ec; --line:#d3d8e0;
+  --fg:#16181d; --muted:#5b6270; --accent:#2b4a9b; --accent-fg:#ffffff; --brand:#7a2335;
+  --ok:#2f7d4f; --warn:#a4561a;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --brand:#e08a9b;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --brand:#e08a9b;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.01em}
+h1 b{color:var(--brand);font-weight:700}
+h2{font-size:17px}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.timer{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.timer .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.timer.paused .dot,.timer.idle .dot{background:var(--warn)}
+.timer .count{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:9ch}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;border-bottom:1px solid var(--line)}
+nav.tabs a{flex:none;font:600 14px var(--body);color:var(--muted);text-decoration:none;padding:9px 14px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none}
+nav.tabs a[aria-current="page"]{color:var(--fg);background:var(--surface);border-color:var(--line);margin-bottom:-1px}
+nav.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{height:3px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width 1s linear}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+button,.chip{font:500 13px var(--body);border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 14px;cursor:pointer}
+button:hover,.chip:hover{border-color:var(--accent)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,.thumb:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+.stage{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage img,.stage canvas,.stage svg{display:block;width:100%;height:auto;max-width:100%}
+.stage img{aspect-ratio:640/840}
+.stage canvas{aspect-ratio:1080/1350;background:var(--sunk)}
+.grounds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.grounds svg{display:block;width:100%;height:auto}
+.spec{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.row,.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.look-title{display:grid;gap:4px}
+.look-title h2{font-size:22px}
+.look-title span{color:var(--muted);font-size:13px}
+.items{list-style:none;margin:0;padding:0;display:grid}
+.items li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.items .alt{opacity:.75}
+.sw{width:28px;height:28px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);position:relative;overflow:hidden}
+.sw i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-top-left-radius:4px}
+.items b{font-weight:600}
+.items small{display:block;color:var(--muted);font-size:12px}
+.hex{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+dt{color:var(--muted)} dd{margin:0}
+.cs{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+.cs i{width:18px;height:18px;border-radius:5px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);display:inline-block}
+.logo-proof{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.logo-proof svg{display:block;width:100%;height:auto}
+textarea,input{width:100%;font:13px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea.prompt{font:12px/1.5 var(--mono);resize:vertical}
+label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+.msg{font-size:13px;color:var(--muted);min-height:1.5em;margin:0}
+.msg.ok{color:var(--ok)} .msg.warn{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:75ch}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.sheet.wide{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.thumb{padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--sunk)}
+.thumb[aria-current="true"]{border-color:var(--accent)}
+.thumb img,.thumb svg{display:block;width:100%;height:auto}
+.thumb img{aspect-ratio:4/5;object-fit:cover}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.shares{display:grid;gap:8px}
+.share{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
+.share .bar{height:8px;border-radius:4px}
+.share .bar i{transition:none}
+.share span:last-child{font:12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.status.synced i{background:var(--ok)}
+.legal{border-left:3px solid var(--warn)}
+.wishbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:8px 12px;font-size:13px}
+.wishbar[hidden],section[hidden]{display:none}
+.wishbar b{font-weight:600}
+.wishbar span{min-width:0;overflow-wrap:anywhere}
+.wishbar a{color:var(--accent);font-weight:600}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.garments{display:grid;gap:8px}
+.garment{display:grid;grid-template-columns:96px 120px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.garment:first-child{border-top:0}
+@media (max-width:640px){.garment{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.garment b{grid-column:1/-1}}
+.colorpick{display:flex;align-items:center;gap:6px}
+.colorpick input[type=checkbox]{width:auto}
+.colorpick input[type=color]{width:42px;height:32px;padding:2px;border-radius:8px}
+select{width:100%;font:13px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.install[hidden]{display:none}
+code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Jeans · Hoodie · Schuhe · Mütze · Jogger · T-Shirt · Logos</div>
+      <h1><b>COLUP</b> Studio</h1>
+      <p>Vier Generatoren, ein Geschmacksprofil. Was du im Profil lernst und welche Logos du dir merkst, gilt in allen Studios.</p>
+    </div>
+    <div class="row">
+    <button class="install" id="install" type="button" hidden>Als Programm installieren</button>
+    <div class="timer" id="timer" role="status" aria-live="off">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="count" id="count">30 s</span>
+      <button id="pause" type="button">Pausieren</button>
+    </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Studios">
+    <a href="#wunsch" data-tab="wunsch">Wunsch</a>
+    <a href="#kollektion" data-tab="kollektion">Kollektion</a>
+    <a href="#real" data-tab="real">Outfits real</a>
+    <a href="#outfits" data-tab="outfits">Outfits gezeichnet</a>
+    <a href="#logos" data-tab="logos">Logos</a>
+    <a href="#profil" data-tab="profil">Profil</a>
+  </nav>
+
+  <div class="wishbar" id="wishbar" hidden><b>Wunsch aktiv:</b><span id="wish-summary"></span><a href="#wunsch">Bearbeiten</a><button type="button" id="wish-off">Ausschalten</button></div>
+
+  <section id="view-wunsch" hidden>
+    <div class="split">
+      <div class="panel">
+        <h2>Beschreibe deinen Wunsch</h2>
+        <p class="note">Schreib so genau du willst: Stil, Farben und Muster pro Teil, Schnitte, Stimmung und das Logo. Was du offen lässt, variieren die Studios weiter.</p>
+        <label for="wish-text">Dein Wunsch
+          <textarea id="wish-text" rows="7" placeholder="z. B. Old Money für den Herbst: navy Hoodie mit Zopfstrick, beige Jogger, weiße Loafer, Mütze in Bordeaux. Logo im Heritage-Stil mit Krone, Unterzeile EST. 2026."></textarea>
+        </label>
+        <div class="row">
+          <button class="primary" type="button" id="wish-parse">Ins Formular übernehmen</button>
+          <button type="button" id="wish-claude" hidden>Mit Claude genauer verstehen</button>
+        </div>
+        <p class="msg" id="wish-msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <h2>So funktioniert es</h2>
+        <ol class="note" style="margin:0;padding-left:18px;display:grid;gap:6px">
+          <li>Wunsch links frei beschreiben und übernehmen. Das Formular darunter füllt sich.</li>
+          <li>Im Formular jedes Feld genau nachjustieren. „frei“ heißt: das Studio entscheidet.</li>
+          <li>„Wunsch aktivieren“ drücken. Alle vier Studios halten sich dann daran, bis du ihn ausschaltest.</li>
+        </ol>
+        <p class="note">Der Wunsch wird mit deinem Profil gespeichert und gilt in allen Studios.</p>
+      </div>
+    </div>
+
+    <form class="panel" id="wish-form" style="margin-top:20px">
+      <h2>Genaue Vorgaben</h2>
+      <div class="form-grid">
+        <label for="wf-style">Stil<select id="wf-style"><option value="">frei</option><option value="oldMoney">Old Money</option><option value="streetwear">Streetwear</option><option value="retro">Retro</option><option value="mix">Mix aus zwei Stilen</option></select></label>
+        <label for="wf-bottom">Hose<select id="wf-bottom"><option value="">frei</option><option value="jeans">Jeans</option><option value="jogger">Jogger</option></select></label>
+        <label for="wf-mood">Stimmung (für den KI-Prompt)<input id="wf-mood" type="text" maxlength="120" placeholder="z. B. herbstlich, Abendlicht"></label>
+      </div>
+      <div class="eyebrow" style="margin-top:6px">Kleidungsstücke</div>
+      <div class="garments" id="wf-garments"></div>
+      <div class="eyebrow" style="margin-top:6px">Logo</div>
+      <div class="form-grid">
+        <label for="wf-arch">Richtung<select id="wf-arch"><option value="">frei</option><option value="maison">Maison</option><option value="heritage">Heritage</option><option value="monogram">Monogramm</option><option value="sport">Sport</option><option value="varsity">Varsity</option></select></label>
+        <label for="wf-emblem">Symbol<select id="wf-emblem"><option value="">frei</option></select></label>
+        <label for="wf-layout">Aufbau<select id="wf-layout"><option value="">frei</option></select></label>
+        <label for="wf-tagline">Unterzeile<input id="wf-tagline" type="text" maxlength="24" placeholder="z. B. EST. 2026"></label>
+        <div><span class="eyebrow">Logofarbe</span><div class="colorpick"><input type="checkbox" id="wf-ink-on" aria-label="Logofarbe festlegen"><input type="color" id="wf-ink" value="#1d2a44" aria-label="Logofarbe"></div></div>
+        <div><span class="eyebrow">Akzentfarbe</span><div class="colorpick"><input type="checkbox" id="wf-accent-on" aria-label="Akzentfarbe festlegen"><input type="color" id="wf-accent" value="#b8955a" aria-label="Akzentfarbe"></div></div>
+      </div>
+      <div class="row">
+        <button class="primary" type="submit">Wunsch aktivieren</button>
+        <button type="button" id="wish-clear">Formular leeren</button>
+      </div>
+      <p class="msg" id="wf-msg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <main id="views"></main>
+
+  <section id="view-profil" hidden>
+    <div class="split">
+      <form class="panel" id="learn">
+        <h2>Geschmack anpassen</h2>
+        <p class="note">Link und Notiz eintragen. Gelesen werden die Wörter im Link und in deiner Notiz, die Notiz zählt doppelt. „kein“, „keine“, „ohne“ zählen als Abneigung. Ganze Webseiten liest der Agent im Repo mit <code>pnpm outfit link</code>.</p>
+        <label for="url">Link<input id="url" type="url" inputmode="url" placeholder="https://www.pinterest.com/pin/…"></label>
+        <label for="note">Notiz<input id="note" type="text" placeholder="z. B. old money, navy und beige, zopfstrick, keine neonfarben"></label>
+        <div class="row"><button class="primary" type="submit">Übernehmen</button><p class="msg" id="learn-msg"></p></div>
+      </form>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Dein Profil</h2><span class="tag" id="prefs-version"></span></div>
+        <div class="shares" id="shares"></div>
+        <div><div class="eyebrow" style="margin-bottom:6px">Farben · Muster · Schnitte</div><div class="tags" id="liked"></div></div>
+        <div><div class="eyebrow" style="margin-bottom:6px">Letzte Links</div><div class="tags" id="links"></div></div>
+        <div class="row">
+          <button id="reset" type="button">Profil zurücksetzen</button>
+          <button id="reset-yes" type="button" hidden>Ja, Profil zurücksetzen</button>
+          <button id="reset-no" type="button" hidden>Abbrechen</button>
+        </div>
+        <span class="status" id="sync"><i aria-hidden="true"></i><span>Verbinde …</span></span>
+      </div>
+    </div>
+    <section class="panel" style="margin-top:20px">
+      <div class="row" style="justify-content:space-between"><h2>Gemerkte Logos</h2><span class="note" id="saved-count"></span></div>
+      <div class="sheet wide" id="saved"></div>
+    </section>
+  </section>
+</div>
+
+<script>/*__OUTFIT_LIB__*/</script>
+<script>
+(() => {
+  const L = window.OutfitLib;
+  const INTERVAL = 30;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const STYLE_ORDER = ["oldMoney", "streetwear", "retro"];
+
+  // ---------- shared state: one taste profile + saved logos for every studio
+  const state = { prefs: L.defaultPreferences(), saved: [], wish: {}, wishActive: false };
+  const LKEY = "colup-studio-state";
+  const fromRaw = (raw) => {
+    if (!raw || typeof raw !== "object") return;
+    state.prefs = L.normalizePreferences(raw.prefs);
+    state.wish = L.sanitizeWish(raw.wish);
+    state.wishActive = !!raw.wishActive && Object.keys(state.wish).length > 0;
+    state.saved = Array.isArray(raw.saved) ? raw.saved.filter((x) => x && typeof x.seed === "number" && L.ARCHETYPES.includes(x.archetype)).slice(0, 60) : [];
+  };
+  const toRaw = () => ({ prefs: state.prefs, saved: state.saved, wish: state.wish, wishActive: state.wishActive, updatedAt: new Date().toISOString() });
+  try { fromRaw(JSON.parse(localStorage.getItem(LKEY) || "null")); } catch (e) {}
+
+  let remote = null; // db doc reference once connected
+  let saveTimer = null;
+  const setSync = (ok, text) => { $("sync").classList.toggle("synced", ok); $("sync").lastElementChild.textContent = text; };
+  const persist = () => {
+    try { localStorage.setItem(LKEY, JSON.stringify(toRaw())); } catch (e) {}
+    if (!remote) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      remote.set(toRaw()).then(
+        () => setSync(true, "Gespeichert in deinem Claude-Konto, auf allen Geräten gleich"),
+        () => setSync(false, "Speichern im Konto fehlgeschlagen, liegt vorerst nur in diesem Browser")
+      );
+    }, 700);
+  };
+  const connect = async () => {
+    setSync(false, "Nur in diesem Browser gespeichert");
+    if (!window.claude || !window.claude.use) return;
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      const uid = user ? await user.id() : null;
+      if (!db || !uid) return;
+      const ref = db.collection("data/users/" + uid).doc("studio");
+      const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
+      remote = ref;
+      if (snap.exists) { fromRaw(snap.data()); refreshAll(); renderWish(); }
+      else persist(); // first visit: move this browser's profile into the account
+      setSync(true, "Gespeichert in deinem Claude-Konto, auf allen Geräten gleich");
+      ref.onSnapshot((s) => {
+        if (!s.exists || s.metadata.hasPendingWrites) return;
+        fromRaw(s.data());
+        renderProfile();
+        renderWish();
+      }, () => {});
+    } catch (e) { setSync(false, "Nur in diesem Browser gespeichert"); }
+  };
+
+  // ---------- generation
+  let tick = 0;
+  let styleFilter = "auto";
+  let logoType = "auto";
+  let lockedLogo = null;
+  let savedCursor = 0;
+  const feederRequest = (n) => {
+    const styles = ["oldMoney", "streetwear", "retro", "mix"];
+    const top = L.describePreferences(state.prefs).topColors;
+    return {
+      type: "outfit",
+      style: styleFilter !== "auto" ? styleFilter : (n % 5 === 4 ? undefined : styles[n % styles.length]),
+      focus: L.GARMENTS[n % L.GARMENTS.length],
+      bottom: n % 2 === 0 ? "jeans" : "jogger",
+      colorHint: top.length > 0 && n % 3 === 0 ? top[n % top.length] : undefined,
+    };
+  };
+  const logoFromRef = (r) => L.generateLogo({ archetype: r.archetype, seed: r.seed, now: new Date(r.createdAt || Date.now()) });
+  const activeWish = () => (state.wishActive ? state.wish : null);
+  const newLogo = () => {
+    const w = activeWish();
+    if (w && w.logo && Object.keys(w.logo).length) {
+      const a = w.logo.archetype || (logoType !== "auto" && logoType !== "saved" ? logoType : undefined);
+      return L.generateLogo({ archetype: a, overrides: w.logo });
+    }
+    if (logoType === "saved" && state.saved.length) return logoFromRef(state.saved[savedCursor++ % state.saved.length]);
+    return L.generateLogo(logoType === "auto" || logoType === "saved" ? {} : { archetype: logoType });
+  };
+  const newOutfit = (override) => {
+    const w = activeWish();
+    const req = Object.assign(feederRequest(tick++), w ? L.wishRequest(w) : {}, override || {});
+    const o = L.generateOutfit(req, state.prefs);
+    return w ? L.applyWish(o, w) : o;
+  };
+  const styleName = (o) => o.fusionWith ? L.STYLE_DEFS[o.style].label + " × " + L.STYLE_DEFS[o.fusionWith].label : L.STYLE_DEFS[o.style].label;
+  const isSaved = (logo) => state.saved.some((s) => s.seed === logo.seed && s.archetype === logo.archetype);
+
+  // ---------- shared building blocks
+  const thumbCanvas = document.createElement("canvas");
+  thumbCanvas.width = 216; thumbCanvas.height = 270;
+  const thumbUrl = (src) => { try { thumbCanvas.getContext("2d").drawImage(src, 0, 0, 216, 270); return thumbCanvas.toDataURL("image/jpeg", 0.82); } catch (e) { return ""; } };
+  const loadSvg = (svg) => new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(undefined);
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+  const makePrints = async (o, logo) => {
+    const label = logo.seed % 2 ? logo.colors.light : logo.colors.ink;
+    const on = (hex) => loadSvg(L.renderLogoSvg(logo, "hell", { onColor: hex }));
+    const [hoodie, tshirt, jogger, muetze] = await Promise.all([
+      on(o.items.hoodie.color.hex), on(o.items.tshirt.color.hex),
+      o.bottom === "jogger" ? on(o.items.jogger.color.hex) : Promise.resolve(undefined), on(label),
+    ]);
+    return { hoodie, tshirt, jogger, muetze, labelColor: label };
+  };
+  const outfitInfo = (o) => {
+    const other = o.bottom === "jeans" ? "jogger" : "jeans";
+    const order = ["muetze", "hoodie", "tshirt", o.bottom, "schuhe", other];
+    const items = order.map((g) => {
+      const it = o.items[g];
+      const pat = it.pattern === "uni" ? "Uni" : L.PATTERN_LABEL[it.pattern] + (it.patternColor.hex !== it.color.hex ? " in " + it.patternColor.name : "");
+      const corner = it.patternColor.hex !== it.color.hex ? '<i style="background:' + it.patternColor.hex + '"></i>' : "";
+      return '<li class="' + (g === other ? "alt" : "") + '"><span class="sw" style="background:' + it.color.hex + '">' + corner + '</span><div><b>' + esc(L.GARMENT_LABEL[g]) + (g === other ? " (Alternative)" : "") + '</b> · ' + esc(it.cut) +
+        '<small>' + esc(it.color.name) + ' <span class="hex">' + it.color.hex + '</span> · ' + esc(pat) + '</small></div></li>';
+    }).join("");
+    return '<div class="look-title"><span class="eyebrow">' + new Date(o.createdAt).toLocaleTimeString("de-DE") + ' · Seed ' + o.seed + '</span><h2>' + esc(styleName(o)) + '</h2><span>Palette „' + esc(o.paletteName) + '“ · ' + esc(o.harmony) + '</span></div><ul class="items">' + items + '</ul>';
+  };
+  const logoInfo = (logo) => {
+    const d = L.describeLogo(logo);
+    return '<dl><dt>Richtung</dt><dd>' + esc(d.title) + '</dd><dt>Angelehnt an</dt><dd>' + esc(d.inspiration) + '</dd><dt>Schrift</dt><dd>' + esc(d.font) + '</dd><dt>Farben</dt><dd>' +
+      d.colors.map((c) => '<span class="cs"><i style="background:' + c.hex + '"></i>' + esc(c.name) + ' <span class="hex">' + c.hex + '</span></span>').join("") + '</dd><dt>Unterzeile</dt><dd>' + esc(logo.tagline) + '</dd></dl>';
+  };
+  const chipRow = (group, items, current) => '<div class="controls" role="group" data-group="' + group + '">' +
+    items.map(([v, t]) => '<button class="chip" type="button" data-value="' + v + '" aria-pressed="' + (v === current) + '">' + t + '</button>').join("") + '</div>';
+  const STYLE_CHIPS = [["auto", "Nach Profil"], ["oldMoney", "Old Money"], ["streetwear", "Streetwear"], ["retro", "Retro"], ["mix", "Mix"]];
+  const LOGO_CHIPS = [["auto", "Alle Logos"], ["saved", "Gemerkte"], ["maison", "Maison"], ["heritage", "Heritage"], ["monogram", "Monogramm"], ["sport", "Sport"], ["varsity", "Varsity"]];
+
+  // ---------- the four studios
+  const studios = {
+    kollektion: {
+      label: "Kollektion",
+      media: '<canvas width="1080" height="1350" role="img" aria-label="Outfit mit COLUP-Logo"></canvas>',
+      make() { const logo = lockedLogo || newLogo(); return { outfit: newOutfit(), logo }; },
+      render(item, v) {
+        const cv = v.media.querySelector("canvas");
+        const token = (v.token = (v.token || 0) + 1);
+        makePrints(item.outfit, item.logo).then((prints) => {
+          const off = document.createElement("canvas");
+          L.renderOutfitPhoto(off, item.outfit, prints);
+          if (!item.thumb) { item.thumb = thumbUrl(off); renderHistory(v); }
+          if (token !== v.token) return;
+          cv.width = off.width; cv.height = off.height;
+          cv.getContext("2d").drawImage(off, 0, 0);
+        });
+        v.info.innerHTML = outfitInfo(item.outfit);
+        v.extra.innerHTML = '<div class="row" style="justify-content:space-between"><span class="eyebrow">Logo dieses Looks</span><span class="note">' + esc(L.describeLogo(item.logo).title) + '</span></div><div class="logo-proof">' + L.renderLogoSvg(item.logo, "hell") + '</div>' +
+          '<div class="row"><button type="button" data-act="save-logo"' + (isSaved(item.logo) ? " disabled" : "") + '>' + (isSaved(item.logo) ? "Logo gemerkt ✓" : "Logo merken") + '</button>' +
+          '<button class="chip" type="button" data-act="lock" aria-pressed="' + !!lockedLogo + '">Logo behalten</button></div>' +
+          '<p class="note">Auf der Kleidung erscheint das Logo in einer Ersatzschrift; oben siehst du es in der echten Schrift.</p>';
+        v.prompt.value = item.outfit.imagePrompt;
+      },
+      thumb(item) { return item.thumb ? '<img src="' + item.thumb + '" alt="">' : ""; },
+      controls() { return '<div class="eyebrow">Logos</div>' + chipRow("logo", LOGO_CHIPS, logoType) + '<div class="eyebrow">Stil</div>' + chipRow("style", STYLE_CHIPS, styleFilter); },
+      logoOf(item) { return item.logo; },
+    },
+    real: {
+      label: "Outfits real",
+      media: '<canvas width="1080" height="1350" role="img" aria-label="Realistisches Outfit"></canvas>',
+      make() { return { outfit: newOutfit() }; },
+      render(item, v) {
+        const cv = v.media.querySelector("canvas");
+        L.renderOutfitPhoto(cv, item.outfit);
+        if (!item.thumb) item.thumb = thumbUrl(cv);
+        v.info.innerHTML = outfitInfo(item.outfit);
+        v.prompt.value = item.outfit.imagePrompt;
+      },
+      thumb(item) { return item.thumb ? '<img src="' + item.thumb + '" alt="">' : ""; },
+      controls() { return '<div class="eyebrow">Stil</div>' + chipRow("style", STYLE_CHIPS, styleFilter); },
+    },
+    outfits: {
+      label: "Outfits gezeichnet",
+      media: '<img alt="Gezeichnetes Outfit">',
+      make() { const o = newOutfit(); return { outfit: o, url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(L.renderOutfitSvg(o)) }; },
+      render(item, v) {
+        v.media.querySelector("img").src = item.url;
+        v.info.innerHTML = outfitInfo(item.outfit);
+        v.prompt.value = item.outfit.imagePrompt;
+      },
+      thumb(item) { return '<img src="' + item.url + '" alt="">'; },
+      controls() { return '<div class="eyebrow">Stil</div>' + chipRow("style", STYLE_CHIPS, styleFilter); },
+    },
+    logos: {
+      label: "Logos",
+      media: '<div class="main"></div><div class="grounds"></div>',
+      make() { return { logo: newLogo() }; },
+      render(item, v) {
+        v.media.querySelector(".main").innerHTML = L.renderLogoSvg(item.logo, "hell");
+        v.media.querySelector(".grounds").innerHTML = L.renderLogoSvg(item.logo, "dunkel") + L.renderLogoSvg(item.logo, "farbe");
+        v.info.innerHTML = '<div class="look-title"><span class="eyebrow">' + new Date(item.logo.createdAt).toLocaleTimeString("de-DE") + ' · Seed ' + item.logo.seed + '</span><h2>COLUP · ' + esc(L.ARCHETYPE_INFO[item.logo.archetype].label) + '</h2></div>' + logoInfo(item.logo);
+        v.extra.innerHTML = '<div class="row"><button class="primary" type="button" data-act="save-logo"' + (isSaved(item.logo) ? " disabled" : "") + '>' + (isSaved(item.logo) ? "Gemerkt ✓" : "Logo merken") + '</button><button type="button" data-act="copy-svg">SVG-Code kopieren</button></div>' +
+          '<div class="panel legal" style="padding:12px"><p class="note">Die Logos übernehmen nur die Bildsprache bekannter Modehäuser, keine geschützten Zeichen. Prüfe vor geschäftlicher Nutzung, ob „COLUP“ schon eingetragen ist: tmdn.org/tmview oder register.dpma.de.</p></div>';
+      },
+      thumb(item) { return L.renderLogoSvg(item.logo, "hell"); },
+      controls() { return '<div class="eyebrow">Richtung</div>' + chipRow("logo", LOGO_CHIPS, logoType); },
+      logoOf(item) { return item.logo; },
+      noPrompt: true,
+    },
+  };
+
+  const views = {};
+  const buildView = (key) => {
+    const s = studios[key];
+    const el = document.createElement("section");
+    el.id = "view-" + key;
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="studio"><figure class="stage"><div class="media">' + s.media + '</div><div class="bar"><i></i></div></figure>' +
+      '<div class="spec"><div class="panel info"></div><div class="panel extra"' + (key === "real" || key === "outfits" ? " hidden" : "") + '></div>' +
+      '<div class="panel ctl"></div>' +
+      (s.noPrompt ? "" : '<div class="panel"><label>Prompt für einen KI-Bildgenerator (fotorealistisch)<textarea class="prompt" rows="5" readonly></textarea></label><div class="row"><button type="button" data-act="copy-prompt">Prompt kopieren</button></div></div>') +
+      '<p class="msg" aria-live="polite"></p></div></div>' +
+      '<section class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2>Verlauf</h2><span class="note">Antippen zum Ansehen</span></div><div class="sheet' + (key === "logos" ? " wide" : "") + ' history"></div></section>';
+    $("views").appendChild(el);
+    const v = { key, el, s, items: [], shown: null,
+      media: el.querySelector(".media"), info: el.querySelector(".info"), extra: el.querySelector(".extra"),
+      ctl: el.querySelector(".ctl"), prompt: el.querySelector(".prompt") || { value: "" }, msg: el.querySelector(".msg"),
+      bar: el.querySelector(".bar i"), history: el.querySelector(".history") };
+    v.ctl.innerHTML = s.controls() + '<div class="row"><button class="primary" type="button" data-act="next">Neu jetzt</button></div>';
+    el.addEventListener("click", (e) => onClick(e, v));
+    views[key] = v;
+  };
+
+  const show = (v, item) => { v.shown = item; v.s.render(item, v); v.msg.textContent = ""; renderHistory(v); };
+  const renderHistory = (v) => {
+    v.history.innerHTML = v.items.map((it, i) => '<button class="thumb" type="button" data-i="' + i + '" aria-current="' + (it === v.shown) + '" aria-label="Ansehen">' + v.s.thumb(it) + '</button>').join("");
+  };
+  const next = (v) => {
+    const item = v.s.make();
+    v.items.unshift(item);
+    v.items = v.items.slice(0, 24);
+    show(v, item);
+    remaining = INTERVAL;
+    updateTimer();
+  };
+  const refreshControls = () => Object.values(views).forEach((v) => {
+    v.ctl.querySelectorAll("[data-group]").forEach((g) => g.querySelectorAll("[data-value]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.value === (g.dataset.group === "style" ? styleFilter : logoType)))));
+  });
+
+  const onClick = (e, v) => {
+    const thumb = e.target.closest(".thumb");
+    if (thumb) { show(v, v.items[Number(thumb.dataset.i)]); return; }
+    const chip = e.target.closest("[data-group] [data-value]");
+    if (chip) {
+      const group = chip.closest("[data-group]").dataset.group;
+      if (group === "style") styleFilter = chip.dataset.value;
+      else {
+        logoType = chip.dataset.value; lockedLogo = null;
+        if (logoType === "saved" && !state.saved.length) { v.msg.className = "msg warn"; v.msg.textContent = "Noch keine Logos gemerkt. Bis dahin kommen zufällige Logos."; }
+      }
+      refreshControls();
+      next(v);
+      return;
+    }
+    const act = e.target.closest("[data-act]");
+    if (!act) return;
+    const a = act.dataset.act;
+    if (a === "next") next(v);
+    if (a === "copy-prompt") copy(v, v.prompt.value, "Prompt kopiert.");
+    if (a === "copy-svg" && v.shown) copy(v, L.renderLogoSvg(v.shown.logo, "hell"), "SVG kopiert. Die Schrift " + v.shown.logo.font.label + " gibt es kostenlos bei Google Fonts.");
+    if (a === "save-logo" && v.shown) {
+      const logo = v.s.logoOf(v.shown);
+      if (!isSaved(logo)) { state.saved.unshift({ seed: logo.seed, archetype: logo.archetype, createdAt: logo.createdAt }); state.saved = state.saved.slice(0, 60); persist(); renderProfile(); }
+      show(v, v.shown);
+      v.msg.className = "msg ok"; v.msg.textContent = "Gemerkt. Alle gemerkten Logos stehen im Tab Profil und als „Gemerkte“ in der Kollektion.";
+    }
+    if (a === "lock" && v.shown) {
+      lockedLogo = lockedLogo ? null : v.shown.logo;
+      act.setAttribute("aria-pressed", String(!!lockedLogo));
+      v.msg.className = "msg"; v.msg.textContent = lockedLogo ? "Logo bleibt, die Outfits wechseln weiter." : "Logos wechseln wieder mit.";
+    }
+  };
+  const copy = (v, text, ok) => {
+    const fail = () => { v.msg.className = "msg warn"; v.msg.textContent = "Kopieren ging hier nicht. Seed notieren, dann lässt sich alles neu erzeugen."; };
+    try { navigator.clipboard.writeText(text).then(() => { v.msg.className = "msg ok"; v.msg.textContent = ok; }, fail); } catch (e) { fail(); }
+  };
+
+  // ---------- profile tab
+  const renderProfile = () => {
+    const p = state.prefs;
+    const total = STYLE_ORDER.reduce((s, k) => s + p.styles[k], 0);
+    $("shares").innerHTML = STYLE_ORDER.map((k) => {
+      const pct = Math.round((p.styles[k] / total) * 100);
+      return '<div class="share"><span>' + L.STYLE_DEFS[k].label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + pct + ' %</span></div>';
+    }).join("");
+    const d = L.describePreferences(p);
+    const liked = [].concat(d.topColors, d.topPatterns, d.topCuts);
+    $("liked").innerHTML = liked.length ? liked.map((t) => '<span class="tag">' + esc(t) + '</span>').join("") : '<span class="note">Noch nichts gelernt. Schick einen Link mit Notiz.</span>';
+    const links = p.links.slice(-5).reverse();
+    $("links").innerHTML = links.length ? links.map((l) => '<span class="tag">' + esc(l.note || l.title || l.url) + '</span>').join("") : '<span class="note">Noch keine.</span>';
+    $("prefs-version").textContent = "Version " + d.version + " · " + d.links + " Link(s)";
+    const favs = state.saved.map(logoFromRef);
+    $("saved").innerHTML = favs.length ? favs.map((l, i) => '<button class="thumb" type="button" data-i="' + i + '" aria-label="Logo ansehen">' + L.renderLogoSvg(l, "hell") + '</button>').join("") : '<p class="note">Noch nichts gemerkt. Tippe bei einem Logo auf „Logo merken“.</p>';
+    $("saved-count").textContent = favs.length ? favs.length + " gemerkt" : "";
+  };
+  const refreshAll = () => { renderProfile(); refreshControls(); };
+
+  $("learn").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = $("url").value.trim();
+    const note = $("note").value.trim();
+    const msg = $("learn-msg");
+    if (!url && !note) { msg.className = "msg warn"; msg.textContent = "Trag einen Link oder eine Notiz ein."; return; }
+    const signals = L.extractSignals({ url: url || "", note });
+    if (!L.hasSignals(signals)) { msg.className = "msg warn"; msg.textContent = "Keine Stil-Hinweise erkannt. Nenne in der Notiz z. B. Stil, Farbe, Muster oder Schnitt."; return; }
+    state.prefs = L.applySignals(state.prefs, { url: url || "notiz", note: note || undefined, addedAt: new Date().toISOString(), signals });
+    persist();
+    renderProfile();
+    msg.className = "msg ok";
+    msg.textContent = "Profil aktualisiert (Version " + state.prefs.version + "). Gilt ab dem nächsten Look in allen Studios.";
+    $("url").value = ""; $("note").value = "";
+  });
+  $("saved").addEventListener("click", (e) => {
+    const b = e.target.closest(".thumb"); if (!b) return;
+    const logo = logoFromRef(state.saved[Number(b.dataset.i)]);
+    const v = views.logos;
+    const item = { logo };
+    v.items.unshift(item);
+    location.hash = "logos";
+    show(v, item);
+  });
+  $("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-yes").hidden = false; $("reset-no").hidden = false; });
+  $("reset-no").addEventListener("click", () => { $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true; });
+  $("reset-yes").addEventListener("click", () => {
+    state.prefs = L.defaultPreferences(); persist(); renderProfile();
+    $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true;
+    $("learn-msg").className = "msg ok"; $("learn-msg").textContent = "Profil zurückgesetzt. Gemerkte Logos bleiben.";
+  });
+
+  // ---------- wish tab: free text -> exact form -> all studios
+  const GARMENT_ROWS = [["hoodie", "Hoodie"], ["tshirt", "T-Shirt"], ["jeans", "Jeans"], ["jogger", "Jogger"], ["schuhe", "Schuhe"], ["muetze", "Mütze"]];
+  const PATTERN_KEYS = Object.keys(L.PATTERN_LABEL);
+  const cutsFor = (g) => [...new Set(["oldMoney", "streetwear", "retro"].flatMap((s) => L.STYLE_DEFS[s].cuts[g]))];
+  $("wf-garments").innerHTML = GARMENT_ROWS.map(([g, label]) =>
+    '<div class="garment"><b>' + label + '</b>' +
+    '<div class="colorpick"><input type="checkbox" id="wf-' + g + '-con" aria-label="Farbe ' + label + ' festlegen"><input type="color" id="wf-' + g + '-color" value="#888888" aria-label="Farbe ' + label + '"></div>' +
+    '<select id="wf-' + g + '-pattern" aria-label="Muster ' + label + '"><option value="">Muster frei</option>' + PATTERN_KEYS.map((p) => '<option value="' + p + '">' + esc(L.PATTERN_LABEL[p]) + '</option>').join("") + '</select>' +
+    '<input id="wf-' + g + '-cut" type="text" maxlength="40" list="wf-' + g + '-cuts" placeholder="Schnitt frei" aria-label="Schnitt ' + label + '"><datalist id="wf-' + g + '-cuts">' + cutsFor(g).map((c) => '<option value="' + esc(c) + '"></option>').join("") + '</datalist>' +
+    '</div>').join("");
+  const fillLogoSelects = () => {
+    const a = $("wf-arch").value;
+    const opts = a ? L.logoOptions(a) : { emblems: [], layouts: [] };
+    const keepE = $("wf-emblem").value, keepL = $("wf-layout").value;
+    $("wf-emblem").innerHTML = '<option value="">frei</option>' + opts.emblems.map((e) => '<option value="' + e + '">' + esc(e) + '</option>').join("");
+    $("wf-layout").innerHTML = '<option value="">frei</option>' + opts.layouts.map((e) => '<option value="' + e + '">' + esc(e) + '</option>').join("");
+    if (opts.emblems.includes(keepE)) $("wf-emblem").value = keepE;
+    if (opts.layouts.includes(keepL)) $("wf-layout").value = keepL;
+  };
+  $("wf-arch").addEventListener("change", fillLogoSelects);
+  const formNames = {}; // colour names for the hex values now in the form
+  const wishToForm = (w) => {
+    $("wf-style").value = w.style || "";
+    $("wf-bottom").value = w.bottom || "";
+    $("wf-mood").value = w.mood || "";
+    GARMENT_ROWS.forEach(([g]) => {
+      const it = (w.items && w.items[g]) || {};
+      $("wf-" + g + "-con").checked = !!it.color;
+      if (it.color) { $("wf-" + g + "-color").value = it.color; if (it.colorName) formNames[g] = { hex: it.color, name: it.colorName }; }
+      $("wf-" + g + "-pattern").value = it.pattern || "";
+      $("wf-" + g + "-cut").value = it.cut || "";
+    });
+    const l = w.logo || {};
+    $("wf-arch").value = l.archetype || "";
+    fillLogoSelects();
+    $("wf-emblem").value = l.emblem || "";
+    $("wf-layout").value = l.layout || "";
+    $("wf-tagline").value = l.tagline || "";
+    $("wf-ink-on").checked = !!(l.colors && l.colors.ink);
+    if (l.colors && l.colors.ink) $("wf-ink").value = l.colors.ink;
+    $("wf-accent-on").checked = !!(l.colors && l.colors.accent);
+    if (l.colors && l.colors.accent) $("wf-accent").value = l.colors.accent;
+  };
+  const formToWish = () => {
+    const raw = { style: $("wf-style").value, bottom: $("wf-bottom").value, mood: $("wf-mood").value, items: {}, logo: { colors: {} } };
+    GARMENT_ROWS.forEach(([g]) => {
+      const it = {};
+      if ($("wf-" + g + "-con").checked) it.color = $("wf-" + g + "-color").value;
+      const known = formNames[g];
+      if (it.color && known && known.hex.toLowerCase() === it.color.toLowerCase()) it.colorName = known.name;
+      if ($("wf-" + g + "-pattern").value) it.pattern = $("wf-" + g + "-pattern").value;
+      if ($("wf-" + g + "-cut").value.trim()) it.cut = $("wf-" + g + "-cut").value.trim();
+      raw.items[g] = it;
+    });
+    ["archetype:wf-arch", "emblem:wf-emblem", "layout:wf-layout", "tagline:wf-tagline"].forEach((pair) => {
+      const [k, id] = pair.split(":");
+      if ($(id).value.trim()) raw.logo[k] = $(id).value.trim();
+    });
+    if ($("wf-ink-on").checked) raw.logo.colors.ink = $("wf-ink").value;
+    if ($("wf-accent-on").checked) raw.logo.colors.accent = $("wf-accent").value;
+    return L.sanitizeWish(raw);
+  };
+  // touching a colour picker pins that colour
+  $("wish-form").addEventListener("input", (e) => {
+    const id = e.target.id || "";
+    if (e.target.type === "color") { const box = $(id.replace(/-color$/, "-con").replace(/^wf-(ink|accent)$/, "wf-$1-on")); if (box) box.checked = true; }
+  });
+  const renderWish = () => {
+    wishToForm(state.wish);
+    const summary = L.describeWish(state.wish);
+    $("wish-summary").textContent = summary || "–";
+    $("wishbar").hidden = !state.wishActive || active === "wunsch";
+  };
+  const mergeWish = (base, add) => {
+    const out = Object.assign({}, base, add);
+    out.items = Object.assign({}, base.items || {}, add.items || {});
+    if (base.logo || add.logo) out.logo = Object.assign({}, base.logo || {}, add.logo || {});
+    if (!Object.keys(out.items).length) delete out.items;
+    return out;
+  };
+  $("wish-parse").addEventListener("click", () => {
+    const text = $("wish-text").value.trim();
+    const msg = $("wish-msg");
+    if (!text) { msg.className = "msg warn"; msg.textContent = "Schreib zuerst deinen Wunsch ins Feld."; return; }
+    const parsed = L.parseWishText(text);
+    if (!Object.keys(parsed).length) { msg.className = "msg warn"; msg.textContent = "Darin habe ich keine Vorgaben erkannt. Nenne Teile mit Farbe, z. B. „navy Hoodie“, oder nutze „Mit Claude genauer verstehen“."; return; }
+    wishToForm(mergeWish(formToWish(), parsed));
+    msg.className = "msg ok";
+    msg.textContent = "Erkannt: " + L.describeWish(parsed) + ". Prüfe das Formular und drück „Wunsch aktivieren“.";
+  });
+  let sample = null;
+  $("wish-claude").addEventListener("click", async () => {
+    const text = $("wish-text").value.trim();
+    const msg = $("wish-msg");
+    if (!text || !sample) return;
+    $("wish-claude").disabled = true;
+    msg.className = "msg"; msg.textContent = "Claude liest deinen Wunsch …";
+    const instructions = "Übersetze den Kleidungswunsch in JSON. Antworte NUR mit einem JSON-Objekt dieser Form (lass Felder weg, die der Wunsch nicht festlegt):\n" +
+      '{"style":"oldMoney|streetwear|retro|mix","bottom":"jeans|jogger","mood":"kurzer englischer Stimmungstext","items":{"hoodie|tshirt|jeans|jogger|schuhe|muetze":{"color":"#rrggbb","colorName":"deutscher Farbname","pattern":"' + PATTERN_KEYS.join("|") + '","cut":"kurzer Schnittname"}},"logo":{"archetype":"maison|heritage|monogram|sport|varsity","emblem":"lorbeer|krone|wappen|stern|kreis|raute|achteck|doppelkreis|geteilter-kreis|doppel-chevron|segment-c|keil","tagline":"max 24 Zeichen","colors":{"ink":"#rrggbb","accent":"#rrggbb"}}}\n' +
+      "Farben immer als Hex-Code, passend zum genannten Farbnamen. Wunsch:\n";
+    try {
+      const raw = await sample.json(instructions + text, { modelTier: "quick" });
+      const w = L.sanitizeWish(raw);
+      if (!Object.keys(w).length) { msg.className = "msg warn"; msg.textContent = "Claude hat darin keine Vorgaben gefunden."; }
+      else { wishToForm(mergeWish(formToWish(), w)); msg.className = "msg ok"; msg.textContent = "Verstanden: " + L.describeWish(w) + ". Prüfe das Formular und drück „Wunsch aktivieren“."; }
+    } catch (e) {
+      msg.className = "msg warn";
+      msg.textContent = e && e.code === "rate_limited" ? "Gerade zu viele Anfragen. Versuch es gleich noch einmal." : "Claude war gerade nicht erreichbar. „Ins Formular übernehmen“ funktioniert trotzdem.";
+    } finally { $("wish-claude").disabled = false; }
+  });
+  $("wish-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const w = formToWish();
+    if (!Object.keys(w).length) { $("wf-msg").className = "msg warn"; $("wf-msg").textContent = "Das Formular ist leer. Lege mindestens eine Vorgabe fest."; return; }
+    state.wish = w; state.wishActive = true; lockedLogo = null;
+    persist(); renderWish();
+    Object.values(views).forEach((v) => { v.items = []; });
+    location.hash = "kollektion";
+  });
+  $("wish-clear").addEventListener("click", () => { wishToForm({}); $("wf-msg").textContent = ""; });
+  $("wish-off").addEventListener("click", () => {
+    state.wishActive = false; persist(); renderWish();
+    const v = views[active]; if (v) next(v);
+  });
+
+  // ---------- tabs + one timer for the visible studio
+  const TABS = ["wunsch", "kollektion", "real", "outfits", "logos", "profil"];
+  let active = "kollektion";
+  let remaining = INTERVAL;
+  let paused = false;
+  const route = () => {
+    const h = location.hash.replace("#", "");
+    active = TABS.includes(h) ? h : "kollektion";
+    document.querySelectorAll("nav.tabs a").forEach((a) => a.setAttribute("aria-current", a.dataset.tab === active ? "page" : "false"));
+    Object.values(views).forEach((v) => { v.el.hidden = v.key !== active; });
+    $("view-profil").hidden = active !== "profil";
+    $("view-wunsch").hidden = active !== "wunsch";
+    $("wishbar").hidden = !state.wishActive || active === "wunsch";
+    const v = views[active];
+    if (v && !v.items.length) next(v);
+    remaining = INTERVAL;
+    updateTimer();
+  };
+  const updateTimer = () => {
+    const v = views[active];
+    const idle = !v;
+    $("count").textContent = idle ? (active === "wunsch" ? "Wunsch" : "Profil") : paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("timer").classList.toggle("paused", paused);
+    $("timer").classList.toggle("idle", idle);
+    $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
+    if (v) v.bar.style.width = ((INTERVAL - remaining) / INTERVAL) * 100 + "%";
+  };
+  $("pause").addEventListener("click", () => { paused = !paused; updateTimer(); });
+  setInterval(() => {
+    const v = views[active];
+    if (paused || !v) return;
+    remaining -= 1;
+    if (remaining <= 0) next(v); else updateTimer();
+  }, 1000);
+
+  ["kollektion", "real", "outfits", "logos"].forEach(buildView);
+  window.addEventListener("hashchange", route);
+  renderProfile();
+  renderWish();
+  route();
+  connect();
+  if (window.claude && window.claude.use) {
+    window.claude.use("sample").then((s) => { if (s) { sample = s; $("wish-claude").hidden = false; } }, () => {});
+    window.claude.use("desktop").then(async (d) => {
+      try { if (d && d.install && (await d.install.state()) === "available") {
+        $("install").hidden = false;
+        $("install").addEventListener("click", () => d.install.request().then((r) => { if (r === "installed") $("install").hidden = true; }, () => {}));
+      } } catch (e) {}
+    }, () => {});
+  }
+})();
+</script>

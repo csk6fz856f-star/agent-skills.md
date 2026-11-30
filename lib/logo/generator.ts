@@ -198,15 +198,36 @@ const EMBLEMS: Record<Archetype, string[]> = {
   varsity: ["stern", "lorbeer"],
 };
 
+export type LogoOverrides = {
+  layout?: string;
+  emblem?: string;
+  tagline?: string;
+  colors?: Partial<Pick<LogoColors, "ink" | "light" | "accent">>;
+};
+
+/** Layouts and emblems that exist for an archetype (for forms and validation). */
+export const logoOptions = (a: Archetype) => ({
+  layouts: LAYOUTS[a],
+  emblems: EMBLEMS[a],
+  taglines: TAGLINES[a],
+});
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
 export const generateLogo = (
-  opts: { archetype?: Archetype; seed?: number; now?: Date } = {}
+  opts: {
+    archetype?: Archetype;
+    seed?: number;
+    now?: Date;
+    overrides?: LogoOverrides;
+  } = {}
 ): Logo => {
   const seed = opts.seed ?? Math.floor(Math.random() * 2 ** 31);
   const rng = createRng(seed);
   const archetype = opts.archetype ?? pick(rng, ARCHETYPES);
   const emblems = EMBLEMS[archetype];
   const now = opts.now ?? new Date();
-  return {
+  const logo: Logo = {
     id: `logo-${seed.toString(36)}`,
     seed,
     createdAt: now.toISOString(),
@@ -217,6 +238,29 @@ export const generateLogo = (
     font: FONTS[pick(rng, FONT_CHOICES[archetype])],
     colors: COLOR_SOURCES[archetype](rng),
   };
+  const o = opts.overrides;
+  if (!o) return logo;
+  if (o.layout && LAYOUTS[archetype].includes(o.layout)) logo.layout = o.layout;
+  if (o.emblem && emblems.includes(o.emblem)) logo.emblem = o.emblem;
+  // taglines are printed in the logo: keep them short and plain
+  const tagline = o.tagline
+    ?.toUpperCase()
+    .replace(/[^A-Z0-9ÄÖÜ .·&-]/g, "")
+    .trim()
+    .slice(0, 24);
+  if (tagline) logo.tagline = tagline;
+  const c = {
+    ...logo.colors,
+    names: [...logo.colors.names] as LogoColors["names"],
+  };
+  if (o.colors?.ink && HEX.test(o.colors.ink))
+    [c.ink, c.names[0]] = [o.colors.ink, "Wunschfarbe"];
+  if (o.colors?.light && HEX.test(o.colors.light))
+    [c.light, c.names[1]] = [o.colors.light, "Wunschfarbe"];
+  if (o.colors?.accent && HEX.test(o.colors.accent))
+    [c.accent, c.names[2]] = [o.colors.accent, "Wunschfarbe"];
+  logo.colors = c;
+  return logo;
 };
 
 // --- drawing -------------------------------------------------------------------

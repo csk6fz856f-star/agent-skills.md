@@ -36,6 +36,7 @@ const main = async () => {
     ["template-real.html", "outfit-studio-real.html"],
     ["template-logo.html", "logo-studio.html"],
     ["template-kollektion.html", "colup-kollektion.html"],
+    ["template-colup.html", "colup-studio.html"],
   ];
   for (const [src, dest] of pages) {
     const template = await readFile(join(webDir, src), "utf8");
@@ -47,6 +48,22 @@ const main = async () => {
       .replace("__KOLLEKTION_URL__", links.kollektion ?? "");
     await writeFile(join(webDir, dest), out);
     console.log(`${dest} geschrieben (${Math.round(out.length / 1024)} KB)`);
+  }
+  // the four single studios moved into COLUP Studio: their old links point there
+  if (links.colup) {
+    const moved = await readFile(join(webDir, "template-moved.html"), "utf8");
+    const olds = [
+      ["Outfit-Studio", "moved-outfit-studio.html", "outfits"],
+      ["Outfit-Studio Real", "moved-outfit-studio-real.html", "real"],
+      ["Logo-Studio", "moved-logo-studio.html", "logos"],
+      ["COLUP Kollektion", "moved-colup-kollektion.html", "kollektion"],
+    ];
+    for (const [name, dest, tab] of olds) {
+      const out = moved
+        .replaceAll("__NAME__", name)
+        .replace("__TARGET__", `${links.colup}#${tab}`);
+      await writeFile(join(webDir, dest), out);
+    }
   }
 };
 

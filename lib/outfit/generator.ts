@@ -332,38 +332,10 @@ export const generateOutfit = (
     };
   }
 
-  const styleLabel = fusionWith
-    ? `${def.label} × ${STYLE_DEFS[fusionWith].label}`
-    : def.label;
-  const describe = (g: Garment) => {
-    const it = items[g];
-    const pat =
-      it.pattern === "uni"
-        ? ""
-        : it.pattern === "zopfstrick"
-          ? " mit Zopfstrick (Ton in Ton)"
-          : ` mit ${PATTERN_LABEL[it.pattern]} in ${it.patternColor.name}`;
-    return `${GARMENT_LABEL[g]}: ${it.cut} in ${it.color.name}${pat}`;
-  };
-  const shown: Garment[] = ["muetze", "hoodie", "tshirt", bottom, "schuhe"];
-  const other = bottom === "jeans" ? "jogger" : "jeans";
-  const description =
-    `${styleLabel} – Palette „${palette.name}“ (${harmony}). ` +
-    shown.map(describe).join(" · ") +
-    ` · Alternative: ${describe(other)}.`;
-
-  const en = (g: Garment) => {
-    const it = items[g];
-    const pat =
-      it.pattern === "uni"
-        ? ""
-        : ` with ${it.pattern} pattern in ${it.patternColor.hex}`;
-    return `${it.color.name} (${it.color.hex}) ${it.cut} ${g === "muetze" ? "beanie" : g === "schuhe" ? "shoes" : g}${pat}`;
-  };
-  const imagePrompt =
-    `Fashion flat lay photo, ${styleLabel} outfit: ` +
-    shown.map(en).join(", ") +
-    `. ${def.promptHint}${request.mood ? `, ${request.mood}` : ""}. High detail, no people, no text, no logos.`;
+  const { description, imagePrompt } = describeOutfit(
+    { style, fusionWith, paletteName: palette.name, harmony, bottom, items },
+    request.mood
+  );
 
   return {
     id:
@@ -382,4 +354,47 @@ export const generateOutfit = (
     imagePrompt,
     prefsVersion: prefs.version,
   };
+};
+
+/** German description and English image prompt for an outfit. */
+export const describeOutfit = (
+  o: Pick<
+    Outfit,
+    "style" | "fusionWith" | "paletteName" | "harmony" | "bottom" | "items"
+  >,
+  mood?: string
+) => {
+  const def = STYLE_DEFS[o.style];
+  const styleLabel = o.fusionWith
+    ? `${def.label} × ${STYLE_DEFS[o.fusionWith].label}`
+    : def.label;
+  const describe = (g: Garment) => {
+    const it = o.items[g];
+    const pat =
+      it.pattern === "uni"
+        ? ""
+        : it.pattern === "zopfstrick"
+          ? " mit Zopfstrick (Ton in Ton)"
+          : ` mit ${PATTERN_LABEL[it.pattern]} in ${it.patternColor.name}`;
+    return `${GARMENT_LABEL[g]}: ${it.cut} in ${it.color.name}${pat}`;
+  };
+  const shown: Garment[] = ["muetze", "hoodie", "tshirt", o.bottom, "schuhe"];
+  const other = o.bottom === "jeans" ? "jogger" : "jeans";
+  const description =
+    `${styleLabel} – Palette „${o.paletteName}“ (${o.harmony}). ` +
+    shown.map(describe).join(" · ") +
+    ` · Alternative: ${describe(other)}.`;
+  const en = (g: Garment) => {
+    const it = o.items[g];
+    const pat =
+      it.pattern === "uni"
+        ? ""
+        : ` with ${it.pattern} pattern in ${it.patternColor.hex}`;
+    return `${it.color.name} (${it.color.hex}) ${it.cut} ${g === "muetze" ? "beanie" : g === "schuhe" ? "shoes" : g}${pat}`;
+  };
+  const imagePrompt =
+    `Fashion flat lay photo, ${styleLabel} outfit: ` +
+    shown.map(en).join(", ") +
+    `. ${def.promptHint}${mood ? `, ${mood}` : ""}. High detail, no people, no text, no logos.`;
+  return { description, imagePrompt };
 };

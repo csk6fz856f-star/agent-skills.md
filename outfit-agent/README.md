@@ -6,25 +6,39 @@ Schuhe, Mütze, Jogger und T-Shirt** in den Stilwelten **Old Money**,
 Aus jedem Link, den du schickst, lernt er deinen Geschmack und passt den
 Bild-Generator sofort an.
 
-## Live-Studios im Browser
+## COLUP Studio (ein Programm für alles)
 
-Vier eigenständige Seiten führen den Generator direkt im Browser aus: alle
-30 Sekunden ein neues Outfit, Stil-Auswahl, Verlauf, KI-Prompt zum Kopieren und
-ein Formular für Links mit Notiz. Sie brauchen keinen Server.
+`web/colup-studio.html` vereint alle Generatoren in einem Programm mit Tabs:
 
-| Seite                         | Bilder                                                                                                                                                                       |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `web/outfit-studio.html`      | gezeichnete Flat-Lays mit Farbcodes und Palette                                                                                                                              |
-| `web/outfit-studio-real.html` | realistische Flat-Lays: Stoffstrukturen (Denim, Rippstrick, Fleece, Leder, Wildleder, Canvas), Licht, Falten, Nähte, Nieten und ein Untergrund je Stil (Leinen, Beton, Holz) |
-| `web/logo-studio.html`        | COLUP-Logos in fünf Richtungen (Maison, Heritage, Monogramm, Sport, Varsity), mit Merkliste und SVG-Export; Code in `lib/logo/generator.ts`                                  |
-| `web/colup-kollektion.html`   | realistische Outfits mit COLUP-Logo als Druck auf Hoodie, T-Shirt, Jogger und als Webetikett an der Mütze                                                                    |
+| Tab                | Inhalt                                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wunsch             | Freitext-Beschreibung → genaues Formular (Stil, Hose, Farbe/Muster/Schnitt pro Teil, Stimmung, Logo-Richtung, Symbol, Aufbau, Unterzeile, Logofarben). Aktiv, gilt er in allen Studios. |
+| Kollektion         | realistische Outfits mit COLUP-Logo als Druck und Webetikett                                                                                                                            |
+| Outfits real       | realistische Flat-Lays (Stoffe, Licht, Falten, Untergrund je Stil)                                                                                                                      |
+| Outfits gezeichnet | Zeichnungen mit Farbcodes                                                                                                                                                               |
+| Logos              | COLUP-Logos in fünf Richtungen, mit Merkliste und SVG-Export                                                                                                                            |
+| Profil             | Geschmack aus Links und Notizen lernen, gemerkte Logos                                                                                                                                  |
 
-Jedes Logo enthält den Schriftzug COLUP (per Test abgesichert). Die Logos übernehmen nur die Bildsprache bekannter Modehäuser, keine geschützten Zeichen; vor geschäftlicher Nutzung die Marke prüfen (TMview, DPMA).
+- Ein Profil, ein Wunsch, eine Merkliste für alle Tabs. Gespeichert privat im
+  Claude-Konto des Nutzers (Artifact-Datenbank, `data/users/<id>/studio`),
+  ohne Anmeldung nur im Browser.
+- Freitext versteht `lib/outfit/wish.ts` ohne Netz (Farbe, Muster und Schnitt
+  pro Satzteil). „Mit Claude genauer verstehen“ nutzt Claude für freie
+  Formulierungen; die Antwort wird vor der Übernahme geprüft (`sanitizeWish`).
+- In der Claude-Desktop-App lässt sich das Studio als eigenes Programm
+  installieren („Als Programm installieren“).
+- Jedes Logo enthält den Schriftzug COLUP (per Test abgesichert). Die Logos
+  übernehmen nur die Bildsprache bekannter Modehäuser, keine geschützten
+  Zeichen; vor geschäftlicher Nutzung die Marke prüfen (TMview, DPMA).
 
 Die realistischen Bilder werden im Browser gerendert (`lib/outfit/render-canvas.ts`)
 und sind keine Fotos. Echte Fotos erzeugt der Agent mit einem KI-Bildmodell
-(siehe unten). Beide Seiten verlinken aufeinander; die Adressen stehen in
-`web/links.json`. Nach Änderungen neu bauen mit `pnpm outfit:web`.
+(siehe unten).
+
+Die einzelnen Seiten (`web/outfit-studio*.html`, `web/logo-studio.html`,
+`web/colup-kollektion.html`) laufen lokal weiter; ihre veröffentlichten Links
+zeigen auf das COLUP Studio (`web/moved-*.html`). Adressen in `web/links.json`,
+neu bauen mit `pnpm outfit:web`.
 
 ## Schnellstart
 

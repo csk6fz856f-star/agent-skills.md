@@ -23,5 +23,13 @@ export {
   ARCHETYPES,
   describeLogo,
   generateLogo,
+  logoOptions,
   renderLogoSvg,
 } from "../../lib/logo/generator";
+export {
+  applyWish,
+  describeWish,
+  parseWishText,
+  sanitizeWish,
+  wishRequest,
+} from "../../lib/outfit/wish";

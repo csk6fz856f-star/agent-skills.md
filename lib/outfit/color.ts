@@ -74,6 +74,7 @@ const HUE_NAMES: [number, string][] = [
 /** German descriptive name like "Dunkles Petrol" for an invented colour. */
 export const describeColor = (hex: string) => {
   const { h, s, l } = hexToHsl(hex);
+  if (l > 92 && s < 40) return "Off White";
   if (s < 12) {
     if (l < 18) return "Tiefschwarz";
     if (l < 40) return "Anthrazit";
