@@ -143,6 +143,29 @@ Kosten. Zu jedem Outfit steht in der Galerie ein fertiger englischer
 **Prompt für einen KI-Bildgenerator** (z. B. ChatGPT, Midjourney), wenn du ein
 fotorealistisches Bild willst.
 
+## Mode-Lexikon und Analyse
+
+`lib/fashion/` beschreibt Mode nach Form statt Farbe:
+
+- **Lexikon** (`taxonomy.ts`): rund 60 Teile in 7 Kategorien (Oberteile,
+  Jacken & Mäntel, Hosen, Schuhe, Kopfbedeckungen, Taschen, Accessoires) und rund
+  70 Formmerkmale in 9 Dimensionen (Silhouette, Länge, Kragen, Verschluss,
+  Bündchen & Saum, Taschen, Material, Konstruktion, Details), jeweils mit
+  deutschen/englischen Begriffen, Stil-Zuordnung und einer Erklärung.
+- **Analyse** (`analyze.ts`): erkennt Teile und Merkmale (Verneinung „keine
+  baggy“ zählt als Abneigung) und erklärt Stil, Proportionen (V-/A-Form),
+  Formalität und High-Low-Mix, Lagenlook, Materialkontrast und Saison;
+  `trendReport` fasst viele Looks zusammen.
+- **Lernen:** Profil und Studio-Training lernen Teile und Formmerkmale; Claude
+  liefert sie bei Screenshots mit.
+- **Generator:** Outfits bekommen Jacke, Tasche und Accessoires
+  (`lib/outfit/extras.ts`) sowie Formmerkmale pro Teil. Jacken folgen
+  realen Regeln (z. B. Pufferjacke aus Nylon, Sakko mit Reverskragen),
+  Krawatte nur zum Sakko; Ausgeschlossenes wird gemieden. Zeichnung und
+  realistisches Bild zeigen die Jacke offen über dem Oberteil, Tasche und
+  Accessoires daneben (`lib/outfit/extras-shapes.ts`).
+- **App:** Tab „Analyse“ mit Look-Analyse und Formprofil.
+
 ## Schnittmuster zum Nähen
 
 Tab „Schnittmuster“ im COLUP Studio, Knopf „Schnittmuster“ an jedem Teil eines

@@ -5,6 +5,13 @@
 
 import { hslToHex, luminance, shade } from "./color";
 import type { Outfit, OutfitItem } from "./generator";
+import type { ExtraItem } from "./extras";
+import {
+  accessoryParts,
+  bagParts,
+  jacketParts,
+  type ShapePart,
+} from "./extras-shapes";
 import { createRng, type Rng } from "./rng";
 
 type Ctx = CanvasRenderingContext2D;
@@ -1131,6 +1138,164 @@ const finish = (ctx: Ctx, style: Outfit["style"], rng: Rng) => {
   ctx.globalCompositeOperation = "source-over";
 };
 
+// --- jackets, bags, accessories ---------------------------------------------------
+
+const MATERIAL_FABRIC: Record<string, Fabric> = {
+  leder: "leather",
+  wildleder: "suede",
+  nylon: "nylon",
+  satin: "nylon",
+  denim: "denim",
+  cord: "canvas",
+  canvas: "canvas",
+  wolle_tuch: "wool",
+  tweed: "wool",
+  kaschmir: "knit",
+  strick: "knit",
+  flanell: "wool",
+  sweat: "fleece",
+  kunstfell: "fleece",
+};
+
+const fabricOfExtra = (e: ExtraItem): Fabric => {
+  const m = e.features.find((f) => MATERIAL_FABRIC[f]);
+  if (m) return MATERIAL_FABRIC[m];
+  if (
+    [
+      "puffer",
+      "bomber",
+      "trackjacke",
+      "windbreaker",
+      "crossbody",
+      "guerteltasche",
+      "rucksack",
+    ].includes(e.id)
+  )
+    return "nylon";
+  if (["guertel", "handschuhe", "aktentasche"].includes(e.id)) return "leather";
+  if (["schal", "socken"].includes(e.id)) return "knit";
+  return e.category === "tasche" ? "canvas" : "wool";
+};
+
+/** Draw one extra from its shared shape parts, with fabric, light and folds. */
+const drawExtra = (
+  ctx: Ctx,
+  k: number,
+  e: ExtraItem,
+  parts: ShapePart[],
+  palette: string[],
+  rng: Rng,
+  box: number
+) => {
+  const fake: OutfitItem = {
+    garment: "hoodie",
+    cut: e.label,
+    color: e.color,
+    pattern: "uni",
+    patternColor: e.color,
+  };
+  const fab = fabricOfExtra(e);
+  const lining = palette[2] ?? "#888888";
+  const metalTone = ["Gold"].includes(e.color.name) ? "#d4b15a" : "#c9c6bd";
+  for (const p of parts) {
+    const path = new Path2D(p.d);
+    switch (p.role) {
+      case "body":
+        fabricPass(
+          ctx,
+          k,
+          {
+            path,
+            w: box,
+            h: box,
+            fabric: fab,
+            folds: e.category === "jacke" ? 6 : 1,
+          },
+          fake,
+          palette,
+          rng
+        );
+        if (fab === "leather")
+          soft(ctx, k, 9, "rgba(255,255,255,.35)", () => {
+            ctx.lineWidth = 5;
+            ctx.stroke(path);
+          });
+        break;
+      case "fur": {
+        fabricPass(
+          ctx,
+          k,
+          { path, w: box, h: box, fabric: "fleece", folds: 0 },
+          fake,
+          palette,
+          rng,
+          shade(e.color.hex, 14)
+        );
+        ctx.save();
+        ctx.clip(path);
+        ctx.strokeStyle = rgba(shade(e.color.hex, 30), 0.5);
+        ctx.lineWidth = 0.8;
+        for (let n = 0; n < 500; n++) {
+          const x = rng() * box;
+          const y = rng() * box;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (rng() - 0.5) * 5, y + (rng() - 0.5) * 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+        break;
+      }
+      case "lining":
+        fabricPass(
+          ctx,
+          k,
+          { path, w: box, h: box, fabric: "jersey", folds: 0 },
+          fake,
+          palette,
+          rng,
+          lining
+        );
+        break;
+      case "detail":
+        fabricPass(
+          ctx,
+          k,
+          { path, w: box, h: box, fabric: fab, folds: 0 },
+          fake,
+          palette,
+          rng,
+          shade(e.color.hex, -10)
+        );
+        break;
+      case "metal": {
+        ctx.save();
+        const g = ctx.createLinearGradient(0, 0, box, box);
+        g.addColorStop(0, "#fffaf0");
+        g.addColorStop(0.4, metalTone);
+        g.addColorStop(1, shade(metalTone, -35));
+        ctx.fillStyle = g;
+        ctx.shadowColor = "rgba(0,0,0,.35)";
+        ctx.shadowBlur = 3 * k;
+        ctx.shadowOffsetY = 1 * k;
+        ctx.fill(path);
+        ctx.restore();
+        break;
+      }
+      default:
+        ctx.save();
+        ctx.strokeStyle = shade(
+          e.color.hex,
+          luminance(e.color.hex) < 0.08 ? 35 : -35
+        );
+        ctx.lineWidth = p.width ?? 1.5;
+        ctx.lineCap = "round";
+        ctx.stroke(path);
+        ctx.restore();
+    }
+  }
+};
+
 // --- composition ---------------------------------------------------------------
 
 const place = (
@@ -1290,6 +1455,7 @@ export const renderOutfitPhoto = (
       ? printer(prints, "jogger", it.jogger)
       : undefined
   );
+  const hoodieRot = tilt();
   place(
     ctx,
     hoodie,
@@ -1299,11 +1465,27 @@ export const renderOutfitPhoto = (
     left + 18,
     96,
     1.04,
-    tilt(),
+    hoodieRot,
     300,
     270,
     printer(prints, "hoodie", it.hoodie)
   );
+  // jacket worn open over the hoodie, same position and tilt
+  const jacket = outfit.extras?.find((e) => e.category === "jacke");
+  if (jacket)
+    place(
+      ctx,
+      (c, k) => drawExtra(c, k, jacket, jacketParts(jacket), palette, rng, 300),
+      it.hoodie,
+      palette,
+      rng,
+      left + 18,
+      96,
+      1.04,
+      hoodieRot,
+      300,
+      270
+    );
   place(
     ctx,
     tshirt,
@@ -1358,6 +1540,26 @@ export const renderOutfitPhoto = (
     210,
     92
   );
+  // bag and accessories in a row along the bottom edge
+  const small = (outfit.extras ?? []).filter((e) => e.category !== "jacke");
+  small.forEach((e, n) => {
+    const isBag = e.category === "tasche";
+    const parts = isBag ? bagParts(e) : accessoryParts(e);
+    const box = isBag ? 120 : 100;
+    place(
+      ctx,
+      (c, k) => drawExtra(c, k, e, parts, palette, rng, box),
+      it.hoodie,
+      palette,
+      rng,
+      left + 8 + n * 138,
+      768,
+      isBag ? 0.86 : 0.95,
+      (rng() - 0.5) * 0.2,
+      box,
+      isBag ? 105 : 75
+    );
+  });
   finish(ctx, outfit.style, rng);
   return canvas;
 };

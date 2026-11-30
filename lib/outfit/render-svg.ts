@@ -10,6 +10,13 @@ import {
 } from "./catalog";
 import { luminance, shade } from "./color";
 import type { Outfit, OutfitItem } from "./generator";
+import { featureLabels, type ExtraItem } from "./extras";
+import {
+  accessoryParts,
+  bagParts,
+  jacketParts,
+  type ShapePart,
+} from "./extras-shapes";
 
 const W = 640;
 const H = 840;
@@ -235,6 +242,34 @@ const SHAPES: Record<
 
 const textColor = (bg: string) => (luminance(bg) > 0.4 ? "#1d1d1f" : "#fafafa");
 
+const metalFor = (e: ExtraItem) =>
+  ["Gold", "Silber"].includes(e.color.name) ? e.color.hex : "#c9c6bd";
+
+/** One extra (jacket, bag, accessory) as SVG, from the shared shape parts. */
+const extraSvg = (e: ExtraItem, parts: ShapePart[], lining: string) =>
+  parts
+    .map((p) => {
+      const c = e.color.hex;
+      const edge = shade(c, luminance(c) < 0.06 ? 30 : -30);
+      switch (p.role) {
+        case "body":
+          return `<path d="${p.d}" fill="${c}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/><path d="${p.d}" fill="url(#gloss)"/>`;
+        case "fur":
+          return `<path d="${p.d}" fill="${shade(c, 12)}" stroke="${shade(c, -10)}" stroke-width="5" stroke-dasharray="2 3" stroke-linejoin="round"/>`;
+        case "lining":
+          return `<path d="${p.d}" fill="${lining}" stroke="${shade(lining, -25)}" stroke-width="1"/>`;
+        case "detail":
+          return `<path d="${p.d}" fill="${shade(c, -12)}" stroke="${edge}" stroke-width="1.5"/>`;
+        case "metal":
+          return `<path d="${p.d}" fill="${metalFor(e)}" stroke="${shade(metalFor(e), -30)}" stroke-width="1"/>`;
+        default:
+          return `<path d="${p.d}" fill="none" stroke="${edge}" stroke-width="${p.width ?? 1.5}" stroke-linecap="round"/>`;
+      }
+    })
+    .join("");
+
+const STRIP_H = 170;
+
 export const renderOutfitSvg = (outfit: Outfit) => {
   const style = STYLE_DEFS[outfit.style];
   const bg =
@@ -269,17 +304,55 @@ export const renderOutfitSvg = (outfit: Outfit) => {
 
   const otherBottom = outfit.bottom === "jeans" ? "jogger" : "jeans";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Helvetica, Arial, sans-serif">
+  // jacket open over the hoodie, bag and accessories in a strip below
+  const extras = outfit.extras ?? [];
+  const lining = outfit.palette[2]?.hex ?? "#888888";
+  const jacket = extras.find((e) => e.category === "jacke");
+  const jacketSvg = jacket
+    ? `<g transform="translate(26 110)" filter="url(#drop)">${extraSvg(jacket, jacketParts(jacket), lining)}</g>`
+    : "";
+  const small = extras.filter((e) => e.category !== "jacke");
+  const fullH = extras.length || outfit.form ? H + STRIP_H : H;
+  const formLine = (["hoodie", "tshirt", outfit.bottom] as Garment[])
+    .map((g) =>
+      outfit.form?.[g]?.length
+        ? `${GARMENT_LABEL[g]}: ${featureLabels(outfit.form[g]!).join(", ")}`
+        : ""
+    )
+    .filter(Boolean)
+    .join(" · ");
+  const strip =
+    fullH > H
+      ? `<line x1="32" y1="${H + 4}" x2="${W - 32}" y2="${H + 4}" stroke="#0002"/>` +
+        (jacket
+          ? `<text x="32" y="${H + 26}" font-size="12" fill="#3a3a3c"><tspan font-weight="700">Jacke</tspan> ${esc(jacket.label)} in ${esc(jacket.color.name)}</text><text x="32" y="${H + 41}" font-size="11" fill="#6b6b70">${esc(featureLabels(jacket.features).join(", "))}</text>`
+          : "") +
+        small
+          .map((e, k) => {
+            const x = 32 + k * 150;
+            const isBag = e.category === "tasche";
+            const parts = isBag ? bagParts(e) : accessoryParts(e);
+            const sc = isBag ? 0.62 : 0.66;
+            return `<g transform="translate(${x} ${H + 56}) scale(${sc})" filter="url(#drop)">${extraSvg(e, parts, lining)}</g><text x="${x}" y="${H + 134}" font-size="11" fill="#3a3a3c"><tspan font-weight="700">${esc(isBag ? "Tasche" : "Accessoire")}</tspan> ${esc(e.label)}</text>`;
+          })
+          .join("") +
+        (formLine
+          ? `<text x="32" y="${H + 158}" font-size="11" fill="#6b6b70">Formen: ${esc(formLine)}</text>`
+          : "")
+      : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${fullH}" width="${W}" height="${fullH}" font-family="Helvetica, Arial, sans-serif">
 <defs>
   <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
   <filter id="drop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/></filter>
   ${defs}
 </defs>
-<rect width="${W}" height="${H}" fill="${bg}"/>
+<rect width="${W}" height="${fullH}" fill="${bg}"/>
 <text x="32" y="44" font-size="24" font-weight="700" fill="#1d1d1f">${esc(title)}</text>
 <text x="32" y="66" font-size="13" fill="#55555a">Palette „${esc(outfit.paletteName)}“ · ${esc(outfit.harmony)} · Seed ${outfit.seed}</text>
 ${place("muetze", 440, 84, 0.95)}
 ${place("hoodie", 26, 110)}
+${jacketSvg}
 ${place("tshirt", 360, 220, 0.98)}
 ${place(outfit.bottom, 120, 410, 0.98)}
 ${place("schuhe", 392, 600, 1)}
@@ -291,5 +364,6 @@ ${label("tshirt", 232, 760)}
 ${label(outfit.bottom, 232, 796)}
 ${label("schuhe", 432, 796)}
 <text x="432" y="760" font-size="11" fill="#6b6b70">Alt.: ${esc(GARMENT_LABEL[otherBottom])} in ${esc(it[otherBottom].color.name)}</text>
+${strip}
 </svg>`;
 };

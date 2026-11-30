@@ -24,7 +24,7 @@ export const STYLE_LABEL: Record<StyleKey, string> = {
 };
 
 // garments that always bring a feature with them
-const IMPLIES: Record<string, string[]> = {
+export const IMPLIES: Record<string, string[]> = {
   lederjacke: ["leder"],
   steppjacke: ["gesteppt"],
   puffer: ["gesteppt"],

@@ -14,6 +14,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { GARMENTS, STYLES, type Style } from "../../lib/outfit/catalog";
 import { generateOutfit, type Outfit } from "../../lib/outfit/generator";
+import { withExtras } from "../../lib/outfit/extras";
 import { renderGallery } from "../../lib/outfit/gallery";
 import {
   extractPageText,
@@ -155,13 +156,17 @@ export const produceOutfits = async (
   const count = req.count ?? 1;
   const made: Outfit[] = [];
   for (let i = 0; i < count; i++) {
-    const outfit = generateOutfit(
-      {
-        ...req,
-        id: req.id && count > 1 ? `${req.id}-${i + 1}` : req.id,
-        seed: req.seed !== undefined ? req.seed + i : undefined,
-      },
-      p
+    const outfit = withExtras(
+      generateOutfit(
+        {
+          ...req,
+          id: req.id && count > 1 ? `${req.id}-${i + 1}` : req.id,
+          seed: req.seed !== undefined ? req.seed + i : undefined,
+        },
+        p
+      ),
+      p,
+      req.mood
     );
     await writeFile(
       join(PATHS.images, `${outfit.id}.svg`),

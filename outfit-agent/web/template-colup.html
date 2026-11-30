@@ -108,6 +108,15 @@ label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
 .wishbar[hidden],section[hidden],.panel[hidden]{display:none}
 .t-shot-wrap[hidden]{display:none}
 label[hidden]{display:none}
+.ana-grid{display:grid;gap:10px}
+.ana-card{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.ana-card:first-child{border-top:0;padding-top:0}
+.ana-card h3{margin:0;font:600 14px var(--display)}
+.feat{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:2px 12px;font-size:13px}
+.feat b{font-weight:600}
+.feat span{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .tag.neg{border-color:var(--warn);color:var(--warn)}
 .pat-btn{margin-left:6px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .sheet-preview{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:80vh}
 .sheet-preview svg{display:block;width:100%;height:auto}
@@ -145,9 +154,9 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">Jeans · Hoodie · Schuhe · Mütze · Jogger · T-Shirt · Logos</div>
+      <div class="eyebrow">Oberteile · Jacken · Hosen · Schuhe · Taschen · Accessoires · Logos</div>
       <h1><b>COLUP</b> Studio</h1>
-      <p>Vier Generatoren, ein Geschmacksprofil. Was du im Profil lernst und welche Logos du dir merkst, gilt in allen Studios.</p>
+      <p>Outfits mit Jacken, Taschen und Accessoires, Logos, Mode-Analyse und Schnittmuster mit einem gemeinsamen Geschmacksprofil.</p>
     </div>
     <div class="row">
     <button class="install" id="install" type="button" hidden>Als Programm installieren</button>
@@ -165,6 +174,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     <a href="#real" data-tab="real">Outfits real</a>
     <a href="#outfits" data-tab="outfits">Outfits gezeichnet</a>
     <a href="#logos" data-tab="logos">Logos</a>
+    <a href="#analyse" data-tab="analyse">Analyse</a>
     <a href="#schnitt" data-tab="schnitt">Schnittmuster</a>
     <a href="#profil" data-tab="profil">Profil</a>
   </nav>
@@ -223,6 +233,25 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   </section>
 
   <main id="views"></main>
+
+  <section id="view-analyse" hidden>
+    <div class="split">
+      <div class="panel">
+        <h2>Look analysieren</h2>
+        <p class="note">Beschreib einen Look oder füge Link und Notiz ein, z. B. „kurze Lederjacke mit Stehkragen, grauer Half-Zip, gerade Jeans, Loafer, Gürtel“. Mit Screenshot erkennt Claude die Teile selbst.</p>
+        <label for="ana-text">Beschreibung oder Link<textarea id="ana-text" rows="5" placeholder="https://www.tiktok.com/… | boxy cropped zip hoodie, straight jeans, derby, keine baggy"></textarea></label>
+        <label for="ana-shot" id="ana-shot-wrap" hidden>Screenshot (optional)<input id="ana-shot" type="file" accept="image/*"></label>
+        <div class="row"><button class="primary" type="button" id="ana-go">Analysieren</button><button type="button" id="ana-learn" disabled>Ins Profil übernehmen</button></div>
+        <p class="msg" id="ana-msg" aria-live="polite"></p>
+        <div class="ana-grid" id="ana-out"></div>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Dein Formprofil</h2><span class="note" id="fp-note"></span></div>
+        <p class="note">Was die Studios aus deinen Links und Notizen über Teile und Formen gelernt haben. Farben spielen hier keine Rolle.</p>
+        <div class="ana-grid" id="fp-out"></div>
+      </div>
+    </div>
+  </section>
 
   <section id="view-schnitt" hidden>
     <div class="studio">
@@ -421,7 +450,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     const prefs = profileFor(key);
     const req = Object.assign(feederRequest(tick++, prefs), w ? L.wishRequest(w) : {}, override || {});
     const o = L.generateOutfit(req, prefs);
-    return w ? L.applyWish(o, w) : o;
+    return L.withExtras(w ? L.applyWish(o, w) : o, prefs, w && w.mood);
   };
   const styleName = (o) => o.fusionWith ? L.STYLE_DEFS[o.style].label + " × " + L.STYLE_DEFS[o.fusionWith].label : L.STYLE_DEFS[o.style].label;
   const isSaved = (logo) => state.saved.some((s) => s.seed === logo.seed && s.archetype === logo.archetype);
@@ -890,6 +919,79 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     const v = views[active]; if (v) next(v);
   });
 
+  // ---------- fashion analysis
+  const analysisHtml = (a) => {
+    const out = [];
+    if (a.summary.length) out.push('<div class="ana-card"><h3>Einordnung</h3><ul class="note" style="margin:0;padding-left:18px;display:grid;gap:4px">' + a.summary.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul></div>");
+    const st = a.style.shares;
+    out.push('<div class="ana-card"><h3>Stil</h3><div class="shares">' + ["oldMoney", "streetwear", "retro"].map((k) => '<div class="share"><span>' + L.STYLE_LABEL[k] + '</span><div class="bar"><i style="width:' + st[k] + '%"></i></div><span>' + st[k] + " %</span></div>").join("") + "</div></div>");
+    if (a.items.length) {
+      const byCat = {};
+      a.items.forEach((it) => (byCat[it.categoryLabel] = byCat[it.categoryLabel] || []).push(it.label));
+      out.push('<div class="ana-card"><h3>Erkannte Teile</h3><div class="feat">' + Object.entries(byCat).map(([c, l]) => "<b>" + esc(c) + "</b><span>" + esc(l.join(", ")) + "</span>").join("") + "</div></div>");
+    }
+    if (a.features.length) out.push('<div class="ana-card"><h3>Formmerkmale</h3><div class="feat">' + a.features.map((g) => "<b>" + esc(g.label) + "</b><span>" + g.list.map((f) => "<strong>" + esc(f.label) + "</strong>: " + esc(f.explain)).join("<br>") + "</span>").join("") + "</div></div>");
+    if (!a.items.length && !a.features.length) out.push('<p class="note">Keine Teile oder Formmerkmale erkannt. Nenne z. B. „Bomberjacke“, „Stehkragen“, „cropped“ oder „gerade Jeans“.</p>');
+    return out.join("");
+  };
+  let lastAnalysis = null;
+  $("ana-go").addEventListener("click", async () => {
+    const raw = $("ana-text").value.trim();
+    const msg = $("ana-msg");
+    const file = $("ana-shot").files[0];
+    if (!raw && !file) { msg.className = "msg warn"; msg.textContent = "Beschreib einen Look oder füge einen Screenshot hinzu."; return; }
+    const [first, ...rest] = raw.split(" | ");
+    const url = /^https?:\/\//i.test(first) ? first.trim() : undefined;
+    const note = url ? rest.join(" | ") : raw;
+    let signals = L.signalsFromText(url, note || undefined);
+    if (file && sample && imageCaps) {
+      $("ana-go").disabled = true;
+      msg.className = "msg"; msg.textContent = "Claude schaut sich den Screenshot an …";
+      try {
+        const seen = L.signalsFromVision(await sample.json(L.VISION_PROMPT + (note ? "\nDer Nutzer schreibt dazu (nur als Hinweis): " + note.slice(0, 300) : ""), { images: [await shrink(file)], modelTier: "default" }));
+        signals = L.mergeSignals(signals, seen.signals);
+        msg.className = "msg ok"; msg.textContent = seen.summary || "Screenshot ausgewertet.";
+      } catch (e) { msg.className = "msg warn"; msg.textContent = "Der Screenshot ließ sich nicht auswerten. Analysiert wird der Text."; }
+      finally { $("ana-go").disabled = false; }
+    } else msg.textContent = "";
+    const det = { items: signals.items || {}, features: signals.features || {}, styleWords: signals.styles || {} };
+    const a = L.analyzeLook(det);
+    $("ana-out").innerHTML = analysisHtml(a);
+    lastAnalysis = { url, note, signals };
+    $("ana-learn").disabled = !L.hasSignals(signals);
+  });
+  $("ana-learn").addEventListener("click", () => {
+    if (!lastAnalysis) return;
+    state.prefs = L.applySignals(state.prefs, { url: lastAnalysis.url || "analyse", note: lastAnalysis.note || undefined, addedAt: new Date().toISOString(), signals: lastAnalysis.signals });
+    persist(); renderProfile(); renderFormProfile();
+    $("ana-learn").disabled = true;
+    $("ana-msg").className = "msg ok"; $("ana-msg").textContent = "Ins gemeinsame Profil übernommen. Gilt ab dem nächsten Look in allen Studios.";
+  });
+  const renderFormProfile = () => {
+    const p = state.prefs;
+    const rows = (m, byId) => Object.entries(m || {}).map(([id, v]) => ({ d: byId.get(id), v })).filter((x) => x.d);
+    const items = rows(p.items, L.ITEM_BY_ID);
+    const feats = rows(p.features, L.FEATURE_BY_ID);
+    const liked = (list) => list.filter((x) => x.v > 0.3).sort((a, b) => b.v - a.v);
+    const out = [];
+    const li = liked(items).slice(0, 12);
+    if (li.length) {
+      const byCat = {};
+      li.forEach((x) => (byCat[L.CATEGORY_LABEL[x.d.category]] = byCat[L.CATEGORY_LABEL[x.d.category]] || []).push(x.d.label));
+      out.push('<div class="ana-card"><h3>Teile, die du magst</h3><div class="feat">' + Object.entries(byCat).map(([c, l]) => "<b>" + esc(c) + "</b><span>" + esc(l.join(", ")) + "</span>").join("") + "</div></div>");
+    }
+    const lf = liked(feats);
+    if (lf.length) {
+      const byDim = {};
+      lf.forEach((x) => (byDim[x.d.dim] = byDim[x.d.dim] || []).push(x.d));
+      out.push('<div class="ana-card"><h3>Formen, die du magst</h3><div class="feat">' + Object.entries(byDim).map(([dim, l]) => "<b>" + esc(L.DIMENSION_LABEL[dim]) + "</b><span>" + l.slice(0, 3).map((f) => "<strong>" + esc(f.label) + "</strong>: " + esc(f.explain)).join("<br>") + "</span>").join("") + "</div></div>");
+    }
+    const neg = [...items, ...feats].filter((x) => x.v < -0.3).sort((a, b) => a.v - b.v);
+    if (neg.length) out.push('<div class="ana-card"><h3>Was du meidest</h3><div class="chips">' + neg.map((x) => '<span class="tag neg">' + esc(x.d.label) + "</span>").join("") + "</div></div>");
+    $("fp-out").innerHTML = out.length ? out.join("") : '<p class="note">Noch nichts gelernt. Analysiere einen Look und übernimm ihn, oder trainiere ein Studio mit Links.</p>';
+    $("fp-note").textContent = "aus " + p.links.length + " Link(s)";
+  };
+
   // ---------- sewing patterns
   const PAT_KEYS = Object.keys(L.MEASUREMENT_LABEL);
   $("pat-size").innerHTML = L.SIZES.map((sz) => '<option' + (sz === "M" ? " selected" : "") + '>' + sz + '</option>').join("");
@@ -993,7 +1095,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   fillMeasures();
 
   // ---------- tabs + one timer for the visible studio
-  const TABS = ["wunsch", "kollektion", "real", "outfits", "logos", "schnitt", "profil"];
+  const TABS = ["wunsch", "kollektion", "real", "outfits", "logos", "analyse", "schnitt", "profil"];
   let active = "kollektion";
   let remaining = INTERVAL;
   let paused = false;
@@ -1005,6 +1107,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     $("view-profil").hidden = active !== "profil";
     $("view-wunsch").hidden = active !== "wunsch";
     $("view-schnitt").hidden = active !== "schnitt";
+    $("view-analyse").hidden = active !== "analyse";
+    if (active === "analyse") renderFormProfile();
     if (active === "schnitt") renderPattern();
     $("wishbar").hidden = !state.wishActive || active === "wunsch";
     const v = views[active];
@@ -1015,7 +1119,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   const updateTimer = () => {
     const v = views[active];
     const idle = !v;
-    $("count").textContent = idle ? ({ wunsch: "Wunsch", schnitt: "Schnitt" }[active] || "Profil") : paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("count").textContent = idle ? ({ wunsch: "Wunsch", schnitt: "Schnitt", analyse: "Analyse" }[active] || "Profil") : paused ? "Pausiert" : "Neu in " + remaining + " s";
     $("timer").classList.toggle("paused", paused);
     $("timer").classList.toggle("idle", idle);
     $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
@@ -1041,6 +1145,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
       sample = s; $("wish-claude").hidden = false;
       const caps = await s.limits().catch(() => null);
       imageCaps = caps && caps.images ? caps.images : null;
+      if (imageCaps) { $("ana-shot-wrap").hidden = false; $("ana-shot").accept = imageCaps.mediaTypes.join(","); }
       if (imageCaps) document.querySelectorAll(".t-shot-wrap").forEach((w) => { w.hidden = false; w.querySelector("input").accept = imageCaps.mediaTypes.join(","); });
     }, () => {});
     window.claude.use("downloads").then((d) => {

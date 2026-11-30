@@ -18,6 +18,7 @@ import {
 import { contrastRatio, describeColor, hexToHsl, hslToHex } from "./color";
 import type { Preferences } from "./preferences";
 import type { OutfitRequest } from "./request";
+import type { ExtraItem } from "./extras";
 import { createRng, pick, weightedPick, type Rng } from "./rng";
 
 export type OutfitItem = {
@@ -42,6 +43,8 @@ export type Outfit = {
   description: string;
   imagePrompt: string;
   prefsVersion: number;
+  extras?: ExtraItem[]; // jacket, bag, accessories (see extras.ts)
+  form?: Partial<Record<Garment, string[]>>; // form feature ids per garment
 };
 
 const ROLE_KEYS = ["base", "mid", "accent", "light"] as const;

@@ -63,3 +63,16 @@ export {
   SIZES,
   withCustom,
 } from "../../lib/pattern/sizes";
+export { featureLabels, withExtras } from "../../lib/outfit/extras";
+export {
+  analyzeLook,
+  detect,
+  trendReport,
+  STYLE_LABEL,
+} from "../../lib/fashion/analyze";
+export {
+  CATEGORY_LABEL,
+  DIMENSION_LABEL,
+  FEATURE_BY_ID,
+  ITEM_BY_ID,
+} from "../../lib/fashion/taxonomy";
