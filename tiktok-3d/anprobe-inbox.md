@@ -26,3 +26,8 @@ Kurzfassungen der 3D-TikToks für die virtuelle Anprobe (Stoffspiegel). Neueste 
 - Ordner: tiktok-3d/2025-12-03_dexteritemixon_7579747245717851403/ · Gewicht: 0.7
 - Stoff/Teil: Minirock + Crop-Top, Details nachträglich auf simuliertes Netz
 - Vorschläge: [mittel] grob simulieren, fein darstellen (Unterteilung nach der Physik) / [niedrig] Details nachträglich setzen
+
+## 2026-09-27 @exittur – Schnittteile nähen, dann Gehen in Satin [3d]
+- Ordner: tiktok-3d/2026-09-27_exittur_7690245680765488404/ · Gewicht: 1.2
+- Stoff/Teil: One-Shoulder-Top + asymmetrischer Minirock, Satin
+- Vorschläge: [mittel] Anziehen über Nähte statt Körper-Wachsen / [niedrig] Glanz als Prüfansicht
