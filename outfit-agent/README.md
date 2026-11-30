@@ -1,0 +1,109 @@
+# Outfit-Agent
+
+Erzeugt laufend Farbkombinationen und Beispielbilder für **Jeans, Hoodie,
+Schuhe, Mütze, Jogger und T-Shirt** in den Stilwelten **Old Money**,
+**Streetwear** und **Retro**, inklusive selbst erfundener Paletten und Muster.
+Aus jedem Link, den du schickst, lernt er deinen Geschmack und passt den
+Bild-Generator sofort an.
+
+## Schnellstart
+
+```bash
+pnpm install
+pnpm outfit:start            # Agent + Feeder (alle 30 s ein neues Outfit)
+```
+
+Dann `outfit-agent/output/index.html` im Browser öffnen. Die Galerie lädt sich
+alle 30 Sekunden neu.
+
+## Wie es aufgebaut ist
+
+```
+Feeder-Agent ──(alle 30 s JSON)──▶ queue/ ──▶ Outfit-Agent ──▶ output/images/*.svg
+                                                  ▲               output/index.html
+Du ──(Links)──▶ inbox/links.txt ──────────────────┘
+                                   └─▶ preferences.json (Geschmacksprofil)
+```
+
+| Teil | Datei | Aufgabe |
+| --- | --- | --- |
+| Katalog | `lib/outfit/catalog.ts` | Paletten, Muster, Schnitte, Stichwörter je Stil |
+| Generator | `lib/outfit/generator.ts` | Stellt aus Profil + Auftrag ein komplettes Outfit zusammen |
+| Bilder | `lib/outfit/render-svg.ts` | Zeichnet das Outfit als Flat-Lay-Illustration (SVG) |
+| Link-Lernen | `lib/outfit/link-analyzer.ts` | Liest Titel/Beschreibung/Bildtexte einer Seite und erkennt Stil, Farben, Muster, Schnitte |
+| Profil | `lib/outfit/preferences.ts` | Gewichtet deine Vorlieben; ältere Links verblassen langsam (Faktor 0,9 pro neuem Link) |
+| Laufzeit | `scripts/outfit/runtime.ts` | Queue, Inbox, Galerie, Feeder |
+
+## Links schicken (3 Wege)
+
+1. **Inbox-Datei** (am einfachsten, während der Agent läuft): eine Zeile in
+   `outfit-agent/inbox/links.txt` einfügen und speichern.
+   ```
+   https://www.pinterest.com/pin/123456 | mehr Navy und Beige, Zopfstrick, keine Neonfarben
+   ```
+2. **Befehl**: `pnpm outfit link "<url>" --note "baggy, olive, camo"`
+3. **Über einen anderen Agenten**: eine JSON-Datei in `outfit-agent/queue/` legen
+   (siehe Schnittstelle unten).
+
+Nach jedem Link wird das Profil aktualisiert (`preferences.json`, Version +1)
+und es entstehen sofort 3 Beispiel-Outfits in der neuen Richtung. Alle
+folgenden Outfits nutzen das neue Profil automatisch.
+
+**Wichtig:** Pinterest, Instagram und viele Shops liefern ihre Inhalte nur per
+JavaScript oder blocken automatische Abrufe. Dann wertet der Agent nur die URL
+und deine Notiz aus. Die Notiz zählt doppelt und ist deshalb der zuverlässigste
+Hebel. Wörter wie „kein“, „keine“, „ohne“ oder „no“ werden als Abneigung
+gewertet („keine Neonfarben“ senkt Neon).
+
+## Schnittstelle für den Input-Agenten
+
+Der mitgelieferte Feeder (`pnpm outfit:feeder --interval 30`) ist austauschbar.
+Jeder andere Agent kann stattdessen Dateien `*.json` in `outfit-agent/queue/`
+schreiben (am besten erst als `.name.tmp` schreiben und dann umbenennen).
+Ungültige Nachrichten landen in `queue/failed/`.
+
+```jsonc
+// Outfit-Auftrag: alle Felder optional außer "type"
+{
+  "type": "outfit",
+  "style": "oldMoney",      // oldMoney | streetwear | retro | mix (Fusion aus zwei Stilen)
+  "bottom": "jeans",        // jeans | jogger
+  "focus": "hoodie",        // Statement-Teil: jeans | hoodie | schuhe | muetze | jogger | tshirt
+  "colorHint": "navy",      // Farbe, die diesmal bevorzugt wird
+  "mood": "herbstlich",     // fließt in den KI-Bild-Prompt ein
+  "seed": 1234,             // gleicher Seed = gleiches Outfit
+  "count": 1                // 1–6
+}
+
+// Link zum Lernen
+{ "type": "link", "url": "https://…", "note": "mehr Retro, Senfgelb" }
+```
+
+Agent und Feeder getrennt starten: `pnpm outfit:agent` und
+`pnpm outfit:feeder`.
+
+## Weitere Befehle
+
+```bash
+pnpm outfit generate --count 4 --style mix --color olive
+pnpm outfit prefs            # aktuelles Geschmacksprofil anzeigen
+```
+
+## Was die Bilder sind und was nicht
+
+Die Beispielbilder sind **gezeichnete Illustrationen** (SVG) mit echten Farben
+(Hex-Codes) und Mustern, keine Fotos. Dafür braucht es weder API-Schlüssel noch
+Kosten. Zu jedem Outfit steht in der Galerie ein fertiger englischer
+**Prompt für einen KI-Bildgenerator** (z. B. ChatGPT, Midjourney), wenn du ein
+fotorealistisches Bild willst.
+
+## Dauerhaft laufen lassen
+
+Der Agent läuft, solange der Prozess läuft. Für Dauerbetrieb auf einem Rechner
+oder Server z. B. mit pm2:
+
+```bash
+npm i -g pm2
+pm2 start "pnpm outfit:start" --name outfit-agent
+pm2 save
+```

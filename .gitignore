@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# outfit agent runtime data (preferences.json is kept)
+/outfit-agent/output/
+/outfit-agent/queue/
+/outfit-agent/inbox/links.done.txt

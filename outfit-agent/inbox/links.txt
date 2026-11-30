@@ -1,0 +1,2 @@
+# Einen Link pro Zeile einfügen. Optional nach einem " | " eine Notiz:
+# https://www.pinterest.com/pin/123 | mehr Navy und Beige, keine Neonfarben

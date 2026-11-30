@@ -15,7 +15,11 @@
     "db:push": "npx drizzle-kit push",
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "npx drizzle-kit migrate",
-    "skills:fetch": "tsx --env-file=.env scripts/fetch-skill-bodies.ts"
+    "skills:fetch": "tsx --env-file=.env scripts/fetch-skill-bodies.ts",
+    "outfit": "tsx scripts/outfit-agent.ts",
+    "outfit:start": "tsx scripts/outfit-agent.ts start",
+    "outfit:agent": "tsx scripts/outfit-agent.ts agent",
+    "outfit:feeder": "tsx scripts/outfit-agent.ts feeder"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.9",
