@@ -219,3 +219,20 @@ describe("photo policy", () => {
     });
   });
 });
+
+describe("dislikes", () => {
+  it("a disliked cut lowers the cut, not the whole style", () => {
+    const s = extractSignals({
+      url: "https://x.y",
+      note: "streetwear, zip hoodie, keine baggy, keine wide leg",
+    });
+    expect(s.styles.streetwear).toBeGreaterThan(0);
+    expect(s.cuts.baggy).toBeLessThan(0);
+    expect(
+      extractSignals({
+        url: "https://x.y",
+        note: "kein streetwear, lieber old money",
+      }).styles.streetwear
+    ).toBeLessThan(0);
+  });
+});

@@ -93,6 +93,8 @@ Nach jedem Link wird das Profil aktualisiert (`preferences.json`, Version +1)
 und es entstehen sofort 3 Beispiel-Outfits in der neuen Richtung. Alle
 folgenden Outfits nutzen das neue Profil automatisch.
 
+Einzelne Links lassen sich schwächer oder stärker gewichten, z. B. Werbung: `pnpm outfit link <url> --note "…" --weight 0.5`.
+
 **Wichtig:** Pinterest, Instagram und viele Shops liefern ihre Inhalte nur per
 JavaScript oder blocken automatische Abrufe. Dann wertet der Agent nur die URL
 und deine Notiz aus. Die Notiz zählt doppelt und ist deshalb der zuverlässigste

@@ -198,7 +198,8 @@ const fetchPage = async (url: string) => {
 
 export const learnFromLink = async (
   req: LinkRequest,
-  opts: { fetch?: boolean } = {}
+  // weight < 1: count this link less (e.g. ads), > 1: more
+  opts: { fetch?: boolean; weight?: number } = {}
 ) => {
   await ensureDirs();
   const page =
@@ -206,7 +207,21 @@ export const learnFromLink = async (
   if ("error" in page)
     log(`Seite nicht lesbar (${page.error}) – nutze nur URL und Notiz.`);
   const pageText = "text" in page ? page.text : undefined;
-  const signals = extractSignals({ url: req.url, pageText, note: req.note });
+  const w = Math.max(0, Math.min(3, opts.weight ?? 1));
+  const raw = extractSignals({ url: req.url, pageText, note: req.note });
+  const scale = <T extends Record<string, number | undefined>>(m: T) =>
+    Object.fromEntries(
+      Object.entries(m).map(([k, v]) => [
+        k,
+        Math.round((v ?? 0) * w * 100) / 100,
+      ])
+    ) as T;
+  const signals = {
+    styles: scale(raw.styles),
+    colors: scale(raw.colors),
+    patterns: scale(raw.patterns),
+    cuts: scale(raw.cuts),
+  };
   if (!hasSignals(signals)) {
     log(
       `Keine Stil-Hinweise in ${req.url} gefunden. Tipp: eine Notiz mitschicken, z. B. "| old money, navy, zopfstrick".`

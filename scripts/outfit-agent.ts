@@ -4,7 +4,8 @@
 //   pnpm outfit:start                         agent + built-in 30s feeder
 //   pnpm outfit:agent                         agent only (waits for queue/inbox)
 //   pnpm outfit:feeder [--interval 30]        feeder only (another process)
-//   pnpm outfit link <url> [--note "..."]     learn from a link, then show 3 looks
+//   pnpm outfit link <url> [--note "..."] [--weight 0.5]
+//                                             learn from a link (weight <1 = counts less), then show 3 looks
 //   pnpm outfit generate [--count 4] [--style oldMoney|streetwear|retro|mix]
 //                        [--bottom jeans|jogger] [--focus hoodie] [--color navy]
 //                        [--photo]  also order a photorealistic image
@@ -34,6 +35,7 @@ const { positionals, values } = parseArgs({
   options: {
     note: { type: "string" },
     "no-fetch": { type: "boolean" },
+    weight: { type: "string" },
     count: { type: "string" },
     style: { type: "string" },
     bottom: { type: "string" },
@@ -85,7 +87,10 @@ const main = async () => {
         url: arg,
         note: values.note,
       });
-      await learnFromLink(req, { fetch: !values["no-fetch"] });
+      await learnFromLink(req, {
+        fetch: !values["no-fetch"],
+        weight: num(values.weight),
+      });
       await pendingPhotos();
       log(`Galerie: ${PATHS.gallery}`);
       return;

@@ -133,6 +133,20 @@ const capTotal = <K extends string>(
   ) as Partial<Record<K, number>>;
 };
 
+// Only the style's own name can count against it ("kein streetwear").
+// "keine baggy" is a dislike of a cut, not of streetwear as a whole.
+const STYLE_NAMES: Record<(typeof STYLES)[number], string[]> = {
+  oldMoney: ["old money", "oldmoney", "quiet luxury"],
+  streetwear: ["streetwear", "street"],
+  retro: ["retro", "vintage"],
+};
+
+const styleScore = (text: string, st: (typeof STYLES)[number]) =>
+  STYLE_DEFS[st].keywords.reduce((sum, k) => {
+    const v = scoreKeyword(text, k);
+    return sum + (v < 0 && !STYLE_NAMES[st].includes(k) ? 0 : v);
+  }, 0);
+
 /**
  * Extract signals from link material. The user's own note counts double,
  * since it says directly what they want.
@@ -159,11 +173,7 @@ export const extractSignals = (input: {
   for (const { text, weight } of parts) {
     if (!text) continue;
     for (const st of STYLES)
-      add(
-        signals.styles,
-        st,
-        sumKeywords(text, STYLE_DEFS[st].keywords) * weight
-      );
+      add(signals.styles, st, styleScore(text, st) * weight);
     for (const tag of COLOR_TAGS)
       add(signals.colors, tag, scoreKeyword(text, tag) * weight);
     for (const p of PATTERNS)
