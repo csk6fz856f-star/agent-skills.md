@@ -1,73 +1,74 @@
 {
-  "version": 23,
-  "updatedAt": "2026-11-30T18:52:23.526Z",
+  "version": 24,
+  "updatedAt": "2026-11-30T18:52:45.747Z",
   "styles": {
-    "oldMoney": 9.032,
-    "streetwear": 13.111,
-    "retro": 6.289
+    "oldMoney": 8.129,
+    "streetwear": 12.85,
+    "retro": 6.71
   },
   "colors": {
-    "gruen": 1.316,
-    "grau": 3.939,
-    "navy": 2.772,
-    "blau": 0.329,
-    "bordeaux": 4.852,
-    "rot": 1.927,
-    "schwarz": 10.358,
-    "dunkel": 0.43,
-    "braun": 4.466,
-    "hellblau": 1.889,
-    "rosa": 0.2,
-    "creme": 3.08,
-    "beige": 1.623,
-    "weiss": 1.158,
-    "orange": 0.345,
-    "hell": 0.391,
-    "camel": 0.748
+    "gruen": 1.884,
+    "grau": 3.545,
+    "navy": 2.495,
+    "blau": 0.296,
+    "bordeaux": 5.067,
+    "rot": 1.734,
+    "schwarz": 9.322,
+    "dunkel": 0.387,
+    "braun": 4.019,
+    "hellblau": 1.7,
+    "rosa": 0.88,
+    "creme": 2.772,
+    "beige": 1.461,
+    "weiss": 1.042,
+    "orange": 0.311,
+    "hell": 0.352,
+    "camel": 0.673,
+    "gelb": 0.7
   },
   "patterns": {
     "uni": 0,
-    "nadelstreifen": 1.22,
+    "nadelstreifen": 1.098,
     "breton": 0,
     "hahnentritt": 0,
-    "glencheck": 4.351,
+    "glencheck": 3.916,
     "argyle": 0,
-    "zopfstrick": 3.651,
+    "zopfstrick": 3.286,
     "colorblock": 0,
-    "camo": 0.961,
+    "camo": 1.565,
     "schachbrett": 0,
-    "seitenstreifen": 2.318,
-    "grafik": 1.112,
+    "seitenstreifen": 3.486,
+    "grafik": 1.001,
     "siebziger-streifen": 0,
     "wellen": 0,
     "punkte": 0,
-    "ringer": 0.6
+    "ringer": 0.54
   },
   "cuts": {
-    "baggy": -14.423,
-    "wide leg": -10.651,
-    "oversized": 0.457,
-    "boxy": 1.736,
-    "derby": 0.886,
-    "zip": 3.547,
-    "loafer": 0.695,
-    "runner": 0.339,
-    "suede": 2.327,
-    "cropped": 5.15,
-    "straight": 3.308,
-    "pleated": 1.827,
-    "track": 1.482,
-    "cargo": -3.095,
-    "half-zip": 0.863,
-    "kaschmir": 0.155,
-    "tailored": 1.805,
-    "slim": 2.461,
-    "flared": -0.44,
-    "relaxed": 0.772,
-    "chunky": 0.258,
-    "fleece": 0.258,
-    "pocket": 0.54,
-    "ringer": 1
+    "baggy": -14.381,
+    "wide leg": -10.986,
+    "oversized": 0.411,
+    "boxy": 1.562,
+    "derby": 0.797,
+    "zip": 3.892,
+    "loafer": 0.626,
+    "runner": 0.305,
+    "suede": 2.094,
+    "cropped": 5.335,
+    "straight": 2.977,
+    "pleated": 1.644,
+    "track": 2.034,
+    "cargo": -2.786,
+    "half-zip": 0.777,
+    "kaschmir": 0.14,
+    "tailored": 1.625,
+    "slim": 2.215,
+    "flared": -0.396,
+    "relaxed": 0.695,
+    "chunky": 0.232,
+    "fleece": 0.232,
+    "pocket": 0.486,
+    "ringer": 0.9
   },
   "links": [
     {
@@ -664,6 +665,34 @@
           "pleated": 1,
           "track": 1,
           "ringer": 1
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@jawed01x/video/7695812006888082720",
+      "note": "streetwear retro, hoodie cropped rosa, camo jacke, track jacke gelb gruen seitenstreifen, zip jacke bordeaux, stiefel hellbraun, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T18:52:45.747Z",
+      "signals": {
+        "styles": {
+          "streetwear": 1.05,
+          "retro": 1.05
+        },
+        "colors": {
+          "bordeaux": 0.7,
+          "gruen": 0.7,
+          "gelb": 0.7,
+          "rosa": 0.7
+        },
+        "patterns": {
+          "camo": 0.7,
+          "seitenstreifen": 1.4
+        },
+        "cuts": {
+          "baggy": -1.4,
+          "wide leg": -1.4,
+          "cropped": 0.7,
+          "zip": 0.7,
+          "track": 0.7
         }
       }
     }
