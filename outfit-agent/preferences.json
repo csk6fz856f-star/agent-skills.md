@@ -1,74 +1,75 @@
 {
-  "version": 24,
-  "updatedAt": "2026-11-30T18:52:45.747Z",
+  "version": 26,
+  "updatedAt": "2026-11-30T19:12:44.492Z",
   "styles": {
-    "oldMoney": 8.129,
-    "streetwear": 12.85,
-    "retro": 6.71
+    "oldMoney": 8.384,
+    "streetwear": 14.369,
+    "retro": 5.435
   },
   "colors": {
-    "gruen": 1.884,
-    "grau": 3.545,
-    "navy": 2.495,
-    "blau": 0.296,
-    "bordeaux": 5.067,
-    "rot": 1.734,
-    "schwarz": 9.322,
-    "dunkel": 0.387,
-    "braun": 4.019,
-    "hellblau": 1.7,
-    "rosa": 0.88,
-    "creme": 2.772,
-    "beige": 1.461,
-    "weiss": 1.042,
-    "orange": 0.311,
-    "hell": 0.352,
-    "camel": 0.673,
-    "gelb": 0.7
+    "gruen": 2.126,
+    "grau": 6.4,
+    "navy": 2.885,
+    "blau": 0.239,
+    "bordeaux": 4.104,
+    "rot": 1.405,
+    "schwarz": 8.751,
+    "dunkel": 0.913,
+    "braun": 3.855,
+    "hellblau": 1.377,
+    "rosa": 0.713,
+    "creme": 3.11,
+    "beige": 1.184,
+    "weiss": 1.708,
+    "orange": 0.252,
+    "hell": 0.285,
+    "camel": 0.545,
+    "gelb": 0.567
   },
   "patterns": {
     "uni": 0,
-    "nadelstreifen": 1.098,
+    "nadelstreifen": 0.889,
     "breton": 0,
     "hahnentritt": 0,
-    "glencheck": 3.916,
+    "glencheck": 5.332,
     "argyle": 0,
-    "zopfstrick": 3.286,
+    "zopfstrick": 2.661,
     "colorblock": 0,
-    "camo": 1.565,
+    "camo": 3.668,
     "schachbrett": 0,
-    "seitenstreifen": 3.486,
-    "grafik": 1.001,
+    "seitenstreifen": 2.823,
+    "grafik": 0.811,
     "siebziger-streifen": 0,
     "wellen": 0,
     "punkte": 0,
-    "ringer": 0.54
+    "ringer": 0.437
   },
   "cuts": {
-    "baggy": -14.381,
-    "wide leg": -10.986,
-    "oversized": 0.411,
-    "boxy": 1.562,
-    "derby": 0.797,
-    "zip": 3.892,
-    "loafer": 0.626,
-    "runner": 0.305,
-    "suede": 2.094,
-    "cropped": 5.335,
-    "straight": 2.977,
-    "pleated": 1.644,
-    "track": 2.034,
-    "cargo": -2.786,
-    "half-zip": 0.777,
-    "kaschmir": 0.14,
-    "tailored": 1.625,
-    "slim": 2.215,
-    "flared": -0.396,
-    "relaxed": 0.695,
-    "chunky": 0.232,
-    "fleece": 0.232,
-    "pocket": 0.486,
-    "ringer": 0.9
+    "baggy": -16.209,
+    "wide leg": -13.458,
+    "oversized": 0.333,
+    "boxy": 2.885,
+    "derby": 0.645,
+    "zip": 6.213,
+    "loafer": 0.507,
+    "runner": 0.248,
+    "suede": 1.697,
+    "cropped": 4.322,
+    "straight": 2.411,
+    "pleated": 1.332,
+    "track": 1.648,
+    "cargo": -4.656,
+    "half-zip": 1.349,
+    "kaschmir": 0.113,
+    "tailored": 1.317,
+    "slim": 1.794,
+    "flared": -0.32,
+    "relaxed": 0.563,
+    "chunky": 0.188,
+    "fleece": 0.188,
+    "pocket": 1.113,
+    "ringer": 0.729,
+    "carpenter": 0.72
   },
   "links": [
     {
@@ -693,6 +694,61 @@
           "cropped": 0.7,
           "zip": 0.7,
           "track": 0.7
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@christianandkate/video/7637988635790413078",
+      "note": "streetwear, zip hoodie grau wendbar karo flanell boxy, unisex, tshirt weiss, stiefel hellbraun, grau creme navy, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:12:43.742Z",
+      "signals": {
+        "styles": {
+          "streetwear": 2.4
+        },
+        "colors": {
+          "navy": 0.96,
+          "creme": 0.96,
+          "weiss": 0.96,
+          "grau": 1.92
+        },
+        "patterns": {
+          "glencheck": 2.4
+        },
+        "cuts": {
+          "baggy": -2.4,
+          "wide leg": -2.4,
+          "boxy": 1.8,
+          "zip": 1.8
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@j6cobcruz/video/7696230041205689630",
+      "note": "streetwear, overshirt hemdjacke grau pocket, half-zip hoodie grau, zip jacke camo gruen, polo schwarz, carpenter jeans dunkel, stiefel braun hellbraun, grau schwarz oliv, keine baggy, keine wide leg, keine cargo",
+      "addedAt": "2026-11-30T19:12:44.492Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 1.8,
+          "streetwear": 1.8
+        },
+        "colors": {
+          "dunkel": 0.6,
+          "braun": 0.6,
+          "gruen": 0.6,
+          "grau": 1.8,
+          "schwarz": 1.2
+        },
+        "patterns": {
+          "camo": 2.4
+        },
+        "cuts": {
+          "baggy": -2.4,
+          "wide leg": -2.4,
+          "cargo": -2.4,
+          "carpenter": 0.72,
+          "zip": 1.44,
+          "half-zip": 0.72,
+          "pocket": 0.72
         }
       }
     }
