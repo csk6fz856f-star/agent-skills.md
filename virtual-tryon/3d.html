@@ -517,7 +517,7 @@ function attachLimb(cl, loop, { axisR, e1R, chain, startDir, upInit, rows, lengt
       const ct = Math.cos(th[j]), st = Math.sin(th[j]);
       ring.push(cl.addP(add(cRk, add(mul(e1R, ct * rad), mul(e2R, st * rad))), add(cK, add(mul(e1, ct * rI), mul(e2, st * rI))), mask, fabOf(sCm), outer));
     }
-    if (limbChain && sCm > 12) cl.limb.push([ring.slice(), limbChain, rad]); // Ring-Führung: Arm/Bein muss im Ring stecken
+    if (limbChain && sCm > 6) cl.limb.push([ring.slice(), limbChain, rad]); // Ring-Führung: Arm/Bein muss im Ring stecken
     rings.push(ring);
   }
   return addTube(cl, rings, { fabOf: (r) => fabOf(r * lengthCm / (rows - 1)), group: (r) => group(r * lengthCm / (rows - 1)), uvTile, vOf: (r) => r * lengthCm / (rows - 1), mats });
@@ -807,7 +807,7 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
     if (mk & G.TORSO) {
       const rx = px - tops[0][0], ry = py - tops[0][1], rz = pz - tops[0][2], t = (rx * tops[1][0] + ry * tops[1][1] + rz * tops[1][2]) / tops[2];
       if (t > T_TOP && t < T_END) {
-        const tf = torsoLookup(body, t), extra = THICK + (S.outer[i] && t > 0.5 ? 0.008 : 0);
+        const tf = torsoLookup(body, t), extra = THICK + (S.outer[i] && t > 0.5 ? 0.02 : 0);
         const qx = px - tf.c[0], qy = py - tf.c[1], qz = pz - tf.c[2];
         const u = qx * tf.lat[0] + qy * tf.lat[1] + qz * tf.lat[2], ww = qx * tf.fw[0] + qy * tf.fw[1] + qz * tf.fw[2];
         const A = tf.a + extra, Bb = tf.b + extra, e = (u / A) ** 2 + (ww / Bb) ** 2;
@@ -874,7 +874,7 @@ function substep(S, body, dt, doNormals, doSelf, gScale = 1) {
         if (d < best) { best = d; bq = [qx - cx, qy - cy, qz - cz]; }
       }
       const out = bq && best > ring.maxD; for (let q = 0; q < n; q++) S.thread[ids[q]] = out ? 1 : 0; // ausgefädelt → darf durch den Arm zurückgleiten
-      if (out) { const f = ((best - ring.maxD) / best) * 0.5; for (let q = 0; q < n; q++) { const j = ids[q] * 3; x[j] += bq[0] * f; x[j + 1] += bq[1] * f; x[j + 2] += bq[2] * f; } }
+      if (out) { const f = ((best - ring.maxD) / best) * 0.8; for (let q = 0; q < n; q++) { const j = ids[q] * 3; x[j] += bq[0] * f; x[j + 1] += bq[1] * f; x[j + 2] += bq[2] * f; } }
     }
   }
   // 3b) Dehnungsbegrenzung nach der Kollision: Stoff darf nicht über seine Dehngrenze geweitet werden,
