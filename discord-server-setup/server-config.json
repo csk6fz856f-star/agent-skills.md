@@ -1,28 +1,21 @@
 {
   "roles": [
     {
-      "name": "Admin",
+      "name": "Gründer",
       "color": "#E74C3C",
       "hoist": true,
       "permissions": ["Administrator"]
     },
     {
-      "name": "Projektleitung",
-      "color": "#E67E22",
+      "name": "Finanzen",
+      "color": "#F1C40F",
       "hoist": true,
       "mentionable": true,
-      "permissions": [
-        "ManageMessages",
-        "ManageThreads",
-        "KickMembers",
-        "MuteMembers",
-        "MoveMembers",
-        "MentionEveryone"
-      ]
+      "permissions": []
     },
     {
-      "name": "Entwickler",
-      "color": "#3498DB",
+      "name": "Marketing",
+      "color": "#E91E63",
       "hoist": true,
       "mentionable": true,
       "permissions": []
@@ -35,12 +28,19 @@
       "permissions": []
     },
     {
-      "name": "Mitglied",
+      "name": "Produktion",
+      "color": "#3498DB",
+      "hoist": true,
+      "mentionable": true,
+      "permissions": []
+    },
+    {
+      "name": "Team",
       "color": "#2ECC71",
       "permissions": []
     },
     {
-      "name": "Gast",
+      "name": "Extern",
       "color": "#95A5A6",
       "permissions": []
     }
@@ -49,75 +49,109 @@
     {
       "name": "📌 Info",
       "readOnly": true,
-      "writers": ["Projektleitung"],
+      "writers": ["Gründer"],
       "channels": [
         {
           "name": "willkommen",
-          "topic": "Start hier: Worum geht es im Projekt?",
-          "message": "👋 **Willkommen im Projekt-Server!**\n\n1. Lies #regeln.\n2. Stell dich in #vorstellung kurz vor.\n3. Die Projektleitung gibt dir danach deine Rolle (Entwickler, Design oder Mitglied)."
+          "topic": "Start hier",
+          "message": "👋 **Willkommen bei uns!**\n\nHier arbeiten wir gemeinsam an der Marke. Jeder Bereich (Finanzen, Marketing, Designs, Produktion …) hat seine eigene Kategorie mit Kanälen für Dateien und Absprachen.\n\nLies bitte #ablage-regeln, bevor du Dateien hochlädst."
         },
         {
-          "name": "regeln",
-          "topic": "Spielregeln für die Zusammenarbeit",
-          "message": "📜 **Regeln**\n\n1. Respektvoller Umgang.\n2. Themen in den passenden Kanal.\n3. Aufgaben gehören nach #aufgaben, Bugs nach #bugs.\n4. Keine Passwörter, Tokens oder Kundendaten posten.\n5. Entscheidungen werden in #entscheidungen festgehalten."
+          "name": "ablage-regeln",
+          "topic": "So legen wir Dateien ab",
+          "message": "📂 **Regeln für die Dateiablage**\n\n1. **Richtiger Kanal:** Jede Datei in den Kanal ihres Themas, nicht in #allgemein.\n2. **Dateiname:** `JJJJ-MM-TT_Thema_Beschreibung_v1` – z. B. `2026-12-01_Kollektion-SS27_Hoodie-Entwurf_v2.pdf`\n3. **Eine Nachricht pro Datei** mit kurzer Beschreibung: Was ist das? Status (Entwurf / final)?\n4. **Finale Versionen** mit 📌 anpinnen (Rechtsklick → Nachricht anheften).\n5. **Große Dateien** (Videos, Rohdaten) in den gemeinsamen Cloud-Ordner und hier nur den Link posten.\n6. **Keine Passwörter oder Bankdaten** im Chat."
         },
-        { "name": "ankündigungen", "topic": "Wichtige Neuigkeiten der Projektleitung" }
+        { "name": "ankündigungen", "topic": "Wichtige Neuigkeiten" }
       ]
     },
     {
-      "name": "💬 Allgemein",
+      "name": "💬 Team",
+      "roles": ["Finanzen", "Marketing", "Design", "Produktion", "Team"],
       "channels": [
-        { "name": "allgemein", "topic": "Alles, was in keinen anderen Kanal passt" },
-        { "name": "vorstellung", "topic": "Stell dich kurz vor: Name, Rolle, Schwerpunkt" },
+        { "name": "allgemein", "topic": "Absprachen, die alle betreffen" },
+        { "name": "termine", "topic": "Deadlines, Launches, Meetings" },
+        { "name": "ideen", "topic": "Ideen für Marke, Produkte, Aktionen" },
         { "name": "off-topic", "topic": "Kaffeeküche" }
       ]
     },
     {
-      "name": "🗂️ Projekt",
-      "roles": ["Projektleitung", "Entwickler", "Design", "Mitglied"],
+      "name": "💰 Finanzen",
+      "roles": ["Finanzen"],
       "channels": [
-        { "name": "aufgaben", "topic": "Neue Aufgaben, Zuständigkeiten, Status" },
-        { "name": "ideen", "topic": "Vorschläge und Brainstorming" },
-        {
-          "name": "entscheidungen",
-          "topic": "Getroffene Entscheidungen mit Begründung (nur Projektleitung schreibt)",
-          "readOnly": true,
-          "writers": ["Projektleitung"]
-        },
-        { "name": "meilensteine", "topic": "Ziele, Termine, Fortschritt" },
-        { "name": "ressourcen", "topic": "Links, Dokumente, Zugänge (ohne Passwörter!)" }
+        { "name": "rechnungen", "topic": "Eingangs- und Ausgangsrechnungen" },
+        { "name": "belege", "topic": "Quittungen und Belege für die Buchhaltung" },
+        { "name": "budget-planung", "topic": "Budgets je Bereich, Liquidität" },
+        { "name": "kalkulation-preise", "topic": "Stückkosten, Margen, Verkaufspreise" },
+        { "name": "steuer-buchhaltung", "topic": "Unterlagen für Steuerberatung" }
       ]
     },
     {
-      "name": "💻 Entwicklung",
-      "roles": ["Projektleitung", "Entwickler"],
+      "name": "📣 Marketing",
+      "roles": ["Marketing", "Design"],
       "channels": [
-        { "name": "dev-chat", "topic": "Technische Diskussionen" },
-        { "name": "code-review", "topic": "Pull Requests zum Review posten" },
-        { "name": "bugs", "topic": "Fehler melden: Was passiert? Was erwartet? Wie reproduzierbar?" },
-        { "name": "deployments", "topic": "Releases und Deployment-Meldungen (auch für Webhooks)" }
+        { "name": "kampagnen", "topic": "Kampagnen-Planung und Auswertung" },
+        { "name": "content-plan", "topic": "Redaktionsplan: was wann wo gepostet wird" },
+        { "name": "social-media", "topic": "Instagram, TikTok & Co.: fertige Posts und Captions" },
+        { "name": "fotos-videos", "topic": "Shootings, Produktfotos, Videos" },
+        { "name": "influencer-kooperationen", "topic": "Anfragen, Absprachen, Ergebnisse" },
+        { "name": "newsletter-website", "topic": "Newsletter, Texte und Grafiken für Website/Shop" }
       ]
     },
     {
-      "name": "🎨 Design",
-      "roles": ["Projektleitung", "Design"],
+      "name": "✏️ Designs",
+      "roles": ["Design", "Produktion", "Marketing"],
       "channels": [
-        { "name": "design-chat", "topic": "Entwürfe und Diskussionen" },
-        { "name": "feedback", "topic": "Feedback zu Entwürfen" }
+        { "name": "moodboards", "topic": "Inspiration, Trends, Farbwelten" },
+        { "name": "entwürfe", "topic": "Skizzen und Entwürfe (Status im Text angeben)" },
+        { "name": "kollektionen", "topic": "Finale Designs je Kollektion" },
+        { "name": "schnitte-technik", "topic": "Schnittmuster, Tech Packs, Größentabellen" },
+        { "name": "logo-branding", "topic": "Logo, Schriften, Farben, Etiketten, Verpackung" },
+        { "name": "design-feedback", "topic": "Feedback zu Entwürfen" }
       ]
     },
     {
-      "name": "🔒 Leitung",
-      "roles": ["Projektleitung"],
-      "channels": [{ "name": "leitung-intern", "topic": "Internes der Projektleitung" }]
+      "name": "🏭 Produktion",
+      "roles": ["Produktion", "Design", "Finanzen"],
+      "channels": [
+        { "name": "lieferanten", "topic": "Hersteller, Kontakte, Angebote" },
+        { "name": "stoffe-materialien", "topic": "Stoffe, Zutaten, Muster-Swatches" },
+        { "name": "samples", "topic": "Musterteile: Fotos, Passform, Korrekturen" },
+        { "name": "bestellungen", "topic": "Produktionsaufträge und Liefertermine" },
+        { "name": "qualitätskontrolle", "topic": "Mängel, Reklamationen beim Hersteller" }
+      ]
+    },
+    {
+      "name": "🛒 Shop & Vertrieb",
+      "roles": ["Marketing", "Finanzen", "Produktion"],
+      "channels": [
+        { "name": "shop", "topic": "Onlineshop: Produkte, Texte, Technik" },
+        { "name": "lager-versand", "topic": "Bestand, Versand, Verpackung" },
+        { "name": "kundenservice-retouren", "topic": "Kundenanfragen und Retouren" }
+      ]
+    },
+    {
+      "name": "📁 Verträge & Recht",
+      "roles": [],
+      "channels": [
+        { "name": "verträge", "topic": "Verträge mit Herstellern, Partnern, Freelancern" },
+        { "name": "marke-rechtliches", "topic": "Markenanmeldung, AGB, Impressum" }
+      ]
+    },
+    {
+      "name": "🤝 Extern",
+      "roles": ["Extern", "Marketing", "Design", "Produktion"],
+      "channels": [
+        { "name": "extern-absprachen", "topic": "Zusammenarbeit mit Fotografen, Models, Freelancern" },
+        { "name": "extern-uploads", "topic": "Dateien von externen Partnern" }
+      ]
     },
     {
       "name": "🔊 Voice",
-      "roles": ["Projektleitung", "Entwickler", "Design", "Mitglied"],
+      "roles": ["Finanzen", "Marketing", "Design", "Produktion", "Team"],
       "channels": [
-        { "name": "Besprechung", "type": "voice" },
-        { "name": "Fokus-Arbeit", "type": "voice" },
-        { "name": "Pair-Programming", "type": "voice" }
+        { "name": "Meeting", "type": "voice" },
+        { "name": "Design-Session", "type": "voice" },
+        { "name": "Call mit Extern", "type": "voice", "roles": ["Extern", "Finanzen", "Marketing", "Design", "Produktion", "Team"] }
       ]
     }
   ]

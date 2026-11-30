@@ -1,20 +1,25 @@
-# Discord-Server-Setup (Projekt/Team)
+# Discord-Server-Setup (Modemarke)
 
 Ein Skript, das einen **leeren Discord-Server** per Bot automatisch einrichtet: Rollen, Kategorien, Kanäle, Berechtigungen und Begrüßungstexte. Die ganze Struktur steht in `server-config.json` und lässt sich dort anpassen, ohne den Code zu ändern.
 
 ## Was angelegt wird
 
-| Bereich | Kanäle | Wer sieht es |
-|---|---|---|
-| 📌 Info | willkommen, regeln, ankündigungen | alle (nur Projektleitung schreibt) |
-| 💬 Allgemein | allgemein, vorstellung, off-topic | alle |
-| 🗂️ Projekt | aufgaben, ideen, entscheidungen, meilensteine, ressourcen | Team (nicht Gäste) |
-| 💻 Entwicklung | dev-chat, code-review, bugs, deployments | Entwickler + Projektleitung |
-| 🎨 Design | design-chat, feedback | Design + Projektleitung |
-| 🔒 Leitung | leitung-intern | Projektleitung |
-| 🔊 Voice | Besprechung, Fokus-Arbeit, Pair-Programming | Team |
+Struktur für eine Modemarke: Jeder Arbeitsbereich hat eine eigene Kategorie, in der Dateien und Absprachen geordnet abgelegt werden.
 
-**Rollen** (oben = höchste): Admin, Projektleitung, Entwickler, Design, Mitglied, Gast. Wer keine Rolle hat, sieht nur Info und Allgemein.
+| Kategorie | Kanäle | Wer sieht es |
+|---|---|---|
+| 📌 Info | willkommen, ablage-regeln, ankündigungen | alle (nur Gründer schreiben) |
+| 💬 Team | allgemein, termine, ideen, off-topic | ganzes Team |
+| 💰 Finanzen | rechnungen, belege, budget-planung, kalkulation-preise, steuer-buchhaltung | Finanzen |
+| 📣 Marketing | kampagnen, content-plan, social-media, fotos-videos, influencer-kooperationen, newsletter-website | Marketing, Design |
+| ✏️ Designs | moodboards, entwürfe, kollektionen, schnitte-technik, logo-branding, design-feedback | Design, Produktion, Marketing |
+| 🏭 Produktion | lieferanten, stoffe-materialien, samples, bestellungen, qualitätskontrolle | Produktion, Design, Finanzen |
+| 🛒 Shop & Vertrieb | shop, lager-versand, kundenservice-retouren | Marketing, Finanzen, Produktion |
+| 📁 Verträge & Recht | verträge, marke-rechtliches | nur Gründer |
+| 🤝 Extern | extern-absprachen, extern-uploads | Extern + Marketing, Design, Produktion |
+| 🔊 Voice | Meeting, Design-Session, Call mit Extern | Team (Extern nur „Call mit Extern“) |
+
+**Rollen:** Gründer (Admin, sieht alles), Finanzen, Marketing, Design, Produktion, Team, Extern (Fotografen, Models, Freelancer). Eine Person kann mehrere Rollen haben, z. B. Marketing **und** Design. Wer keine Rolle hat, sieht nur 📌 Info.
 
 ## Einrichtung Schritt für Schritt
 

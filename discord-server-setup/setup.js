@@ -30,7 +30,7 @@ function printOfflinePlan(plan) {
   plan.categories.forEach((cat) => {
     console.log(`\n${cat.name}`);
     cat.channels.forEach((ch) => {
-      const who = ch.access.roles ? ch.access.roles.join(', ') : 'alle';
+      const who = ch.access.roles ? ch.access.roles.join(', ') || 'nur Admins' : 'alle';
       const ro = ch.access.readOnly ? ` | schreiben: ${(ch.access.writers ?? []).join(', ') || 'niemand'}` : '';
       console.log(`  ${ch.type === 'voice' ? '🔊' : '#'} ${ch.name}  (sichtbar: ${who}${ro})`);
     });
