@@ -271,3 +271,33 @@ Vom Nutzer eingereichte Videos, Bild für Bild ausgewertet. Ergänzt `aktuell.md
 | 7 | Sonntag | Rotes, enges Langarmshirt + tief sitzende gerade Jeans + klobige Loafer | 7 | ✅ ja |
 
 **Erkenntnis:** Hohe Speicherquote. Wiederkehrend: **Half-Zip** (jetzt auch Damen), **gerade, tief sitzende Jeans**, **Loafer statt Sneaker**, **Kunstfelljacke** (bestätigt @lanaa.crw), Farben Beige, Schwarz, Braun, Rot als Akzent. Fast alle Hosen gerade: passt zu deiner Vorliebe.
+
+## TikTok @lottsjsworld – „daily dose of autumn outfit inspo“ (Stop-Motion-Video, 12 Bilder, Damenmode)
+- Link: https://www.tiktok.com/@lottsjsworld/video/7703709782892350742
+- Veröffentlicht: 02.11.2026 · 886.200 Aufrufe · 69.000 Likes · 11.839-mal gespeichert (1,34 %)
+- Bereich: **Old Money × Streetwear, Damen** (Herbst)
+
+| # | Kleidungsstück | Design/Details | Bild-Nr. | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|---|
+| 1 | Weites, tief sitzendes Jeans-Modell | Mittelblau ausgewaschen, Low Rise, sehr weites Bein | 1–12 | ❌ sehr breit |
+| 2 | Weißes Henley-Langarmshirt | Eng, Knopfleiste | 2–4 | ✅ ja |
+| 3 | Kurze Trench-/Harrington-Jacke | Schokobraun, zweireihige Knöpfe, Gürtel, Bündchen | 4–12 | ✅ ja |
+| 4 | Karo-Schal (Burberry-Stil) | Camel mit Schwarz/Rot/Weiß-Karo, Fransen | 6–12 | ✅ ja |
+| 5 | Brauner Funnel-Neck/Rollkragen, brauner Ledergürtel | Ton in Ton zur Jacke | 6–12 | ✅ ja |
+| 6 | Schwarze Slouchy-Ledertasche + braune Wildleder-Schuhe | Weiches Leder, Nieten/Riemen | 8–12 | ✅ ja |
+
+**Erkenntnis:** Neu: **Karo-Schal** als Old-Money-Akzent und **kurzer brauner Trench**. Farben Braun, Camel, Creme. Bestätigt Karo (Trend-Scan) und Braun als HW26-Farbe. Die Jeans ist zu weit, der Rest passt.
+
+## TikTok @katiaraif – „Skinny jeans lover“ (Video, 12 Bilder, Damenmode)
+- Link: https://www.tiktok.com/@katiaraif/video/7705853157288529160
+- Veröffentlicht: 08.11.2026 · 750.400 Aufrufe · 55.800 Likes · 8.041-mal gespeichert (1,07 %)
+- Bereich: **Old Money / Retro (2010er-Revival), Damen**
+
+| # | Kleidungsstück | Design/Details | Bild-Nr. | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|---|
+| 1 | Lederjacke mit Bindegürtel | Bordeaux/Aubergine, Stehkragen, Knöpfe, weite Ärmel, taillierter Gürtel | 1–12 | ✅ ja |
+| 2 | Schwarze Skinny-Jeans | Eng, hoher Bund; Text im Video: „who said skinny jeans are out of style?“ | 2–12 | ✅ ja, sehr schmal |
+| 3 | Kniehohe schwarze Lederstiefel | Blockabsatz, spitz | 3–12 | ✅ ja |
+| 4 | Schwarze Schultertasche | Halbmond-Form, Leder | 1–12 | ✅ ja |
+
+**Erkenntnis:** **Skinny-Jeans-Comeback** (bestätigt das 2010er-Revival aus dem Trend-Scan) und wieder **Bordeaux-Leder** (jetzt 4 Posts: @noah.blake_, @luke_liu, @lanaa.crw, @katiaraif). Am besten passend zu deiner Vorliebe von allen bisherigen Posts.
