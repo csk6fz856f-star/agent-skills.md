@@ -314,7 +314,9 @@ export const parseInboxLine = (
 export const drainInbox = async () => {
   const raw = await readFile(PATHS.inbox, "utf8").catch(() => "");
   const lines = raw.split("\n");
-  const links = lines.map(parseInboxLine).filter((l): l is LinkRequest => !!l);
+  const links = lines
+    .map(parseInboxLine)
+    .filter((l): l is LinkRequest & { weight?: number } => !!l);
   if (links.length === 0) return;
   // clear first, so a crash never re-learns the same link twice
   await writeFile(PATHS.inbox, INBOX_HEADER);
