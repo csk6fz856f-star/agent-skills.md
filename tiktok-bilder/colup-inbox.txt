@@ -1,30 +1,31 @@
 # Zeilen für outfit-agent/inbox/links.txt des COLUP Studios (Format: Link | Notiz | Gewicht)
+# FORM-FOKUS (Wunsch des Nutzers, 30.11.2026): Notizen beschreiben Form/Schnitt/Silhouette, keine Farben.
 # Gewicht nach Speicherquote: >=2,5 % -> 1.5 · >=1,5 % -> 1.2 · >=0,8 % -> 1.0 · darunter 0.7 · vom Nutzer gemocht -> 2.0
 # Erzeugt vom Skill tiktok-bilder. Neue Zeilen werden unten angehängt.
-https://www.tiktok.com/@david.kxm/video/7555605448590773526 | streetwear, zip hoodie oversized boxy grau gruen, camo jacke, distressed jeans, weisses tshirt, perlenkette, derby, keine baggy, keine wide leg | 1.0
-https://www.tiktok.com/@outfitinspostreet/photo/7596427563229039894 | streetwear retro, runner suede sneaker navy blau, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy | 1.5
-https://www.tiktok.com/@olugarcia/photo/7688037843356224790 | streetwear, hoodie boxy cropped schwarz rot grau, karo flanell zip hoodie, bomber, suede sneaker bordeaux, keine baggy, keine wide leg | 1.0
-https://www.tiktok.com/@david.kxm/video/7560746509994593558 | streetwear old money, zip hoodie grau cropped, pleated jeans dunkel navy nadelstreifen straight, boots braun, perlenkette | 1.2
-https://www.tiktok.com/@suvenehomme/video/7621599528851934497 | streetwear, track jogger straight rosa hellblau bordeaux, zip hoodie cropped, weisse sneaker, uni, keine baggy | 1.0
-https://www.tiktok.com/@fynl20/photo/7558002172496022840 | retro streetwear, track jacke seitenstreifen creme navy schwarz, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo | 0.7
-https://www.tiktok.com/@aidanfknho/video/7652672750213025044 | retro, track jacke schwarz creme knebelknoepfe, seitenstreifen, derby schwarz, keine baggy, keine wide leg | 0.7
-https://www.tiktok.com/@noah.blake_/photo/7698731252622445846 | old money, half-zip zopfstrick navy, kaschmir pullover bordeaux, leder hemdjacke schwarz, jeans straight hellblau grau, pleated hose creme, suede sneaker navy bordeaux | 1.5
-https://www.tiktok.com/@blackstreet_official/video/7585253605083516178 | old money, half-zip zopfstrick beige bordeaux navy creme, hemd, krawatte, pleated hose beige, tailored | 1.0
-https://www.tiktok.com/@grischinspo_/video/7476916314297077014 | old money, zip steppjacke strick schwarz, half-zip grau, jeans slim straight grau, weisse leder sneaker, guertel | 1.0
-https://www.tiktok.com/@gentlemensarchive/photo/7645681121329515809 | old money, strick polo navy nadelstreifen oliv, pullover creme, hemd hellblau, pleated hose beige creme weiss straight, loafer suede bordeaux | 0.7
-https://www.tiktok.com/@aslan.agw/video/7514012769939623190 | streetwear, zip hoodie schwarz cropped, jeans schwarz distressed, keine flared, keine baggy | 0.7
-https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374 | old money, kunstfell jacke cropped beige braun bordeaux, wickeljacke braun, lederjacke fellkragen, hose creme, stiefel suede braun | 1.5
-https://www.tiktok.com/@luke_liu/video/7485725818333809975 | old money streetwear, lederjacke zip cropped bordeaux, weisses tshirt, pleated hose grau relaxed straight, derby schwarz, uni, keine baggy, keine wide leg | 1.2
-https://www.tiktok.com/@exhaucetoko/video/7696441043784355104 | streetwear retro, college varsity jacke royalblau grau, zip hoodie boxy cropped fleece hellblau, grafik hoodie rot, sneaker orange royalblau, chunky creme, keine baggy, keine wide leg, keine cargo | 1.0
-https://www.tiktok.com/@trendtvision/video/7706250859172138273 | streetwear retro, zip hoodie boxy cropped wendbar, grau bordeaux gruen creme, karo flanell, siebziger-streifen, guertel oliv, jeans dunkel straight, keine baggy | 0.7
-https://www.tiktok.com/@trendtvision/video/7706250859172138273#nutzer-gefaellt | mehr davon: streetwear retro, grau bordeaux gruen creme navy, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar, nutzer mag farben und style | 2.0
-https://www.tiktok.com/@yaszou/video/7545591881086897464 | old money streetwear, half-zip beige oversized, lederjacke schwarz, jeans straight hell, loafer, derby, kunstfell jacke schwarz cropped, rollkragen strick schwarz, langarmshirt rot, beige schwarz braun rot, keine baggy, keine wide leg | 1.5
-https://www.tiktok.com/@lottsjsworld/video/7703709782892350742 | old money streetwear, trench jacke cropped braun, karo schal camel, rollkragen braun, guertel braun, henley weiss, suede schuhe braun, braun camel creme, keine baggy, keine wide leg | 1.0
-https://www.tiktok.com/@katiaraif/video/7705853157288529160 | old money retro, lederjacke bordeaux guertel tailored, jeans slim skinny schwarz, stiefel leder schwarz, bordeaux schwarz, keine baggy, keine wide leg | 1.0
-https://www.tiktok.com/@itz.untoldd/video/7663656690268507400 | streetwear, tshirt slim dunkelbraun anthrazit, jacke schwarz grau distressed, jeans hellblau straight, guertel braun, kette silber, braun anthrazit hellblau, keine baggy, keine wide leg | 1.0
-https://www.tiktok.com/@mtr.9lg/video/7629284368044920096 | old money streetwear, blouson overshirt cropped anthrazit wolle, pocket, tshirt schwarz, hose schwarz relaxed straight tailored, sneaker schwarz, uni, anthrazit schwarz, keine baggy | 1.0
-https://www.tiktok.com/@ethanrobbo7/video/7698541014641937670 | streetwear retro, hoodie leopard, trikot rot bordeaux ringer, lederjacke bomber schwarz, hemd weiss krawatte, nadelstreifen pleated braun, seitenstreifen track navy, camo, stiefel hellbraun, keine baggy, keine wide leg, keine cargo | 1.0
-https://www.tiktok.com/@jawed01x/video/7695812006888082720 | streetwear retro, hoodie cropped rosa, camo jacke, track jacke gelb gruen seitenstreifen, zip jacke bordeaux, stiefel hellbraun, keine baggy, keine wide leg | 0.7
-https://www.tiktok.com/@christianandkate/video/7637988635790413078 | streetwear, zip hoodie grau wendbar karo flanell boxy, unisex, tshirt weiss, stiefel hellbraun, grau creme navy, keine baggy, keine wide leg | 1.2
-https://www.tiktok.com/@j6cobcruz/video/7696230041205689630 | streetwear, overshirt hemdjacke grau pocket, half-zip hoodie grau, zip jacke camo gruen, polo schwarz, carpenter jeans dunkel, stiefel braun hellbraun, grau schwarz oliv, keine baggy, keine wide leg, keine cargo | 1.2
-https://www.tiktok.com/@bytetox/video/7630454155156475168 | retro, track jacke seitenstreifen, royalblau gold, gruen gelb, anthrazit weiss, schwarz gold satin, nylon, zip, keine baggy | 1.0
+https://www.tiktok.com/@david.kxm/video/7555605448590773526 | streetwear, zip hoodie oversized boxy, camo jacke, distressed jeans, tshirt, perlenkette, derby, keine baggy, keine wide leg | 1.0
+https://www.tiktok.com/@outfitinspostreet/photo/7596427563229039894 | streetwear retro, runner suede sneaker, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy | 1.5
+https://www.tiktok.com/@olugarcia/photo/7688037843356224790 | streetwear, hoodie boxy cropped, karo flanell zip hoodie, bomber, suede sneaker, keine baggy, keine wide leg | 1.0
+https://www.tiktok.com/@david.kxm/video/7560746509994593558 | streetwear old money, zip hoodie cropped, pleated jeans nadelstreifen straight, boots, perlenkette | 1.2
+https://www.tiktok.com/@suvenehomme/video/7621599528851934497 | streetwear, track jogger straight, zip hoodie cropped, sneaker, uni, keine baggy | 1.0
+https://www.tiktok.com/@fynl20/photo/7558002172496022840 | retro streetwear, track jacke seitenstreifen, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo | 0.7
+https://www.tiktok.com/@aidanfknho/video/7652672750213025044 | retro, track jacke knebelknoepfe, seitenstreifen, derby, keine baggy, keine wide leg | 0.7
+https://www.tiktok.com/@noah.blake_/photo/7698731252622445846 | old money, half-zip zopfstrick, kaschmir pullover, leder hemdjacke, jeans straight, pleated hose, suede sneaker | 1.5
+https://www.tiktok.com/@blackstreet_official/video/7585253605083516178 | old money, half-zip zopfstrick, hemd, krawatte, pleated hose, tailored | 1.0
+https://www.tiktok.com/@grischinspo_/video/7476916314297077014 | old money, zip steppjacke strick, half-zip, jeans slim straight, leder sneaker, guertel | 1.0
+https://www.tiktok.com/@gentlemensarchive/photo/7645681121329515809 | old money, strick polo nadelstreifen, pullover, hemd, pleated hose straight, loafer suede | 0.7
+https://www.tiktok.com/@aslan.agw/video/7514012769939623190 | streetwear, zip hoodie cropped, jeans distressed, keine flared, keine baggy | 0.7
+https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374 | old money, kunstfell jacke cropped, wickeljacke, lederjacke fellkragen, hose, stiefel suede | 1.5
+https://www.tiktok.com/@luke_liu/video/7485725818333809975 | old money streetwear, lederjacke zip cropped, tshirt, pleated hose relaxed straight, derby, uni, keine baggy, keine wide leg | 1.2
+https://www.tiktok.com/@exhaucetoko/video/7696441043784355104 | streetwear retro, college varsity jacke, zip hoodie boxy cropped fleece, grafik hoodie, sneaker, chunky, keine baggy, keine wide leg, keine cargo | 1.0
+https://www.tiktok.com/@trendtvision/video/7706250859172138273 | streetwear retro, zip hoodie boxy cropped wendbar, karo flanell, siebziger-streifen, guertel, jeans straight, keine baggy | 0.7
+https://www.tiktok.com/@trendtvision/video/7706250859172138273#nutzer-gefaellt | mehr davon: streetwear retro, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar | 2.0
+https://www.tiktok.com/@yaszou/video/7545591881086897464 | old money streetwear, half-zip oversized, lederjacke, jeans straight, loafer, derby, kunstfell jacke cropped, rollkragen strick, langarmshirt, keine baggy, keine wide leg | 1.5
+https://www.tiktok.com/@lottsjsworld/video/7703709782892350742 | old money streetwear, trench jacke cropped, karo schal, rollkragen, guertel, henley, suede schuhe, keine baggy, keine wide leg | 1.0
+https://www.tiktok.com/@katiaraif/video/7705853157288529160 | old money retro, lederjacke guertel tailored, jeans slim skinny, stiefel leder, keine baggy, keine wide leg | 1.0
+https://www.tiktok.com/@itz.untoldd/video/7663656690268507400 | streetwear, tshirt slim, jacke distressed, jeans straight, guertel, kette, keine baggy, keine wide leg | 1.0
+https://www.tiktok.com/@mtr.9lg/video/7629284368044920096 | old money streetwear, blouson overshirt cropped wolle, pocket, tshirt, hose relaxed straight tailored, sneaker, uni, keine baggy | 1.0
+https://www.tiktok.com/@ethanrobbo7/video/7698541014641937670 | streetwear retro, hoodie leopard, trikot ringer, lederjacke bomber, hemd krawatte, nadelstreifen pleated, seitenstreifen track, camo, stiefel, keine baggy, keine wide leg, keine cargo | 1.0
+https://www.tiktok.com/@jawed01x/video/7695812006888082720 | streetwear retro, hoodie cropped, camo jacke, track jacke seitenstreifen, zip jacke, stiefel, keine baggy, keine wide leg | 0.7
+https://www.tiktok.com/@christianandkate/video/7637988635790413078 | streetwear, zip hoodie wendbar karo flanell boxy, unisex, tshirt, stiefel, keine baggy, keine wide leg | 1.2
+https://www.tiktok.com/@j6cobcruz/video/7696230041205689630 | streetwear, overshirt hemdjacke pocket, half-zip hoodie, zip jacke camo, polo, carpenter jeans, stiefel, keine baggy, keine wide leg, keine cargo | 1.2
+https://www.tiktok.com/@bytetox/video/7630454155156475168 | retro, track jacke seitenstreifen, satin, nylon, zip, keine baggy | 1.0

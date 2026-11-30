@@ -27,8 +27,12 @@ python3 -I $SKILL/scripts/tiktok_frames.py "<link>" "<scratchpad>/tt-<n>"
 ## 2. Ansehen und auswerten
 
 Lies `sheet.jpg` mit dem Read-Tool. Für Details (Logos, Nähte, Muster) einzelne
-`frames/NN.jpg` öffnen. Erfasse je Teil: **Kleidungsstück, Design/Details,
-Farben, Muster, Schnitt**, und prüfe die Vorlieben des Nutzers im Abschnitt
+`frames/NN.jpg` öffnen. **Form vor Farbe** (Wunsch des Nutzers): Erfasse je Teil
+vor allem die **Form**: Silhouette (kastig, cropped, oversized, schmal, gerade),
+Länge, Kragen (Stehkragen, Hemdkragen, Kapuze, Funnel-Neck), Verschluss (Zip,
+Half-Zip, Knöpfe, Knebel), Ärmel und Bündchen, Taschen, Material/Struktur
+(Strick, Leder, Fleece, Tricot) und Konstruktion (wendbar, Hybrid, Doppelknie).
+Farben nur am Rand nennen, und prüfe die Vorlieben des Nutzers im Abschnitt
 „Vorlieben des Nutzers“ in `trends/social-signale.md` (z. B. „Hosen nicht so breit“).
 
 Nichts erfinden: Was man nicht erkennt, als „unklar“ markieren; Marken nur
@@ -56,7 +60,9 @@ nennen, wenn Logo oder Beschreibung sie zeigen, sonst „im Stil von …“. Wer
    - Schnitte: `straight`, `slim`, `relaxed`, `pleated`, `tailored`, `boxy`, `cropped`,
      `oversized`, `baggy`, `wide leg`, `flared`, `cargo`, `zip`, `half-zip`, `track`,
      `loafer`, `derby`, `runner`, `suede`, `kaschmir`, `merino`
-   - Farben deutsch oder englisch (navy, bordeaux, creme, oliv, schwarz, grau …)
+   - **Keine Farben** in die Notiz schreiben (Wunsch des Nutzers: Form statt Farbe).
+     Stattdessen Formwörter: Silhouette, Länge, Kragen, Verschluss, Taschen, Material,
+     Konstruktion (z. B. `wendbar`, `hybrid`, `stehkragen`, `hemdkragen`, `rippbund`).
    - Gewicht (3. Spalte) nach Speicherquote aus `meta.json`: ≥ 2,5 % → `1.5`, ≥ 1,5 % → `1.2`,
      ≥ 0,8 % → `1.0`, darunter `0.7`. Sagt der Nutzer, dass ihm ein Post gefällt: neue Zeile mit
      `#nutzer-gefaellt` am Link, Notiz `mehr davon: …` und Gewicht `2.0`.
