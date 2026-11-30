@@ -34,13 +34,17 @@ const main = async () => {
   const pages = [
     ["template.html", "outfit-studio.html"],
     ["template-real.html", "outfit-studio-real.html"],
+    ["template-logo.html", "logo-studio.html"],
+    ["template-kollektion.html", "colup-kollektion.html"],
   ];
   for (const [src, dest] of pages) {
     const template = await readFile(join(webDir, src), "utf8");
     const out = template
       .replace("/*__OUTFIT_LIB__*/", () => lib)
       .replace("__STUDIO_URL__", links.studio)
-      .replace("__REAL_URL__", links.real);
+      .replace("__REAL_URL__", links.real)
+      .replace("__LOGO_URL__", links.logo ?? "")
+      .replace("__KOLLEKTION_URL__", links.kollektion ?? "");
     await writeFile(join(webDir, dest), out);
     console.log(`${dest} geschrieben (${Math.round(out.length / 1024)} KB)`);
   }

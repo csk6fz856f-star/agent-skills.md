@@ -18,3 +18,10 @@ export {
   PATTERN_LABEL,
   STYLE_DEFS,
 } from "../../lib/outfit/catalog";
+export {
+  ARCHETYPE_INFO,
+  ARCHETYPES,
+  describeLogo,
+  generateLogo,
+  renderLogoSvg,
+} from "../../lib/logo/generator";

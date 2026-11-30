@@ -1,0 +1,251 @@
+<title>COLUP Logo-Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:wght@600&family=Cinzel:wght@600&family=Cormorant+Garamond:wght@600&family=Graduate&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@600;700;800&family=Oswald:wght@700&family=Playfair+Display:wght@600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: specimen board. Big logo proof left, spec + controls right, proof sheet (history) and saved marks below */
+:root{
+  --bg:#efeeeb; --surface:#ffffff; --sunk:#e5e3de; --line:#d6d3cc;
+  --fg:#17171a; --muted:#5f5d66; --accent:#7a2335; --accent-fg:#ffffff;
+  --ok:#2f7d4f; --warn:#a4561a;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121214; --surface:#1b1b1f; --sunk:#242429; --line:#313138;
+  --fg:#ededf0; --muted:#a6a5ae; --accent:#e08a9b; --accent-fg:#1a0c10;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121214; --surface:#1b1b1f; --sunk:#242429; --line:#313138;
+  --fg:#ededf0; --muted:#a6a5ae; --accent:#e08a9b; --accent-fg:#1a0c10;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.01em}
+h2{font-size:17px}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.switch{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600}
+.switch:hover{text-decoration:underline}
+.timer{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.timer .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.timer.paused .dot{background:var(--warn)}
+.timer .count{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:9ch}
+.bar{height:3px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width 1s linear}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+button,.chip{font:500 13px var(--body);border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 14px;cursor:pointer}
+button:hover,.chip:hover{border-color:var(--accent)}
+button:focus-visible,.chip:focus-visible,.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.studio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+.proof{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}
+.proof .main svg{display:block;width:100%;height:auto}
+.grounds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.grounds svg{display:block;width:100%;height:auto}
+.spec{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.controls,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+dt{color:var(--muted)}
+dd{margin:0}
+.sw{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+.sw i{width:18px;height:18px;border-radius:5px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);display:inline-block}
+.hex{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.msg{font-size:13px;color:var(--muted);min-height:1.5em;margin:0}
+.msg.ok{color:var(--ok)}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thumb{padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--surface);position:relative}
+.thumb[aria-current="true"]{border-color:var(--accent)}
+.thumb svg{display:block;width:100%;height:auto}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:75ch}
+.legal{border-left:3px solid var(--warn)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Maison · Heritage · Monogramm · Sport · Varsity</div>
+      <h1>COLUP Logo-Studio</h1>
+      <p>Alle 30 Sekunden ein neues COLUP-Logo, angelehnt an die Bildsprache großer Modehäuser. Jedes Logo trägt den Schriftzug COLUP.</p>
+      <div class="links">
+        <a class="switch" href="__KOLLEKTION_URL__" target="_blank" rel="noopener">COLUP Kollektion →</a>
+        <a class="switch" href="__STUDIO_URL__" target="_blank" rel="noopener">Outfit-Studio →</a>
+        <a class="switch" href="__REAL_URL__" target="_blank" rel="noopener">Outfit-Studio Real →</a>
+      </div>
+    </div>
+    <div class="timer" id="timer" role="status" aria-live="off">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="count" id="count">30 s</span>
+      <button id="pause" type="button">Pausieren</button>
+    </div>
+  </header>
+
+  <section class="studio">
+    <div class="proof">
+      <div class="main" id="main"></div>
+      <div class="bar"><i id="progress"></i></div>
+      <div class="grounds" id="grounds"></div>
+    </div>
+
+    <div class="spec">
+      <div class="panel">
+        <span class="eyebrow" id="meta"></span>
+        <h2 id="title" style="font-size:22px"></h2>
+        <dl>
+          <dt>Angelehnt an</dt><dd id="insp"></dd>
+          <dt>Schrift</dt><dd id="font"></dd>
+          <dt>Farben</dt><dd id="colors"></dd>
+          <dt>Unterzeile</dt><dd id="tagline"></dd>
+        </dl>
+        <div class="row">
+          <button class="primary" id="save" type="button">Logo merken</button>
+          <button id="copy" type="button">SVG-Code kopieren</button>
+        </div>
+        <p class="msg" id="msg"></p>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Richtung für die nächsten Logos</div>
+        <div class="controls" id="types" role="group" aria-label="Logo-Richtung">
+          <button class="chip" type="button" data-type="auto" aria-pressed="true">Alle</button>
+          <button class="chip" type="button" data-type="maison" aria-pressed="false">Maison</button>
+          <button class="chip" type="button" data-type="heritage" aria-pressed="false">Heritage</button>
+          <button class="chip" type="button" data-type="monogram" aria-pressed="false">Monogramm</button>
+          <button class="chip" type="button" data-type="sport" aria-pressed="false">Sport</button>
+          <button class="chip" type="button" data-type="varsity" aria-pressed="false">Varsity</button>
+        </div>
+        <div class="row"><button id="now" type="button">Neues Logo jetzt</button></div>
+      </div>
+
+      <div class="panel legal">
+        <h2>Markenrecht</h2>
+        <p class="note">Die Logos übernehmen nur die Bildsprache, keine geschützten Zeichen der genannten Marken. Prüfe vor einer geschäftlichen Nutzung, ob „COLUP“ oder ein ähnliches Zeichen schon eingetragen ist, z. B. kostenlos bei TMview (tmdn.org/tmview) oder beim DPMA (register.dpma.de).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Gemerkte Logos</h2><span class="note" id="saved-count"></span></div>
+    <div class="sheet" id="saved"></div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Verlauf</h2><span class="note">Antippen zum Ansehen</span></div>
+    <div class="sheet" id="history"></div>
+  </section>
+</div>
+
+<script>/*__OUTFIT_LIB__*/</script>
+<script>
+(() => {
+  const L = window.OutfitLib;
+  const INTERVAL = 30;
+  const KEY = "colup-logo-favorites";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  let history = [];
+  let current = null;
+  let remaining = INTERVAL;
+  let paused = false;
+  let type = "auto";
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]").filter((x) => x && typeof x.seed === "number"); } catch (e) { saved = []; }
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  const fromRef = (r) => L.generateLogo({ archetype: r.archetype, seed: r.seed, now: new Date(r.createdAt || Date.now()) });
+
+  const show = (logo) => {
+    current = logo;
+    const d = L.describeLogo(logo);
+    $("main").innerHTML = L.renderLogoSvg(logo, "hell");
+    $("grounds").innerHTML = L.renderLogoSvg(logo, "dunkel") + L.renderLogoSvg(logo, "farbe");
+    $("meta").textContent = new Date(logo.createdAt).toLocaleTimeString("de-DE") + " · Seed " + logo.seed;
+    $("title").textContent = d.title;
+    $("insp").textContent = d.inspiration;
+    $("font").textContent = d.font;
+    $("tagline").textContent = logo.tagline;
+    $("colors").innerHTML = d.colors.map((c) => '<span class="sw"><i style="background:' + c.hex + '"></i>' + esc(c.name) + ' <span class="hex">' + c.hex + '</span></span>').join("");
+    const isSaved = saved.some((s) => s.seed === logo.seed && s.archetype === logo.archetype);
+    $("save").textContent = isSaved ? "Gemerkt ✓" : "Logo merken";
+    $("save").disabled = isSaved;
+    $("msg").textContent = "";
+    renderSheets();
+  };
+
+  const thumb = (logo, i, list) =>
+    '<button class="thumb" type="button" data-list="' + list + '" data-i="' + i + '" aria-current="' + (current && current.seed === logo.seed) + '" aria-label="' + esc(L.ARCHETYPE_INFO[logo.archetype].label) + ' ansehen">' + L.renderLogoSvg(logo, "hell") + '</button>';
+
+  const renderSheets = () => {
+    $("history").innerHTML = history.map((l, i) => thumb(l, i, "history")).join("");
+    const favs = saved.map(fromRef);
+    $("saved").innerHTML = favs.length ? favs.map((l, i) => thumb(l, i, "saved")).join("") : '<p class="note">Noch nichts gemerkt. Tippe bei einem Logo auf „Logo merken“.</p>';
+    $("saved-count").textContent = favs.length ? favs.length + " gespeichert, nur in diesem Browser" : "";
+  };
+
+  const next = () => {
+    const logo = L.generateLogo(type === "auto" ? {} : { archetype: type });
+    history.unshift(logo);
+    history = history.slice(0, 24);
+    remaining = INTERVAL;
+    show(logo);
+    updateTimer();
+  };
+
+  const updateTimer = () => {
+    $("count").textContent = paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("timer").classList.toggle("paused", paused);
+    $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
+    $("progress").style.width = ((INTERVAL - remaining) / INTERVAL) * 100 + "%";
+  };
+
+  $("pause").addEventListener("click", () => { paused = !paused; updateTimer(); });
+  $("now").addEventListener("click", next);
+  $("types").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-type]"); if (!b) return;
+    type = b.dataset.type;
+    document.querySelectorAll("#types [data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    next();
+  });
+  const pickThumb = (e) => {
+    const b = e.target.closest(".thumb"); if (!b) return;
+    const i = Number(b.dataset.i);
+    show(b.dataset.list === "saved" ? fromRef(saved[i]) : history[i]);
+  };
+  $("history").addEventListener("click", pickThumb);
+  $("saved").addEventListener("click", pickThumb);
+  $("save").addEventListener("click", () => {
+    if (!current) return;
+    saved.unshift({ seed: current.seed, archetype: current.archetype, createdAt: current.createdAt });
+    saved = saved.slice(0, 60);
+    persist();
+    show(current);
+    $("msg").className = "msg ok";
+    $("msg").textContent = "Gemerkt. Du findest es unten unter „Gemerkte Logos“.";
+  });
+  $("copy").addEventListener("click", () => {
+    if (!current) return;
+    const svg = L.renderLogoSvg(current, "hell");
+    const ok = () => { $("msg").className = "msg ok"; $("msg").textContent = "SVG kopiert. Die Schrift " + current.font.label + " gibt es kostenlos bei Google Fonts."; };
+    const fail = () => { $("msg").className = "msg"; $("msg").textContent = "Kopieren ging nicht. Seed " + current.seed + " notieren, dann lässt sich das Logo jederzeit neu erzeugen."; };
+    try { navigator.clipboard.writeText(svg).then(ok, fail); } catch (e) { fail(); }
+  });
+
+  setInterval(() => {
+    if (paused) return;
+    remaining -= 1;
+    if (remaining <= 0) next(); else updateTimer();
+  }, 1000);
+
+  for (let i = 0; i < 6; i++) next();
+})();
+</script>

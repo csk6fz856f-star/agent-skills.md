@@ -1144,7 +1144,8 @@ const place = (
   scale: number,
   rot = 0,
   w = 0,
-  h = 0
+  h = 0,
+  after?: (ctx: Ctx, k: number) => void
 ) => {
   ctx.save();
   ctx.translate((x + w / 2) * U, (y + h / 2) * U);
@@ -1152,13 +1153,117 @@ const place = (
   ctx.scale(U * scale, U * scale);
   ctx.translate(-w / 2, -h / 2);
   draw(ctx, U * scale, it, palette, rng);
+  after?.(ctx, U * scale);
   ctx.restore();
 };
+
+// --- logo prints -----------------------------------------------------------------
+
+/** Images of the logo, each already coloured for the surface it lands on. */
+export type Prints = {
+  hoodie?: CanvasImageSource;
+  tshirt?: CanvasImageSource;
+  jogger?: CanvasImageSource;
+  muetze?: CanvasImageSource; // printed on the woven label
+  labelColor?: string;
+};
+
+type Spot = { x: number; y: number; w: number; h: number };
+
+// where the print sits on each garment (local garment units, logo ratio 5:3)
+const spotFor = (g: keyof Omit<Prints, "labelColor">, it: OutfitItem): Spot => {
+  switch (g) {
+    case "hoodie":
+      return /zip/i.test(it.cut)
+        ? { x: 166, y: 100, w: 60, h: 36 }
+        : { x: 92, y: 98, w: 116, h: 70 };
+    case "tshirt":
+      return { x: 130, y: 52, w: 60, h: 36 };
+    case "jogger":
+      return { x: 142, y: 56, w: 50, h: 30 };
+    case "muetze":
+      return { x: 50, y: 80, w: 50, h: 24 };
+  }
+};
+
+const applyPrint = (
+  ctx: Ctx,
+  img: CanvasImageSource,
+  spot: Spot,
+  fabric: Fabric,
+  label?: string
+) => {
+  ctx.save();
+  if (label) {
+    // woven label sewn onto the cuff
+    ctx.shadowColor = "rgba(0,0,0,.35)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1.5;
+    ctx.fillStyle = label;
+    ctx.fillRect(spot.x, spot.y, spot.w, spot.h);
+    ctx.shadowColor = "transparent";
+    stitch(
+      ctx,
+      new Path2D(
+        `M${spot.x + 2} ${spot.y + 2}h${spot.w - 4}v${spot.h - 4}h${-(spot.w - 4)}Z`
+      ),
+      threadFor(label),
+      0.7,
+      [1.5, 1.5]
+    );
+  }
+  ctx.globalAlpha = label ? 1 : 0.93;
+  // keep the logo's 5:3 shape inside the spot
+  const ratio = 600 / 360;
+  const w = Math.min(spot.w, spot.h * ratio);
+  const h = w / ratio;
+  ctx.drawImage(
+    img,
+    spot.x + (spot.w - w) / 2,
+    spot.y + (spot.h - h) / 2,
+    w,
+    h
+  );
+  ctx.globalAlpha = 1;
+  // the fabric shows through the print
+  ctx.beginPath();
+  ctx.rect(spot.x, spot.y, spot.w, spot.h);
+  ctx.clip();
+  const pat = ctx.createPattern(
+    textureOf(label ? "canvas" : fabric),
+    "repeat"
+  )!;
+  pat.setTransform(new DOMMatrix().scaleSelf(0.5, 0.5));
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = label ? 0.35 : 0.45;
+  ctx.fillStyle = pat;
+  ctx.fillRect(spot.x, spot.y, spot.w, spot.h);
+  ctx.restore();
+};
+
+const printer =
+  (
+    prints: Prints | undefined,
+    g: keyof Omit<Prints, "labelColor">,
+    it: OutfitItem
+  ) =>
+  (ctx: Ctx) => {
+    const img = prints?.[g];
+    if (!img) return;
+    applyPrint(
+      ctx,
+      img,
+      spotFor(g, it),
+      fabricFor(it),
+      g === "muetze" ? (prints.labelColor ?? "#f4f1ea") : undefined
+    );
+  };
 
 /** Paint the outfit onto a canvas of PHOTO_W x PHOTO_H. */
 export const renderOutfitPhoto = (
   canvas: HTMLCanvasElement,
-  outfit: Outfit
+  outfit: Outfit,
+  prints?: Prints
 ) => {
   canvas.width = PHOTO_W;
   canvas.height = PHOTO_H;
@@ -1180,7 +1285,10 @@ export const renderOutfitPhoto = (
     1.12,
     tilt(),
     220,
-    314
+    314,
+    outfit.bottom === "jogger"
+      ? printer(prints, "jogger", it.jogger)
+      : undefined
   );
   place(
     ctx,
@@ -1193,7 +1301,8 @@ export const renderOutfitPhoto = (
     1.04,
     tilt(),
     300,
-    270
+    270,
+    printer(prints, "hoodie", it.hoodie)
   );
   place(
     ctx,
@@ -1206,7 +1315,8 @@ export const renderOutfitPhoto = (
     1.02,
     tilt(),
     250,
-    210
+    210,
+    printer(prints, "tshirt", it.tshirt)
   );
   place(
     ctx,
@@ -1219,7 +1329,8 @@ export const renderOutfitPhoto = (
     1.05,
     tilt() * 2,
     150,
-    110
+    110,
+    printer(prints, "muetze", it.muetze)
   );
   place(
     ctx,

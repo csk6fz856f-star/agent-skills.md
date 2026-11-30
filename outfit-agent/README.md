@@ -8,7 +8,7 @@ Bild-Generator sofort an.
 
 ## Live-Studios im Browser
 
-Zwei eigenständige Seiten führen den Generator direkt im Browser aus: alle
+Vier eigenständige Seiten führen den Generator direkt im Browser aus: alle
 30 Sekunden ein neues Outfit, Stil-Auswahl, Verlauf, KI-Prompt zum Kopieren und
 ein Formular für Links mit Notiz. Sie brauchen keinen Server.
 
@@ -16,6 +16,10 @@ ein Formular für Links mit Notiz. Sie brauchen keinen Server.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `web/outfit-studio.html`      | gezeichnete Flat-Lays mit Farbcodes und Palette                                                                                                                              |
 | `web/outfit-studio-real.html` | realistische Flat-Lays: Stoffstrukturen (Denim, Rippstrick, Fleece, Leder, Wildleder, Canvas), Licht, Falten, Nähte, Nieten und ein Untergrund je Stil (Leinen, Beton, Holz) |
+| `web/logo-studio.html`        | COLUP-Logos in fünf Richtungen (Maison, Heritage, Monogramm, Sport, Varsity), mit Merkliste und SVG-Export; Code in `lib/logo/generator.ts`                                  |
+| `web/colup-kollektion.html`   | realistische Outfits mit COLUP-Logo als Druck auf Hoodie, T-Shirt, Jogger und als Webetikett an der Mütze                                                                    |
+
+Jedes Logo enthält den Schriftzug COLUP (per Test abgesichert). Die Logos übernehmen nur die Bildsprache bekannter Modehäuser, keine geschützten Zeichen; vor geschäftlicher Nutzung die Marke prüfen (TMview, DPMA).
 
 Die realistischen Bilder werden im Browser gerendert (`lib/outfit/render-canvas.ts`)
 und sind keine Fotos. Echte Fotos erzeugt der Agent mit einem KI-Bildmodell
