@@ -1,6 +1,6 @@
 ---
 name: tiktok-3d
-description: Zerlegt TikTok-Links mit 3D-Kleidungsanimationen (CLO3D, Marvelous Designer, Blender u. ä.) in einzelne Bilder, wertet Stoffverhalten, Falten, Bewegung, Kamera und Render aus und gibt Bilder plus Auswertung an die Session „Virtuelle Kleidungsanprobe mit Physik“ (Stoffspiegel) weiter. Verwenden, sobald der Nutzer TikTok-Links zu 3D-Animationen schickt.
+description: Zerlegt TikTok-Links mit 3D-Kleidungsanimationen (CLO3D, Marvelous Designer, Blender u. ä.), echten Bewegungsvideos oder Outfit-Switches in einzelne Bilder, wertet Stoffverhalten, Falten, Bewegung, Kamera und Render aus und gibt Bilder plus Auswertung an die Session „Virtuelle Kleidungsanprobe mit Physik“ (Stoffspiegel) weiter. Verwenden, sobald der Nutzer TikTok-Links zu 3D-Animationen schickt.
 argument-hint: "<tiktok-link> [weitere Links …]"
 ---
 
@@ -27,11 +27,25 @@ python3 -I $SKILL/scripts/tiktok_frames.py "<link>" "<scratchpad>/t3d-<n>" --max
 
 ## 2. Ansehen und auswerten
 
-`sheet.jpg` lesen, für Details einzelne `frames/NN.jpg`. Erst prüfen: **Ist es
-überhaupt eine 3D-Animation?** Echtes Video, KI-Video (generiert, keine
-Simulation) und 3D-Render klar trennen. Kein 3D → kurz vermerken, nicht weitergeben.
+`sheet.jpg` lesen, für Details einzelne `frames/NN.jpg`. Erst die **Art** bestimmen
+und im Kopf von `analyse.md` angeben (KI-Video = generiert, keine Simulation, immer
+als solches kennzeichnen):
 
-Erfassen:
+| Art | Was es ist | Wofür Stoffspiegel es nutzt |
+|---|---|---|
+| `3d` | 3D-Render/Simulation | Vorbild für Look, Kamera, Render |
+| `bewegung` | Echte Person in Bewegung (Laufen, Drehen, Hinsetzen, Arme heben) | **Echte Stoffphysik als Vergleich** (Fall, Nachschwingen, Falten) und mögliche **Bewegungsquelle** für die Pose-Erkennung |
+| `switch` | Outfit-Wechsel (Schnitt/Übergang auf den Beat, Anziehen im Bild) | Vorbild für **Übergänge** zwischen Outfits und für die Anzieh-Phasen |
+
+Bei `bewegung` und `switch` zusätzlich erfassen: Bewegungsart und Tempo, Ganzkörper
+sichtbar ja/nein, Kamera ruhig/bewegt, Schnitte (Zeitpunkte aus den Bild-Nr.),
+Art des Übergangs (harter Schnitt, Wischer, Sprung, Drehung, Hand vor Kamera).
+**Als Bewegungsquelle geeignet** nur, wenn eine Person durchgehend von Kopf bis Fuß,
+eher frontal und ohne Schnitt zu sehen ist; sonst „ungeeignet (Grund)“. Das Rohvideo
+gibt es mit `--keep-work` im Arbeitsordner `.work/`; es bleibt im Scratchpad und
+wird **nicht** committed (fremde Person, nur interner Test, Ergebnisse nicht veröffentlichen).
+
+Erfassen (bei echten Videos sinngemäß, „Werkzeug“ entfällt):
 
 | Bereich | Was |
 |---|---|
@@ -59,7 +73,7 @@ außer die Beschreibung nennt Werte. Werbung kennzeichnen.
    **Für Stoffspiegel** (1–3 konkrete Vorschläge mit Priorität hoch/mittel/niedrig).
 3. Kurzeintrag an `tiktok-3d/anprobe-inbox.md` anhängen:
    ```
-   ## <datum> @<author> – <kurztitel>
+   ## <datum> @<author> – <kurztitel> [<art>]
    - Ordner: tiktok-3d/<ordner>/ · Gewicht: <gewicht>
    - Stoff/Teil: …
    - Vorschläge: [hoch] … / [mittel] …
