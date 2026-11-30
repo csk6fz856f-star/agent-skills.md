@@ -3,6 +3,7 @@
 Vom Nutzer eingereichte Videos, Bild für Bild ausgewertet. Ergänzt `aktuell.md`, wird vom täglichen Trend-Agenten nicht überschrieben.
 
 ## Vorlieben des Nutzers
+- **Gefällt (30.11.2026):** Farben und Stil der Wende-Hoodies von @trendtvision: Grau meliert, Bordeaux, Grün, Creme, Navy; Karo-Flanell und 70er-Streifen; kurze, kastige Zip-Hoodies.
 - **Hosen nicht so breit** (30.11.2026): keine extrem weiten Baggy-, Parachute- oder Jogginghosen. Bevorzugt werden gerade oder leicht weite Schnitte (Straight, Regular, Relaxed), die nicht auf dem Boden schleifen.
 
 ## TikTok @david.kxm – „fall fits>>>“
