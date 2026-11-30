@@ -1,65 +1,69 @@
 {
-  "version": 13,
-  "updatedAt": "2026-11-30T18:44:45.460Z",
+  "version": 15,
+  "updatedAt": "2026-11-30T18:47:29.399Z",
   "styles": {
-    "oldMoney": 9.508,
-    "streetwear": 4.05,
-    "retro": 2.745
+    "oldMoney": 9.501,
+    "streetwear": 4.031,
+    "retro": 4.474
   },
   "colors": {
-    "gruen": 0.565,
-    "grau": 3.543,
-    "navy": 3.228,
-    "blau": 0.628,
-    "bordeaux": 3.169,
-    "rot": 0.348,
-    "schwarz": 7.269,
-    "dunkel": 0.387,
-    "braun": 2.387,
-    "hellblau": 1.329,
-    "rosa": 0.572,
-    "creme": 3.756,
-    "beige": 2.181,
-    "weiss": 0.462
+    "gruen": 0.457,
+    "grau": 4.867,
+    "navy": 2.615,
+    "blau": 0.508,
+    "bordeaux": 3.764,
+    "rot": 1.082,
+    "schwarz": 7.085,
+    "dunkel": 0.313,
+    "braun": 1.933,
+    "hellblau": 1.876,
+    "rosa": 0.464,
+    "creme": 3.842,
+    "beige": 1.767,
+    "weiss": 0.374,
+    "orange": 0.8
   },
   "patterns": {
     "uni": 0,
-    "nadelstreifen": 1.99,
+    "nadelstreifen": 1.612,
     "breton": 0,
     "hahnentritt": 0,
-    "glencheck": 0.698,
+    "glencheck": 0.565,
     "argyle": 0,
-    "zopfstrick": 5.166,
+    "zopfstrick": 4.184,
     "colorblock": 0,
-    "camo": 0.879,
+    "camo": 0.712,
     "schachbrett": 0,
-    "seitenstreifen": 3.846,
-    "grafik": 0.672,
+    "seitenstreifen": 3.115,
+    "grafik": 2.545,
     "siebziger-streifen": 0,
     "wellen": 0,
     "punkte": 0,
     "ringer": 0
   },
   "cuts": {
-    "baggy": -6.57,
-    "wide leg": -2.325,
-    "oversized": 0.212,
-    "boxy": 0.474,
-    "derby": 1.009,
-    "zip": 4.1,
-    "loafer": 0.921,
-    "runner": 1.031,
-    "suede": 2.979,
-    "cropped": 3.725,
-    "straight": 1.954,
-    "pleated": 1.686,
-    "track": 1.837,
-    "cargo": -0.957,
-    "half-zip": 1.225,
-    "kaschmir": 0.296,
-    "tailored": 0.492,
-    "slim": 0.437,
-    "flared": -1.8
+    "baggy": -9.122,
+    "wide leg": -5.684,
+    "oversized": 0.172,
+    "boxy": 0.984,
+    "derby": 1.267,
+    "zip": 4.371,
+    "loafer": 0.746,
+    "runner": 0.835,
+    "suede": 2.413,
+    "cropped": 4.068,
+    "straight": 2.033,
+    "pleated": 1.815,
+    "track": 1.488,
+    "cargo": -2.775,
+    "half-zip": 0.993,
+    "kaschmir": 0.239,
+    "tailored": 0.399,
+    "slim": 0.354,
+    "flared": -1.458,
+    "relaxed": 0.45,
+    "chunky": 0.6,
+    "fleece": 0.6
   },
   "links": [
     {
@@ -383,6 +387,63 @@
         "cuts": {
           "cropped": 1.5,
           "suede": 1.5
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@luke_liu/video/7485725818333809975",
+      "note": "old money streetwear, lederjacke zip cropped bordeaux, weisses tshirt, pleated hose grau relaxed straight, derby schwarz, uni, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T18:47:28.747Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 2
+        },
+        "colors": {
+          "bordeaux": 1.33,
+          "grau": 1.33,
+          "schwarz": 1.33
+        },
+        "patterns": {},
+        "cuts": {
+          "baggy": -2,
+          "wide leg": -2,
+          "cropped": 0.5,
+          "straight": 0.5,
+          "relaxed": 0.5,
+          "pleated": 0.5,
+          "derby": 0.5,
+          "zip": 0.5
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@exhaucetoko/video/7696441043784355104",
+      "note": "streetwear retro, college varsity jacke royalblau grau, zip hoodie boxy cropped fleece hellblau, grafik hoodie rot, sneaker orange royalblau, chunky creme, keine baggy, keine wide leg, keine cargo",
+      "addedAt": "2026-11-30T18:47:29.399Z",
+      "signals": {
+        "styles": {
+          "streetwear": 0.75,
+          "retro": 2.25
+        },
+        "colors": {
+          "rot": 0.8,
+          "creme": 0.8,
+          "grau": 0.8,
+          "hellblau": 0.8,
+          "orange": 0.8
+        },
+        "patterns": {
+          "grafik": 2
+        },
+        "cuts": {
+          "baggy": -2,
+          "wide leg": -2,
+          "boxy": 0.6,
+          "cropped": 0.6,
+          "cargo": -2,
+          "chunky": 0.6,
+          "zip": 0.6,
+          "fleece": 0.6
         }
       }
     }
