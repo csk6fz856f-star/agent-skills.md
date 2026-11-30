@@ -33,3 +33,13 @@ export {
   sanitizeWish,
   wishRequest,
 } from "../../lib/outfit/wish";
+export {
+  isUseful,
+  logoBias,
+  mergeSignals,
+  platformOf,
+  signalsFromText,
+  signalsFromVision,
+  studioProfile,
+  VISION_PROMPT,
+} from "../../lib/outfit/training";

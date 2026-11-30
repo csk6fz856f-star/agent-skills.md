@@ -6,7 +6,7 @@
 
 import { STYLE_DEFS } from "../outfit/catalog";
 import { contrastRatio } from "../outfit/color";
-import { createRng, pick, type Rng } from "../outfit/rng";
+import { createRng, pick, weightedPick, type Rng } from "../outfit/rng";
 
 export const BRAND = "COLUP";
 
@@ -145,11 +145,25 @@ const MONO: LogoColors[] = [
   },
 ];
 
+type ColorWeights = Record<string, number>;
+
 const paletteColors = (
   styles: (keyof typeof STYLE_DEFS)[],
-  rng: Rng
+  rng: Rng,
+  weights: ColorWeights = {}
 ): LogoColors => {
-  const p = pick(rng, STYLE_DEFS[pick(rng, styles)].palettes);
+  // liked colours (from training) make their palettes more likely
+  const all = styles.flatMap((st) => STYLE_DEFS[st].palettes);
+  const score = (pl: (typeof all)[number]) =>
+    [pl.base, pl.mid, pl.accent, pl.light].reduce(
+      (sum, c) => sum + c.tags.reduce((t, tag) => t + (weights[tag] ?? 0), 0),
+      0
+    );
+  const liked = Object.values(weights).some((v) => v > 0);
+  // without training keep the original draw, so saved seeds stay identical
+  const p = liked
+    ? weightedPick(rng, all, (pl) => Math.exp(0.5 * Math.min(6, score(pl))))
+    : pick(rng, STYLE_DEFS[pick(rng, styles)].palettes);
   // ink must read clearly on the light ground
   const ink =
     contrastRatio(p.base.hex, p.light.hex) > 4
@@ -165,13 +179,33 @@ const paletteColors = (
   };
 };
 
-const COLOR_SOURCES: Record<Archetype, (rng: Rng) => LogoColors> = {
-  maison: (rng) =>
-    rng() < 0.6 ? pick(rng, MONO) : paletteColors(["oldMoney"], rng),
-  heritage: (rng) => (rng() < 0.3 ? MONO[1] : paletteColors(["oldMoney"], rng)),
-  monogram: (rng) => paletteColors(["oldMoney", "retro"], rng),
-  sport: (rng) => (rng() < 0.35 ? MONO[0] : paletteColors(["streetwear"], rng)),
-  varsity: (rng) => paletteColors(["retro"], rng),
+const COLOR_SOURCES: Record<
+  Archetype,
+  (rng: Rng, w: ColorWeights) => LogoColors
+> = {
+  maison: (rng, w) =>
+    rng() < monoChance(0.6, w)
+      ? pick(rng, MONO)
+      : paletteColors(["oldMoney"], rng, w),
+  heritage: (rng, w) =>
+    rng() < monoChance(0.3, w) ? MONO[1] : paletteColors(["oldMoney"], rng, w),
+  monogram: (rng, w) => paletteColors(["oldMoney", "retro"], rng, w),
+  sport: (rng, w) =>
+    rng() < monoChance(0.35, w)
+      ? MONO[0]
+      : paletteColors(["streetwear"], rng, w),
+  varsity: (rng, w) => paletteColors(["retro"], rng, w),
+};
+
+// with liked colours, plain black/navy logos become rarer
+function monoChance(base: number, w: ColorWeights) {
+  return Object.values(w).some((v) => v > 0.5) ? base * 0.35 : base;
+}
+
+/** Training bias for logos: how likely each direction is, which colours are liked. */
+export type LogoBias = {
+  archetypes?: Partial<Record<Archetype, number>>;
+  colors?: ColorWeights;
 };
 
 const LAYOUTS: Record<Archetype, string[]> = {
@@ -220,11 +254,17 @@ export const generateLogo = (
     seed?: number;
     now?: Date;
     overrides?: LogoOverrides;
+    bias?: LogoBias;
   } = {}
 ): Logo => {
   const seed = opts.seed ?? Math.floor(Math.random() * 2 ** 31);
   const rng = createRng(seed);
-  const archetype = opts.archetype ?? pick(rng, ARCHETYPES);
+  const aw = opts.bias?.archetypes;
+  const archetype =
+    opts.archetype ??
+    (aw
+      ? weightedPick(rng, ARCHETYPES, (a) => 0.4 + 2 * (aw[a] ?? 0))
+      : pick(rng, ARCHETYPES));
   const emblems = EMBLEMS[archetype];
   const now = opts.now ?? new Date();
   const logo: Logo = {
@@ -236,7 +276,7 @@ export const generateLogo = (
     emblem: emblems.length ? pick(rng, emblems) : undefined,
     tagline: pick(rng, TAGLINES[archetype]),
     font: FONTS[pick(rng, FONT_CHOICES[archetype])],
-    colors: COLOR_SOURCES[archetype](rng),
+    colors: COLOR_SOURCES[archetype](rng, opts.bias?.colors ?? {}),
   };
   const o = opts.overrides;
   if (!o) return logo;

@@ -90,7 +90,7 @@ const allColorTags = (): string[] => {
   DENIM.forEach((d) => d.tags.forEach((t) => tags.add(t)));
   return [...tags].map(normalizeText).filter((t) => t.length > 2);
 };
-const COLOR_TAGS = allColorTags();
+export const COLOR_TAGS = allColorTags();
 
 /**
  * Count keyword hits in normalized text. A hit directly preceded (within two

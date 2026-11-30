@@ -19,6 +19,16 @@ Bild-Generator sofort an.
 | Logos              | COLUP-Logos in fünf Richtungen, mit Merkliste und SVG-Export                                                                                                                            |
 | Profil             | Geschmack aus Links und Notizen lernen, gemerkte Logos                                                                                                                                  |
 
+- **Training pro Studio:** Jedes Studio hat ein Feld „Training für dieses
+  Studio“ für Links von TikTok, Instagram, Pinterest oder anderen Seiten, mit
+  optionaler Notiz und optionalem Screenshot. Die Plattformen geben ihre
+  Inhalte nicht an Webseiten heraus; ausgewertet werden daher Hashtags und
+  Suchwörter im Link (`linkWords`), die Notiz (doppelt) und der Screenshot
+  (Claude erkennt Stil, Farben, Muster, Schnitte und Logo-Richtung,
+  `signalsFromVision`). Jedes Studio rechnet mit dem gemeinsamen Profil plus
+  seinem eigenen Training (zählt doppelt, `studioProfile`); die Kollektion
+  lernt Outfits und Logos, das Logo-Studio Richtung und Farben (`logoBias`).
+  Einträge lassen sich einzeln entfernen. Code in `lib/outfit/training.ts`.
 - Ein Profil, ein Wunsch, eine Merkliste für alle Tabs. Gespeichert privat im
   Claude-Konto des Nutzers (Artifact-Datenbank, `data/users/<id>/studio`),
   ohne Anmeldung nur im Browser.

@@ -105,7 +105,16 @@ label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
 .status.synced i{background:var(--ok)}
 .legal{border-left:3px solid var(--warn)}
 .wishbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:8px 12px;font-size:13px}
-.wishbar[hidden],section[hidden]{display:none}
+.wishbar[hidden],section[hidden],.panel[hidden]{display:none}
+.t-shot-wrap[hidden]{display:none}
+.trained{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.trained li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.trained li span{min-width:0;overflow-wrap:anywhere}
+.trained small{display:block;color:var(--muted);font-size:12px}
+.pf{font:600 11px var(--body);border-radius:999px;padding:2px 8px;background:var(--sunk);color:var(--fg)}
+.pf.TikTok{background:#111;color:#fff}.pf.Instagram{background:#c13584;color:#fff}.pf.Pinterest{background:#bd081c;color:#fff}
+.trained button{padding:4px 10px;font-size:12px}
+input[type=file]{padding:6px}
 .wishbar b{font-weight:600}
 .wishbar span{min-width:0;overflow-wrap:anywhere}
 .wishbar a{color:var(--accent);font-weight:600}
@@ -243,22 +252,41 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   const STYLE_ORDER = ["oldMoney", "streetwear", "retro"];
 
   // ---------- shared state: one taste profile + saved logos for every studio
-  const state = { prefs: L.defaultPreferences(), saved: [], wish: {}, wishActive: false };
+  const STUDIO_KEYS = ["kollektion", "real", "outfits", "logos"];
+  const state = { prefs: L.defaultPreferences(), saved: [], wish: {}, wishActive: false, training: { kollektion: [], real: [], outfits: [], logos: [] } };
+  const cleanRecord = (r) => {
+    if (!r || typeof r !== "object" || typeof r.id !== "string" || !r.signals || typeof r.signals !== "object") return null;
+    const num = (o) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([, v]) => typeof v === "number" && isFinite(v)).slice(0, 40));
+    const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : undefined);
+    return {
+      id: r.id.slice(0, 40), url: str(r.url, 500), platform: str(r.platform, 12) || "Web", note: str(r.note, 300), summary: str(r.summary, 160),
+      sources: Array.isArray(r.sources) ? r.sources.filter((x) => ["link", "notiz", "bild"].includes(x)) : [],
+      addedAt: str(r.addedAt, 30) || new Date().toISOString(), logo: L.ARCHETYPES.includes(r.logo) ? r.logo : undefined,
+      signals: { styles: num(r.signals.styles), colors: num(r.signals.colors), patterns: num(r.signals.patterns), cuts: num(r.signals.cuts) },
+    };
+  };
   const LKEY = "colup-studio-state";
+  let profileCache = {};
+  // the profile one studio generates with: shared profile + its own training
+  const profileFor = (key) => (profileCache[key] ??= L.studioProfile(state.prefs, (state.training && state.training[key]) || []));
   const fromRaw = (raw) => {
     if (!raw || typeof raw !== "object") return;
     state.prefs = L.normalizePreferences(raw.prefs);
     state.wish = L.sanitizeWish(raw.wish);
     state.wishActive = !!raw.wishActive && Object.keys(state.wish).length > 0;
+    const tr = raw.training && typeof raw.training === "object" ? raw.training : {};
+    state.training = Object.fromEntries(STUDIO_KEYS.map((k) => [k, (Array.isArray(tr[k]) ? tr[k] : []).map(cleanRecord).filter(Boolean).slice(0, 50)]));
+    profileCache = {};
     state.saved = Array.isArray(raw.saved) ? raw.saved.filter((x) => x && typeof x.seed === "number" && L.ARCHETYPES.includes(x.archetype)).slice(0, 60) : [];
   };
-  const toRaw = () => ({ prefs: state.prefs, saved: state.saved, wish: state.wish, wishActive: state.wishActive, updatedAt: new Date().toISOString() });
+  const toRaw = () => ({ prefs: state.prefs, saved: state.saved, wish: state.wish, wishActive: state.wishActive, training: state.training, updatedAt: new Date().toISOString() });
   try { fromRaw(JSON.parse(localStorage.getItem(LKEY) || "null")); } catch (e) {}
 
   let remote = null; // db doc reference once connected
   let saveTimer = null;
   const setSync = (ok, text) => { $("sync").classList.toggle("synced", ok); $("sync").lastElementChild.textContent = text; };
   const persist = () => {
+    profileCache = {};
     try { localStorage.setItem(LKEY, JSON.stringify(toRaw())); } catch (e) {}
     if (!remote) return;
     clearTimeout(saveTimer);
@@ -279,7 +307,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
       const ref = db.collection("data/users/" + uid).doc("studio");
       const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
       remote = ref;
-      if (snap.exists) { fromRaw(snap.data()); refreshAll(); renderWish(); }
+      if (snap.exists) { fromRaw(snap.data()); refreshAll(); renderWish(); Object.values(views).forEach(renderTraining); }
       else persist(); // first visit: move this browser's profile into the account
       setSync(true, "Gespeichert in deinem Claude-Konto, auf allen Geräten gleich");
       ref.onSnapshot((s) => {
@@ -287,6 +315,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
         fromRaw(s.data());
         renderProfile();
         renderWish();
+        Object.values(views).forEach(renderTraining);
       }, () => {});
     } catch (e) { setSync(false, "Nur in diesem Browser gespeichert"); }
   };
@@ -297,32 +326,43 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   let logoType = "auto";
   let lockedLogo = null;
   let savedCursor = 0;
-  const feederRequest = (n) => {
+  const feederRequest = (n, prefs) => {
     const styles = ["oldMoney", "streetwear", "retro", "mix"];
-    const top = L.describePreferences(state.prefs).topColors;
+    const trained = prefs.links.length > state.prefs.links.length;
+    const top = L.describePreferences(prefs).topColors;
     return {
       type: "outfit",
-      style: styleFilter !== "auto" ? styleFilter : (n % 5 === 4 ? undefined : styles[n % styles.length]),
+      // a trained studio follows its profile most of the time instead of rotating styles
+      style: styleFilter !== "auto" ? styleFilter : trained ? (n % 4 === 3 ? styles[n % styles.length] : undefined) : (n % 5 === 4 ? undefined : styles[n % styles.length]),
       focus: L.GARMENTS[n % L.GARMENTS.length],
       bottom: n % 2 === 0 ? "jeans" : "jogger",
       colorHint: top.length > 0 && n % 3 === 0 ? top[n % top.length] : undefined,
     };
   };
-  const logoFromRef = (r) => L.generateLogo({ archetype: r.archetype, seed: r.seed, now: new Date(r.createdAt || Date.now()) });
+  const logoFromRef = (r) => {
+    const l = L.generateLogo({ archetype: r.archetype, seed: r.seed, now: new Date(r.createdAt || Date.now()) });
+    // saved logos keep the exact look they had (training may have shaped their colours)
+    if (r.colors && /^#[0-9a-f]{6}$/i.test(r.colors.ink) && /^#[0-9a-f]{6}$/i.test(r.colors.light) && /^#[0-9a-f]{6}$/i.test(r.colors.accent))
+      l.colors = { ink: r.colors.ink, light: r.colors.light, accent: r.colors.accent, names: Array.isArray(r.colors.names) ? r.colors.names.slice(0, 3).map(String) : ["Logofarbe", "Grund", "Akzent"] };
+    if (typeof r.tagline === "string" && r.tagline) l.tagline = r.tagline.slice(0, 24);
+    return l;
+  };
   const activeWish = () => (state.wishActive ? state.wish : null);
-  const newLogo = () => {
+  const newLogo = (key) => {
     const w = activeWish();
     if (w && w.logo && Object.keys(w.logo).length) {
       const a = w.logo.archetype || (logoType !== "auto" && logoType !== "saved" ? logoType : undefined);
       return L.generateLogo({ archetype: a, overrides: w.logo });
     }
     if (logoType === "saved" && state.saved.length) return logoFromRef(state.saved[savedCursor++ % state.saved.length]);
-    return L.generateLogo(logoType === "auto" || logoType === "saved" ? {} : { archetype: logoType });
+    const bias = L.logoBias(profileFor(key), state.training[key] || []);
+    return L.generateLogo(logoType === "auto" || logoType === "saved" ? { bias } : { archetype: logoType, bias });
   };
-  const newOutfit = (override) => {
+  const newOutfit = (key, override) => {
     const w = activeWish();
-    const req = Object.assign(feederRequest(tick++), w ? L.wishRequest(w) : {}, override || {});
-    const o = L.generateOutfit(req, state.prefs);
+    const prefs = profileFor(key);
+    const req = Object.assign(feederRequest(tick++, prefs), w ? L.wishRequest(w) : {}, override || {});
+    const o = L.generateOutfit(req, prefs);
     return w ? L.applyWish(o, w) : o;
   };
   const styleName = (o) => o.fusionWith ? L.STYLE_DEFS[o.style].label + " × " + L.STYLE_DEFS[o.fusionWith].label : L.STYLE_DEFS[o.style].label;
@@ -374,7 +414,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     kollektion: {
       label: "Kollektion",
       media: '<canvas width="1080" height="1350" role="img" aria-label="Outfit mit COLUP-Logo"></canvas>',
-      make() { const logo = lockedLogo || newLogo(); return { outfit: newOutfit(), logo }; },
+      make() { const logo = lockedLogo || newLogo("kollektion"); return { outfit: newOutfit("kollektion"), logo }; },
       render(item, v) {
         const cv = v.media.querySelector("canvas");
         const token = (v.token = (v.token || 0) + 1);
@@ -400,7 +440,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     real: {
       label: "Outfits real",
       media: '<canvas width="1080" height="1350" role="img" aria-label="Realistisches Outfit"></canvas>',
-      make() { return { outfit: newOutfit() }; },
+      make() { return { outfit: newOutfit("real") }; },
       render(item, v) {
         const cv = v.media.querySelector("canvas");
         L.renderOutfitPhoto(cv, item.outfit);
@@ -414,7 +454,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     outfits: {
       label: "Outfits gezeichnet",
       media: '<img alt="Gezeichnetes Outfit">',
-      make() { const o = newOutfit(); return { outfit: o, url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(L.renderOutfitSvg(o)) }; },
+      make() { const o = newOutfit("outfits"); return { outfit: o, url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(L.renderOutfitSvg(o)) }; },
       render(item, v) {
         v.media.querySelector("img").src = item.url;
         v.info.innerHTML = outfitInfo(item.outfit);
@@ -426,7 +466,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     logos: {
       label: "Logos",
       media: '<div class="main"></div><div class="grounds"></div>',
-      make() { return { logo: newLogo() }; },
+      make() { return { logo: newLogo("logos") }; },
       render(item, v) {
         v.media.querySelector(".main").innerHTML = L.renderLogoSvg(item.logo, "hell");
         v.media.querySelector(".grounds").innerHTML = L.renderLogoSvg(item.logo, "dunkel") + L.renderLogoSvg(item.logo, "farbe");
@@ -442,6 +482,90 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   };
 
   const views = {};
+  const TRAIN_HINT = {
+    kollektion: "Lernt Outfits und Logos zugleich.",
+    real: "Lernt die Outfits dieses Studios.",
+    outfits: "Lernt die Outfits dieses Studios.",
+    logos: "Lernt Richtung und Farben der Logos.",
+  };
+  const trainPanel = (key) =>
+    '<div class="panel train"><div class="row" style="justify-content:space-between"><h2>Training für dieses Studio</h2><span class="tag t-count"></span></div>' +
+    '<p class="note">Link von TikTok, Instagram oder Pinterest einfügen. ' + TRAIN_HINT[key] + ' Die Plattformen geben ihre Inhalte nicht an Webseiten heraus: Ein Screenshot vom Video oder Pin zeigt Claude den echten Look, eine Notiz sagt, was dir daran gefällt.</p>' +
+    '<label for="t-url-' + key + '">Link<input id="t-url-' + key + '" class="t-url" type="url" inputmode="url" placeholder="https://www.tiktok.com/… · instagram.com/p/… · pin.it/…"></label>' +
+    '<label for="t-note-' + key + '">Was gefällt dir daran? (optional)<input id="t-note-' + key + '" class="t-note" type="text" maxlength="300" placeholder="z. B. die weite Jeans und das olive Grün"></label>' +
+    '<label for="t-shot-' + key + '" class="t-shot-wrap" hidden>Screenshot (optional, empfohlen)<input id="t-shot-' + key + '" class="t-shot" type="file" accept="image/*"></label>' +
+    '<div class="row"><button class="primary" type="button" data-act="train">Trainieren</button></div>' +
+    '<p class="msg t-msg" aria-live="polite"></p><ul class="trained"></ul></div>';
+  const topWords = (sig) => {
+    const best = (m, n) => Object.entries(m || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
+    const styles = best(sig.styles, 1).map((k) => L.STYLE_DEFS[k] ? L.STYLE_DEFS[k].label : k);
+    return [].concat(styles, best(sig.colors, 3), best(sig.patterns, 2).map((p) => L.PATTERN_LABEL[p] || p), best(sig.cuts, 2)).join(", ");
+  };
+  const renderTraining = (v) => {
+    const list = state.training[v.key] || [];
+    const panel = v.el.querySelector(".train");
+    panel.querySelector(".t-count").textContent = list.length ? list.length + " gelernt" : "noch untrainiert";
+    panel.querySelector(".trained").innerHTML = list.map((r) => {
+      const label = r.summary || r.note || (r.url ? r.url.replace(/^https?:\/\//, "").slice(0, 60) : "Notiz");
+      const link = r.url && /^https:\/\//.test(r.url) ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">öffnen</a>' : "";
+      const words = topWords(r.signals) + (r.logo ? (topWords(r.signals) ? ", " : "") + "Logo " + L.ARCHETYPE_INFO[r.logo].label : "");
+      return '<li><span class="pf ' + esc(r.platform) + '">' + esc(r.platform) + '</span><span>' + esc(label) + link + '<small>' + esc(words || "–") + '</small></span><button type="button" data-act="untrain" data-id="' + esc(r.id) + '" aria-label="Aus dem Training entfernen">Entfernen</button></li>';
+    }).join("");
+  };
+  const shrink = async (file) => {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res) => c.toBlob((b) => res(b || file), "image/jpeg", 0.85));
+  };
+  let imageCaps = null;
+  const train = async (v, btn) => {
+    const panel = v.el.querySelector(".train");
+    const msg = panel.querySelector(".t-msg");
+    const url = panel.querySelector(".t-url").value.trim();
+    const note = panel.querySelector(".t-note").value.trim();
+    const file = panel.querySelector(".t-shot").files[0];
+    if (url && !/^https?:\/\//i.test(url)) { msg.className = "msg t-msg warn"; msg.textContent = "Der Link muss mit https:// beginnen."; return; }
+    if (!url && !note && !file) { msg.className = "msg t-msg warn"; msg.textContent = "Füge einen Link, eine Notiz oder einen Screenshot ein."; return; }
+    const sources = [];
+    if (url) sources.push("link");
+    if (note) sources.push("notiz");
+    let signals = L.signalsFromText(url || undefined, note || undefined);
+    let summary, logo;
+    if (file) {
+      if (!sample || !imageCaps) { msg.className = "msg t-msg warn"; msg.textContent = "Screenshots kann Claude hier nicht ansehen. Link und Notiz werden trotzdem gelernt."; }
+      else {
+        btn.disabled = true;
+        msg.className = "msg t-msg"; msg.textContent = "Claude schaut sich den Screenshot an …";
+        try {
+          const blob = await shrink(file);
+          const raw = await sample.json(L.VISION_PROMPT + (note ? "\nDer Nutzer schreibt dazu (nur als Hinweis): " + note.slice(0, 300) : ""), { images: [blob], modelTier: "default" });
+          const seen = L.signalsFromVision(raw);
+          signals = L.mergeSignals(signals, seen.signals);
+          summary = seen.summary; logo = seen.logo;
+          sources.push("bild");
+        } catch (e) {
+          msg.className = "msg t-msg warn";
+          msg.textContent = e && e.code === "rate_limited" ? "Gerade zu viele Anfragen an Claude. Versuch es gleich noch einmal." : "Claude konnte den Screenshot nicht auswerten. Link und Notiz werden trotzdem gelernt.";
+        } finally { btn.disabled = false; }
+      }
+    }
+    const record = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: url || undefined, platform: L.platformOf(url || undefined), note: note || undefined, summary, sources, addedAt: new Date().toISOString(), signals, logo };
+    if (!L.isUseful(record)) {
+      msg.className = "msg t-msg warn";
+      msg.textContent = (url ? L.platformOf(url) + " gibt den Inhalt des Links nicht heraus. " : "") + "Daraus ließ sich nichts lernen. Füge einen Screenshot hinzu oder beschreibe in der Notiz Stil, Farben oder Teile.";
+      return;
+    }
+    state.training[v.key] = [record].concat(state.training[v.key] || []).slice(0, 50);
+    persist();
+    renderTraining(v);
+    panel.querySelector(".t-url").value = ""; panel.querySelector(".t-note").value = ""; panel.querySelector(".t-shot").value = "";
+    msg.className = "msg t-msg ok";
+    msg.textContent = "Gelernt" + (summary ? ": " + summary : "") + ". Der neue Look folgt schon dem Training.";
+    next(v);
+  };
   const buildView = (key) => {
     const s = studios[key];
     const el = document.createElement("section");
@@ -450,16 +574,17 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     el.innerHTML =
       '<div class="studio"><figure class="stage"><div class="media">' + s.media + '</div><div class="bar"><i></i></div></figure>' +
       '<div class="spec"><div class="panel info"></div><div class="panel extra"' + (key === "real" || key === "outfits" ? " hidden" : "") + '></div>' +
-      '<div class="panel ctl"></div>' +
+      '<div class="panel ctl"></div>' + trainPanel(key) +
       (s.noPrompt ? "" : '<div class="panel"><label>Prompt für einen KI-Bildgenerator (fotorealistisch)<textarea class="prompt" rows="5" readonly></textarea></label><div class="row"><button type="button" data-act="copy-prompt">Prompt kopieren</button></div></div>') +
       '<p class="msg" aria-live="polite"></p></div></div>' +
       '<section class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2>Verlauf</h2><span class="note">Antippen zum Ansehen</span></div><div class="sheet' + (key === "logos" ? " wide" : "") + ' history"></div></section>';
     $("views").appendChild(el);
     const v = { key, el, s, items: [], shown: null,
       media: el.querySelector(".media"), info: el.querySelector(".info"), extra: el.querySelector(".extra"),
-      ctl: el.querySelector(".ctl"), prompt: el.querySelector(".prompt") || { value: "" }, msg: el.querySelector(".msg"),
+      ctl: el.querySelector(".ctl"), prompt: el.querySelector(".prompt") || { value: "" }, msg: el.querySelector(".spec > p.msg"),
       bar: el.querySelector(".bar i"), history: el.querySelector(".history") };
     v.ctl.innerHTML = s.controls() + '<div class="row"><button class="primary" type="button" data-act="next">Neu jetzt</button></div>';
+    renderTraining(v);
     el.addEventListener("click", (e) => onClick(e, v));
     views[key] = v;
   };
@@ -500,11 +625,18 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     if (!act) return;
     const a = act.dataset.act;
     if (a === "next") next(v);
+    if (a === "train") train(v, act);
+    if (a === "untrain") {
+      state.training[v.key] = (state.training[v.key] || []).filter((r) => r.id !== act.dataset.id);
+      persist(); renderTraining(v);
+      v.el.querySelector(".t-msg").className = "msg t-msg ok";
+      v.el.querySelector(".t-msg").textContent = "Entfernt. Das Studio vergisst diesen Link ab dem nächsten Look.";
+    }
     if (a === "copy-prompt") copy(v, v.prompt.value, "Prompt kopiert.");
     if (a === "copy-svg" && v.shown) copy(v, L.renderLogoSvg(v.shown.logo, "hell"), "SVG kopiert. Die Schrift " + v.shown.logo.font.label + " gibt es kostenlos bei Google Fonts.");
     if (a === "save-logo" && v.shown) {
       const logo = v.s.logoOf(v.shown);
-      if (!isSaved(logo)) { state.saved.unshift({ seed: logo.seed, archetype: logo.archetype, createdAt: logo.createdAt }); state.saved = state.saved.slice(0, 60); persist(); renderProfile(); }
+      if (!isSaved(logo)) { state.saved.unshift({ seed: logo.seed, archetype: logo.archetype, createdAt: logo.createdAt, colors: logo.colors, tagline: logo.tagline }); state.saved = state.saved.slice(0, 60); persist(); renderProfile(); }
       show(v, v.shown);
       v.msg.className = "msg ok"; v.msg.textContent = "Gemerkt. Alle gemerkten Logos stehen im Tab Profil und als „Gemerkte“ in der Kollektion.";
     }
@@ -538,6 +670,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
     $("saved-count").textContent = favs.length ? favs.length + " gemerkt" : "";
   };
   const refreshAll = () => { renderProfile(); refreshControls(); };
+
 
   $("learn").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -738,7 +871,13 @@ code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5
   route();
   connect();
   if (window.claude && window.claude.use) {
-    window.claude.use("sample").then((s) => { if (s) { sample = s; $("wish-claude").hidden = false; } }, () => {});
+    window.claude.use("sample").then(async (s) => {
+      if (!s) return;
+      sample = s; $("wish-claude").hidden = false;
+      const caps = await s.limits().catch(() => null);
+      imageCaps = caps && caps.images ? caps.images : null;
+      if (imageCaps) document.querySelectorAll(".t-shot-wrap").forEach((w) => { w.hidden = false; w.querySelector("input").accept = imageCaps.mediaTypes.join(","); });
+    }, () => {});
     window.claude.use("desktop").then(async (d) => {
       try { if (d && d.install && (await d.install.state()) === "available") {
         $("install").hidden = false;
