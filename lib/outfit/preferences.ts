@@ -9,6 +9,8 @@ export type Signals = {
   colors: Record<string, number>; // colour tag -> strength
   patterns: Partial<Record<Pattern, number>>;
   cuts: Record<string, number>; // cut keyword (e.g. "baggy") -> strength
+  items?: Record<string, number>; // fashion lexicon item id (e.g. "lederjacke")
+  features?: Record<string, number>; // form feature id (e.g. "stehkragen")
 };
 
 export type LinkRecord = {
@@ -26,6 +28,8 @@ export type Preferences = {
   colors: Record<string, number>;
   patterns: Record<Pattern, number>;
   cuts: Record<string, number>;
+  items: Record<string, number>;
+  features: Record<string, number>;
   links: LinkRecord[];
 };
 
@@ -43,6 +47,8 @@ export const defaultPreferences = (): Preferences => ({
   colors: {},
   patterns: fill(PATTERNS, 0),
   cuts: {},
+  items: {},
+  features: {},
   links: [],
 });
 
@@ -51,12 +57,19 @@ export const emptySignals = (): Signals => ({
   colors: {},
   patterns: {},
   cuts: {},
+  items: {},
+  features: {},
 });
 
 export const hasSignals = (s: Signals) =>
-  [s.styles, s.colors, s.patterns, s.cuts].some(
-    (m) => Object.keys(m).length > 0
-  );
+  [
+    s.styles,
+    s.colors,
+    s.patterns,
+    s.cuts,
+    s.items ?? {},
+    s.features ?? {},
+  ].some((m) => Object.keys(m).length > 0);
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -97,6 +110,8 @@ export const applySignals = (
       ...(decayAndAdd(prefs.patterns, s.patterns) as Record<Pattern, number>),
     },
     cuts: decayAndAdd(prefs.cuts, s.cuts),
+    items: decayAndAdd(prefs.items, s.items ?? {}),
+    features: decayAndAdd(prefs.features, s.features ?? {}),
     links: [...prefs.links, record].slice(-MAX_LINKS),
   };
 };
@@ -113,6 +128,8 @@ export const normalizePreferences = (raw: unknown): Preferences => {
     colors: { ...(r.colors ?? {}) },
     patterns: { ...d.patterns, ...(r.patterns ?? {}) },
     cuts: { ...(r.cuts ?? {}) },
+    items: { ...(r.items ?? {}) },
+    features: { ...(r.features ?? {}) },
     links: Array.isArray(r.links) ? r.links : [],
   };
 };
@@ -134,6 +151,8 @@ export const describePreferences = (p: Preferences) => {
     topColors: top(p.colors, 6),
     topPatterns: top(p.patterns, 4),
     topCuts: top(p.cuts, 4),
+    topItems: top(p.items, 8),
+    topFeatures: top(p.features, 10),
     links: p.links.length,
     version: p.version,
   };

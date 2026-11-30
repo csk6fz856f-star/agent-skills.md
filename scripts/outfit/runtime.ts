@@ -221,6 +221,8 @@ export const learnFromLink = async (
     colors: scale(raw.colors),
     patterns: scale(raw.patterns),
     cuts: scale(raw.cuts),
+    items: scale(raw.items ?? {}),
+    features: scale(raw.features ?? {}),
   };
   if (!hasSignals(signals)) {
     log(

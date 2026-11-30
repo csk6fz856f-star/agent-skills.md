@@ -126,3 +126,25 @@ describe("studio training", () => {
     });
   });
 });
+
+describe("form learning", () => {
+  it("learns garments and form features from notes and screenshots", () => {
+    const s = signalsFromText(
+      undefined,
+      "kurze lederjacke mit stehkragen, half-zip, keine baggy jeans"
+    );
+    expect(s.items?.lederjacke).toBeGreaterThan(0);
+    expect(s.items?.jeans).toBeGreaterThan(0); // "keine baggy jeans" dislikes baggy, not jeans
+    expect(s.features?.stehkragen).toBeGreaterThan(0);
+    expect(s.features?.wide).toBeLessThan(0);
+    const v = signalsFromVision({
+      items: ["bomber", "nonsense"],
+      features: ["rippbuendchen", "cropped", "<x>"],
+    });
+    expect(v.signals.items).toEqual({ bomber: 1 });
+    expect(v.signals.features).toEqual({ rippbuendchen: 1, cropped: 1 });
+    const p = studioProfile(defaultPreferences(), [rec({ signals: s })]);
+    expect(p.items.lederjacke).toBeGreaterThan(0);
+    expect(p.features.stehkragen).toBeGreaterThan(0);
+  });
+});

@@ -11,6 +11,7 @@ import {
 } from "./catalog";
 import { emptySignals, type Signals } from "./preferences";
 import { normalizeText, scoreKeyword } from "../fashion/text";
+import { detect } from "../fashion/analyze";
 
 export { normalizeText, scoreKeyword };
 
@@ -121,6 +122,8 @@ export const extractSignals = (input: {
     { text: normalizeText(input.note ?? ""), weight: 2 },
   ];
   const signals = emptySignals();
+  const items: Record<string, number> = {};
+  const features: Record<string, number> = {};
   const add = <M extends Record<string, number | undefined>>(
     m: M,
     key: keyof M & string,
@@ -143,6 +146,11 @@ export const extractSignals = (input: {
       );
     for (const cut of CUT_KEYWORDS)
       add(signals.cuts, cut, scoreKeyword(text, cut) * weight);
+    // garments and form features from the fashion lexicon
+    const d = detect(text);
+    for (const [id, v] of Object.entries(d.items)) add(items, id, v * weight);
+    for (const [id, v] of Object.entries(d.features))
+      add(features, id, v * weight);
   }
 
   return {
@@ -150,6 +158,8 @@ export const extractSignals = (input: {
     colors: capTotal(signals.colors, 4) as Record<string, number>,
     patterns: capTotal(signals.patterns, 3),
     cuts: capTotal(signals.cuts, 3) as Record<string, number>,
+    items: capTotal(items, 5) as Record<string, number>,
+    features: capTotal(features, 6) as Record<string, number>,
   };
 };
 

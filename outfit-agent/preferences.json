@@ -1,6 +1,6 @@
 {
   "version": 27,
-  "updatedAt": "2026-11-30T19:37:13.516Z",
+  "updatedAt": "2026-11-30T20:19:09.600Z",
   "styles": {
     "oldMoney": 7.546,
     "streetwear": 12.932,
@@ -53,11 +53,92 @@
     "carpenter": 0.648,
     "nylon": 1
   },
+  "items": {
+    "tshirt": 3.801,
+    "hoodie": 7.156,
+    "jeans": 3.861,
+    "derby": 1.112,
+    "kette": 0.863,
+    "sneaker": 1.833,
+    "runner": 0.205,
+    "loafer": 0.639,
+    "bomber": 0.565,
+    "stiefel": 5.144,
+    "jogger": 0.261,
+    "trackjacke": 3.12,
+    "cargo": -4.19,
+    "halfzip": 1.825,
+    "pullover": 0.366,
+    "overshirt": 1.842,
+    "hemd": 0.817,
+    "stoffhose": 0.188,
+    "krawatte": 0.653,
+    "steppjacke": 0.167,
+    "guertel": 2.227,
+    "polo": 1.063,
+    "lederjacke": 2.516,
+    "kunstfelljacke": 0.942,
+    "varsity": 0.354,
+    "langarmshirt": 0.369,
+    "rollkragen": 0.798,
+    "henley": 0.43,
+    "trench": 0.43,
+    "schal": 0.43,
+    "blouson": 0.739,
+    "trikot": 0.466
+  },
+  "features": {
+    "boxy": 2.662,
+    "oversized": 0.47,
+    "wide": -16.588,
+    "zip": 8.762,
+    "distressed": 1.203,
+    "kapuze": 2.865,
+    "denim": 1.971,
+    "wildleder": 1.811,
+    "seitenstreifen_f": 3.634,
+    "patch": 0.143,
+    "print": 0.518,
+    "cropped": 5.188,
+    "flanell": 2.325,
+    "rippbuendchen": 0.523,
+    "straight": 2.983,
+    "bundfalten": 1.596,
+    "gummizug": 0.122,
+    "cargotaschen": -4.19,
+    "knebel": 0.17,
+    "halfzip_f": 1.785,
+    "kaschmir": 0.128,
+    "zopfstrick_f": 0.279,
+    "leder": 1.842,
+    "strick": 1.23,
+    "aufgesetzt": 1.562,
+    "tailored_f": 1.294,
+    "hemdkragen": 0.508,
+    "knoepfe": 0.508,
+    "slim": 1.67,
+    "gesteppt": 0.063,
+    "polokragen": 0.567,
+    "flared": -0.288,
+    "fellkragen": 0.457,
+    "kunstfell": 0.85,
+    "relaxed": 0.841,
+    "sweat": 0.26,
+    "college_kragen": 0.131,
+    "druckknoepfe": 0.131,
+    "wendbar": 2.245,
+    "rollkragen_f": 1.252,
+    "skinny": 0.636,
+    "brusttasche": 1.498,
+    "kontrast": 0.716,
+    "nylon": 1.5,
+    "satin": 1.5
+  },
   "links": [
     {
       "url": "https://www.tiktok.com/@david.kxm/video/7555605448590773526",
       "note": "streetwear, zip hoodie oversized boxy, camo jacke, distressed jeans, tshirt, perlenkette, derby, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:36:56.287Z",
+      "addedAt": "2026-11-30T20:18:51.564Z",
       "signals": {
         "styles": {
           "streetwear": 3
@@ -73,13 +154,29 @@
           "boxy": 0.75,
           "derby": 0.75,
           "zip": 0.75
+        },
+        "items": {
+          "tshirt": 1,
+          "hoodie": 1,
+          "jeans": 1,
+          "derby": 1,
+          "kette": 1
+        },
+        "features": {
+          "boxy": 1.2,
+          "oversized": 1.2,
+          "wide": -2,
+          "zip": 1.2,
+          "distressed": 1.2,
+          "kapuze": 0.6,
+          "denim": 0.6
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@outfitinspostreet/photo/7596427563229039894",
       "note": "streetwear retro, runner suede sneaker, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy",
-      "addedAt": "2026-11-30T19:36:56.914Z",
+      "addedAt": "2026-11-30T20:18:52.228Z",
       "signals": {
         "styles": {
           "streetwear": 3,
@@ -96,13 +193,28 @@
           "loafer": 1.5,
           "runner": 1.5,
           "suede": 1.5
+        },
+        "items": {
+          "tshirt": 1.5,
+          "jeans": 1.5,
+          "sneaker": 1.5,
+          "runner": 1.5,
+          "loafer": 1.5
+        },
+        "features": {
+          "wide": -3,
+          "wildleder": 2,
+          "seitenstreifen_f": 2,
+          "patch": 2,
+          "print": 2,
+          "denim": 1.01
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@olugarcia/photo/7688037843356224790",
       "note": "streetwear, hoodie boxy cropped, karo flanell zip hoodie, bomber, suede sneaker, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:36:57.585Z",
+      "addedAt": "2026-11-30T20:18:52.898Z",
       "signals": {
         "styles": {
           "streetwear": 3
@@ -118,13 +230,28 @@
           "cropped": 0.75,
           "suede": 0.75,
           "zip": 0.75
+        },
+        "items": {
+          "hoodie": 2.5,
+          "bomber": 1.25,
+          "sneaker": 1.25
+        },
+        "features": {
+          "boxy": 1,
+          "wide": -2,
+          "cropped": 1,
+          "zip": 1,
+          "wildleder": 1,
+          "flanell": 1,
+          "kapuze": 0.5,
+          "rippbuendchen": 0.5
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@david.kxm/video/7560746509994593558",
       "note": "streetwear old money, zip hoodie cropped, pleated jeans nadelstreifen straight, boots, perlenkette",
-      "addedAt": "2026-11-30T19:36:58.223Z",
+      "addedAt": "2026-11-30T20:18:53.579Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
@@ -139,13 +266,27 @@
           "straight": 0.9,
           "pleated": 0.9,
           "zip": 0.9
+        },
+        "items": {
+          "hoodie": 1.5,
+          "jeans": 1.5,
+          "stiefel": 1.5,
+          "kette": 1.5
+        },
+        "features": {
+          "straight": 1.44,
+          "cropped": 1.44,
+          "zip": 1.44,
+          "bundfalten": 1.44,
+          "kapuze": 0.72,
+          "denim": 0.72
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@suvenehomme/video/7621599528851934497",
       "note": "streetwear, track jogger straight, zip hoodie cropped, sneaker, uni, keine baggy",
-      "addedAt": "2026-11-30T19:36:58.898Z",
+      "addedAt": "2026-11-30T20:18:54.356Z",
       "signals": {
         "styles": {
           "streetwear": 3
@@ -160,13 +301,27 @@
           "straight": 0.75,
           "zip": 0.75,
           "track": 0.75
+        },
+        "items": {
+          "hoodie": 1.67,
+          "jogger": 1.67,
+          "sneaker": 1.67
+        },
+        "features": {
+          "straight": 1.33,
+          "wide": -2,
+          "cropped": 1.33,
+          "zip": 1.33,
+          "kapuze": 0.67,
+          "gummizug": 0.67,
+          "rippbuendchen": 0.67
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@fynl20/photo/7558002172496022840",
       "note": "retro streetwear, track jacke seitenstreifen, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo",
-      "addedAt": "2026-11-30T19:36:59.566Z",
+      "addedAt": "2026-11-30T20:18:55.112Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
@@ -182,13 +337,28 @@
           "cargo": -1.4,
           "runner": 1.05,
           "track": 1.05
+        },
+        "items": {
+          "tshirt": 0.88,
+          "trackjacke": 0.88,
+          "jogger": 0.88,
+          "cargo": -1.4,
+          "runner": 0.88
+        },
+        "features": {
+          "wide": -1.4,
+          "cargotaschen": -1.4,
+          "seitenstreifen_f": 2.1,
+          "print": 1.05,
+          "gummizug": 0.52,
+          "rippbuendchen": 0.52
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@aidanfknho/video/7652672750213025044",
       "note": "retro, track jacke knebelknoepfe, seitenstreifen, derby, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:00.260Z",
+      "addedAt": "2026-11-30T20:18:55.757Z",
       "signals": {
         "styles": {
           "retro": 1.4
@@ -202,13 +372,22 @@
           "wide leg": -1.4,
           "derby": 1.05,
           "track": 1.05
+        },
+        "items": {
+          "trackjacke": 1.4,
+          "derby": 1.4
+        },
+        "features": {
+          "wide": -1.4,
+          "knebel": 1.4,
+          "seitenstreifen_f": 1.4
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@noah.blake_/photo/7698731252622445846",
       "note": "old money, half-zip zopfstrick, kaschmir pullover, leder hemdjacke, jeans straight, pleated hose, suede sneaker",
-      "addedAt": "2026-11-30T19:37:00.901Z",
+      "addedAt": "2026-11-30T20:18:56.513Z",
       "signals": {
         "styles": {
           "oldMoney": 3,
@@ -225,13 +404,33 @@
           "zip": 0.75,
           "half-zip": 0.75,
           "kaschmir": 0.75
+        },
+        "items": {
+          "halfzip": 1.5,
+          "pullover": 1.5,
+          "overshirt": 1.5,
+          "jeans": 1.5,
+          "sneaker": 1.5
+        },
+        "features": {
+          "straight": 0.95,
+          "zip": 0.95,
+          "halfzip_f": 0.95,
+          "kaschmir": 0.95,
+          "zopfstrick_f": 0.95,
+          "leder": 0.95,
+          "wildleder": 0.95,
+          "bundfalten": 0.95,
+          "strick": 0.48,
+          "aufgesetzt": 0.48,
+          "denim": 0.48
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@blackstreet_official/video/7585253605083516178",
       "note": "old money, half-zip zopfstrick, hemd, krawatte, pleated hose, tailored",
-      "addedAt": "2026-11-30T19:37:01.532Z",
+      "addedAt": "2026-11-30T20:18:57.210Z",
       "signals": {
         "styles": {
           "oldMoney": 3
@@ -245,13 +444,28 @@
           "tailored": 0.75,
           "zip": 0.75,
           "half-zip": 0.75
+        },
+        "items": {
+          "hemd": 1.25,
+          "halfzip": 1.25,
+          "stoffhose": 1.25,
+          "krawatte": 1.25
+        },
+        "features": {
+          "zip": 1,
+          "halfzip_f": 1,
+          "zopfstrick_f": 1,
+          "bundfalten": 1,
+          "tailored_f": 1,
+          "hemdkragen": 0.5,
+          "knoepfe": 0.5
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@grischinspo_/video/7476916314297077014",
       "note": "old money, zip steppjacke strick, half-zip, jeans slim straight, leder sneaker, guertel",
-      "addedAt": "2026-11-30T19:37:02.191Z",
+      "addedAt": "2026-11-30T20:18:57.957Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
@@ -266,13 +480,30 @@
           "straight": 0.6,
           "zip": 1.2,
           "half-zip": 0.6
+        },
+        "items": {
+          "halfzip": 1,
+          "steppjacke": 1,
+          "jeans": 1,
+          "sneaker": 1,
+          "guertel": 1
+        },
+        "features": {
+          "slim": 0.75,
+          "straight": 0.75,
+          "zip": 1.5,
+          "halfzip_f": 0.75,
+          "strick": 0.75,
+          "leder": 0.75,
+          "gesteppt": 0.38,
+          "denim": 0.38
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@gentlemensarchive/photo/7645681121329515809",
       "note": "old money, strick polo nadelstreifen, pullover, hemd, pleated hose straight, loafer suede",
-      "addedAt": "2026-11-30T19:37:02.864Z",
+      "addedAt": "2026-11-30T20:18:58.705Z",
       "signals": {
         "styles": {
           "oldMoney": 2.1
@@ -287,13 +518,28 @@
           "pleated": 0.52,
           "loafer": 0.52,
           "suede": 0.52
+        },
+        "items": {
+          "polo": 0.88,
+          "hemd": 0.88,
+          "pullover": 0.88,
+          "loafer": 0.88
+        },
+        "features": {
+          "straight": 0.76,
+          "strick": 0.76,
+          "wildleder": 0.76,
+          "bundfalten": 0.76,
+          "polokragen": 0.39,
+          "hemdkragen": 0.39,
+          "knoepfe": 0.39
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@aslan.agw/video/7514012769939623190",
       "note": "streetwear, zip hoodie cropped, jeans distressed, keine flared, keine baggy",
-      "addedAt": "2026-11-30T19:37:03.487Z",
+      "addedAt": "2026-11-30T20:18:59.418Z",
       "signals": {
         "styles": {
           "streetwear": 1.4
@@ -305,13 +551,26 @@
           "cropped": 1.05,
           "flared": -1.4,
           "zip": 1.05
+        },
+        "items": {
+          "hoodie": 1.4,
+          "jeans": 1.4
+        },
+        "features": {
+          "wide": -1.4,
+          "flared": -1.4,
+          "cropped": 1.05,
+          "zip": 1.05,
+          "distressed": 1.05,
+          "kapuze": 0.52,
+          "denim": 0.52
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374",
       "note": "old money, kunstfell jacke cropped, wickeljacke, lederjacke fellkragen, hose, stiefel suede",
-      "addedAt": "2026-11-30T19:37:04.225Z",
+      "addedAt": "2026-11-30T20:19:00.071Z",
       "signals": {
         "styles": {
           "oldMoney": 3
@@ -321,13 +580,25 @@
         "cuts": {
           "cropped": 2.25,
           "suede": 2.25
+        },
+        "items": {
+          "lederjacke": 2.51,
+          "kunstfelljacke": 2.51,
+          "stiefel": 2.51
+        },
+        "features": {
+          "cropped": 2,
+          "fellkragen": 2,
+          "wildleder": 2,
+          "kunstfell": 2,
+          "leder": 1.01
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@luke_liu/video/7485725818333809975",
       "note": "old money streetwear, lederjacke zip cropped, tshirt, pleated hose relaxed straight, derby, uni, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:04.905Z",
+      "addedAt": "2026-11-30T20:19:00.735Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
@@ -344,13 +615,27 @@
           "pleated": 0.6,
           "derby": 0.6,
           "zip": 0.6
+        },
+        "items": {
+          "tshirt": 2,
+          "lederjacke": 2,
+          "derby": 2
+        },
+        "features": {
+          "straight": 1.31,
+          "relaxed": 1.31,
+          "wide": -2.4,
+          "cropped": 1.31,
+          "zip": 1.31,
+          "bundfalten": 1.31,
+          "leder": 0.66
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@exhaucetoko/video/7696441043784355104",
       "note": "streetwear retro, college varsity jacke, zip hoodie boxy cropped fleece, grafik hoodie, sneaker, chunky, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T19:37:05.654Z",
+      "addedAt": "2026-11-30T20:19:01.410Z",
       "signals": {
         "styles": {
           "streetwear": 1.2,
@@ -369,13 +654,31 @@
           "chunky": 0.6,
           "zip": 0.6,
           "fleece": 0.6
+        },
+        "items": {
+          "hoodie": 2.5,
+          "varsity": 1.25,
+          "cargo": -2,
+          "sneaker": 1.25
+        },
+        "features": {
+          "boxy": 0.92,
+          "wide": -2,
+          "cropped": 0.92,
+          "zip": 0.92,
+          "cargotaschen": -2,
+          "sweat": 0.92,
+          "print": 0.92,
+          "kapuze": 0.46,
+          "college_kragen": 0.46,
+          "druckknoepfe": 0.46
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@trendtvision/video/7706250859172138273",
       "note": "streetwear retro, zip hoodie boxy cropped wendbar, karo flanell, siebziger-streifen, guertel, jeans straight, keine baggy",
-      "addedAt": "2026-11-30T19:37:06.268Z",
+      "addedAt": "2026-11-30T20:19:02.086Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
@@ -391,13 +694,29 @@
           "cropped": 0.52,
           "straight": 0.52,
           "zip": 0.52
+        },
+        "items": {
+          "hoodie": 1.17,
+          "jeans": 1.17,
+          "guertel": 1.17
+        },
+        "features": {
+          "straight": 0.6,
+          "boxy": 0.6,
+          "wide": -1.4,
+          "cropped": 0.6,
+          "zip": 0.6,
+          "flanell": 0.6,
+          "wendbar": 0.6,
+          "kapuze": 0.3,
+          "denim": 0.3
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@trendtvision/video/7706250859172138273#nutzer-gefaellt",
       "note": "mehr davon: streetwear retro, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar",
-      "addedAt": "2026-11-30T19:37:06.904Z",
+      "addedAt": "2026-11-30T20:19:02.832Z",
       "signals": {
         "styles": {
           "streetwear": 3,
@@ -411,13 +730,24 @@
           "boxy": 2,
           "cropped": 2,
           "zip": 2
+        },
+        "items": {
+          "hoodie": 4
+        },
+        "features": {
+          "boxy": 2.18,
+          "cropped": 2.18,
+          "zip": 2.18,
+          "flanell": 2.18,
+          "wendbar": 2.18,
+          "kapuze": 1.1
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@yaszou/video/7545591881086897464",
       "note": "old money streetwear, half-zip oversized, lederjacke, jeans straight, loafer, derby, kunstfell jacke cropped, rollkragen strick, langarmshirt, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:07.560Z",
+      "addedAt": "2026-11-30T20:19:03.483Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
@@ -437,13 +767,36 @@
           "derby": 0.65,
           "zip": 0.65,
           "half-zip": 0.65
+        },
+        "items": {
+          "langarmshirt": 0.95,
+          "halfzip": 0.95,
+          "rollkragen": 0.95,
+          "lederjacke": 0.95,
+          "kunstfelljacke": 0.95,
+          "jeans": 0.95,
+          "loafer": 0.95,
+          "derby": 0.95
+        },
+        "features": {
+          "straight": 1.01,
+          "oversized": 1.01,
+          "wide": -3,
+          "cropped": 1.01,
+          "rollkragen_f": 1.01,
+          "zip": 1.01,
+          "halfzip_f": 1.01,
+          "strick": 1.01,
+          "kunstfell": 1.01,
+          "leder": 0.5,
+          "denim": 0.5
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@lottsjsworld/video/7703709782892350742",
       "note": "old money streetwear, trench jacke cropped, karo schal, rollkragen, guertel, henley, suede schuhe, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:08.252Z",
+      "addedAt": "2026-11-30T20:19:04.186Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
@@ -458,13 +811,26 @@
           "wide leg": -2,
           "cropped": 1.5,
           "suede": 1.5
+        },
+        "items": {
+          "henley": 1,
+          "rollkragen": 1,
+          "trench": 1,
+          "guertel": 1,
+          "schal": 1
+        },
+        "features": {
+          "wide": -2,
+          "cropped": 2,
+          "rollkragen_f": 2,
+          "wildleder": 2
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@katiaraif/video/7705853157288529160",
       "note": "old money retro, lederjacke guertel tailored, jeans slim skinny, stiefel leder, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:08.959Z",
+      "addedAt": "2026-11-30T20:19:04.865Z",
       "signals": {
         "styles": {
           "oldMoney": 2,
@@ -477,13 +843,27 @@
           "wide leg": -2,
           "slim": 1.5,
           "tailored": 1.5
+        },
+        "items": {
+          "lederjacke": 1.25,
+          "jeans": 1.25,
+          "stiefel": 1.25,
+          "guertel": 1.25
+        },
+        "features": {
+          "slim": 1.33,
+          "skinny": 1.33,
+          "wide": -2,
+          "leder": 1.33,
+          "tailored_f": 1.33,
+          "denim": 0.67
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@itz.untoldd/video/7663656690268507400",
       "note": "streetwear, tshirt slim, jacke distressed, jeans straight, guertel, kette, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:09.633Z",
+      "addedAt": "2026-11-30T20:19:05.553Z",
       "signals": {
         "styles": {
           "streetwear": 2
@@ -495,13 +875,26 @@
           "wide leg": -2,
           "slim": 1.5,
           "straight": 1.5
+        },
+        "items": {
+          "tshirt": 1.25,
+          "jeans": 1.25,
+          "guertel": 1.25,
+          "kette": 1.25
+        },
+        "features": {
+          "slim": 1.71,
+          "straight": 1.71,
+          "wide": -2,
+          "distressed": 1.71,
+          "denim": 0.86
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@mtr.9lg/video/7629284368044920096",
       "note": "old money streetwear, blouson overshirt cropped wolle, pocket, tshirt, hose relaxed straight tailored, sneaker, uni, keine baggy",
-      "addedAt": "2026-11-30T19:37:10.295Z",
+      "addedAt": "2026-11-30T20:19:06.228Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
@@ -516,13 +909,29 @@
           "relaxed": 0.6,
           "tailored": 0.6,
           "pocket": 0.6
+        },
+        "items": {
+          "tshirt": 1.25,
+          "overshirt": 1.25,
+          "blouson": 1.25,
+          "sneaker": 1.25
+        },
+        "features": {
+          "straight": 0.86,
+          "relaxed": 0.86,
+          "wide": -2,
+          "cropped": 0.86,
+          "brusttasche": 0.86,
+          "aufgesetzt": 0.86,
+          "strick": 0.86,
+          "tailored_f": 0.86
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@ethanrobbo7/video/7698541014641937670",
       "note": "streetwear retro, hoodie leopard, trikot ringer, lederjacke bomber, hemd krawatte, nadelstreifen pleated, seitenstreifen track, camo, stiefel, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T19:37:10.977Z",
+      "addedAt": "2026-11-30T20:19:06.879Z",
       "signals": {
         "styles": {
           "streetwear": 1,
@@ -542,13 +951,35 @@
           "pleated": 1,
           "track": 1,
           "ringer": 1
+        },
+        "items": {
+          "hemd": 0.71,
+          "hoodie": 0.71,
+          "trikot": 0.71,
+          "lederjacke": 0.71,
+          "bomber": 0.71,
+          "cargo": -2,
+          "stiefel": 0.71,
+          "krawatte": 0.71
+        },
+        "features": {
+          "wide": -2,
+          "cargotaschen": -2,
+          "bundfalten": 1.09,
+          "seitenstreifen_f": 1.09,
+          "kontrast": 1.09,
+          "hemdkragen": 0.55,
+          "knoepfe": 0.55,
+          "kapuze": 0.55,
+          "leder": 0.55,
+          "rippbuendchen": 0.55
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@jawed01x/video/7695812006888082720",
       "note": "streetwear retro, hoodie cropped, camo jacke, track jacke seitenstreifen, zip jacke, stiefel, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:11.619Z",
+      "addedAt": "2026-11-30T20:19:07.527Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
@@ -565,13 +996,25 @@
           "cropped": 0.7,
           "zip": 0.7,
           "track": 0.7
+        },
+        "items": {
+          "hoodie": 1.17,
+          "trackjacke": 1.17,
+          "stiefel": 1.17
+        },
+        "features": {
+          "wide": -1.4,
+          "cropped": 1.2,
+          "zip": 1.2,
+          "seitenstreifen_f": 1.2,
+          "kapuze": 0.6
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@christianandkate/video/7637988635790413078",
       "note": "streetwear, zip hoodie wendbar karo flanell boxy, unisex, tshirt, stiefel, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:37:12.266Z",
+      "addedAt": "2026-11-30T20:19:08.215Z",
       "signals": {
         "styles": {
           "streetwear": 2.4
@@ -585,13 +1028,26 @@
           "wide leg": -2.4,
           "boxy": 1.8,
           "zip": 1.8
+        },
+        "items": {
+          "tshirt": 2,
+          "hoodie": 2,
+          "stiefel": 2
+        },
+        "features": {
+          "boxy": 1.6,
+          "wide": -2.4,
+          "zip": 1.6,
+          "flanell": 1.6,
+          "wendbar": 1.6,
+          "kapuze": 0.8
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@j6cobcruz/video/7696230041205689630",
       "note": "streetwear, overshirt hemdjacke pocket, half-zip hoodie, zip jacke camo, polo, carpenter jeans, stiefel, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T19:37:12.913Z",
+      "addedAt": "2026-11-30T20:19:08.961Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
@@ -609,13 +1065,33 @@
           "zip": 1.44,
           "half-zip": 0.72,
           "pocket": 0.72
+        },
+        "items": {
+          "polo": 1,
+          "hoodie": 1,
+          "halfzip": 1,
+          "overshirt": 1,
+          "jeans": 1,
+          "cargo": -2.4,
+          "stiefel": 1
+        },
+        "features": {
+          "wide": -2.4,
+          "zip": 2.22,
+          "halfzip_f": 1.1,
+          "brusttasche": 1.1,
+          "cargotaschen": -2.4,
+          "aufgesetzt": 1.1,
+          "polokragen": 0.55,
+          "kapuze": 0.55,
+          "denim": 0.55
         }
       }
     },
     {
       "url": "https://www.tiktok.com/@bytetox/video/7630454155156475168",
       "note": "retro, track jacke seitenstreifen, satin, nylon, zip, keine baggy",
-      "addedAt": "2026-11-30T19:37:13.516Z",
+      "addedAt": "2026-11-30T20:19:09.600Z",
       "signals": {
         "styles": {
           "retro": 2
@@ -629,6 +1105,16 @@
           "zip": 1,
           "nylon": 1,
           "track": 1
+        },
+        "items": {
+          "trackjacke": 2
+        },
+        "features": {
+          "wide": -2,
+          "zip": 1.5,
+          "nylon": 1.5,
+          "satin": 1.5,
+          "seitenstreifen_f": 1.5
         }
       }
     }
