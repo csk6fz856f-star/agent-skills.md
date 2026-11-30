@@ -15,6 +15,7 @@ import {
 } from "./preferences";
 import { agentMessageSchema } from "./request";
 import { renderOutfitSvg } from "./render-svg";
+import { readPhotoConfig, shouldPhotograph, usageFor } from "./photo-policy";
 
 const now = new Date("2026-01-01T00:00:00Z");
 
@@ -171,5 +172,50 @@ describe("renderOutfitSvg", () => {
       for (const m of svg.matchAll(/url\(#(p-[a-z]+)\)/g))
         expect(svg).toContain(`id="${m[1]}"`);
     }
+  });
+});
+
+describe("photo policy", () => {
+  const base = readPhotoConfig({ OPENAI_API_KEY: "x" });
+  const usage = { date: "2026-01-01", count: 0 };
+
+  it("is off without an API key and reads safe defaults", () => {
+    expect(readPhotoConfig({}).enabled).toBe(false);
+    expect(
+      readPhotoConfig({ OPENAI_API_KEY: "x", OUTFIT_PHOTOS: "off" }).enabled
+    ).toBe(false);
+    expect(base).toMatchObject({
+      enabled: true,
+      every: 10,
+      dailyLimit: 40,
+      quality: "medium",
+      size: "1024x1536",
+    });
+    expect(base.models[0]).toBe("gpt-image-2");
+    expect(
+      readPhotoConfig({ OUTFIT_PHOTO_EVERY: "-3", OUTFIT_PHOTO_SIZE: "huge" })
+    ).toMatchObject({ every: 10, size: "1024x1536" });
+  });
+
+  it("photographs every n-th outfit, explicit requests, and never past the daily cap", () => {
+    const decide = (n: number, count = 0, requested = false) =>
+      shouldPhotograph({
+        config: base,
+        usage: { ...usage, count },
+        outfitNumber: n,
+        requested,
+      }).ok;
+    expect([1, 5, 9].map((n) => decide(n))).toEqual([false, false, false]);
+    expect(decide(10)).toBe(true);
+    expect(decide(3, 0, true)).toBe(true);
+    expect(decide(10, 40)).toBe(false);
+    expect(decide(3, 40, true)).toBe(false);
+  });
+
+  it("resets the counter on a new day", () => {
+    expect(usageFor({ date: "2026-01-01", count: 40 }, "2026-01-02")).toEqual({
+      date: "2026-01-02",
+      count: 0,
+    });
   });
 });

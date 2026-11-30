@@ -33,6 +33,7 @@ import {
   type OutfitRequest,
 } from "../../lib/outfit/request";
 import { renderOutfitSvg } from "../../lib/outfit/render-svg";
+import { createPhotographer } from "./photo";
 
 export const ROOT = resolve(process.env.OUTFIT_AGENT_DIR ?? "outfit-agent");
 export const PATHS = {
@@ -109,7 +110,40 @@ const rebuildGallery = async (prefs: Preferences) => {
       keep.map((o) => JSON.stringify(o)).join("\n") + "\n"
     );
   }
-  await writeFile(PATHS.gallery, renderGallery([...keep].reverse(), prefs));
+  const photos = await photographer().photoIndex();
+  await writeFile(
+    PATHS.gallery,
+    renderGallery([...keep].reverse(), prefs, photos)
+  );
+};
+
+// --- photos ----------------------------------------------------------------
+
+let photographerInstance: ReturnType<typeof createPhotographer> | undefined;
+export const photographer = () =>
+  (photographerInstance ??= createPhotographer(PATHS.output));
+
+// Photos take a while; they run one after another in the background so the
+// 30s rhythm of drawn outfits never waits for them.
+let photoChain: Promise<unknown> = Promise.resolve();
+export const pendingPhotos = () => photoChain;
+
+const queuePhoto = (outfit: Outfit, requested: boolean) => {
+  photoChain = photoChain.then(async () => {
+    try {
+      const r = await photographer().maybe(outfit, requested);
+      if (!r.made) {
+        if (requested) log(`Kein Foto für ${outfit.id}: ${r.reason}.`);
+        return;
+      }
+      log(`Foto für ${outfit.id} erstellt (${r.model}, ${r.reason}).`);
+      await rebuildGallery(await loadPrefs());
+    } catch (e) {
+      log(
+        `Foto für ${outfit.id} fehlgeschlagen: ${e instanceof Error ? e.message : e}`
+      );
+    }
+  });
 };
 
 export const produceOutfits = async (
@@ -136,6 +170,7 @@ export const produceOutfits = async (
     await appendFile(PATHS.log, JSON.stringify(outfit) + "\n");
     made.push(outfit);
     log(`Outfit ${outfit.id}: ${outfit.description}`);
+    queuePhoto(outfit, !!req.photo && i === 0);
   }
   await rebuildGallery(p);
   return made;
@@ -196,7 +231,11 @@ export const learnFromLink = async (
     .sort((a, b) => b[1] - a[1])[0]?.[0];
   for (let i = 0; i < SAMPLES_AFTER_LINK; i++)
     await produceOutfits(
-      { style: i < SAMPLES_AFTER_LINK - 1 ? lead : undefined, mood: req.note },
+      {
+        style: i < SAMPLES_AFTER_LINK - 1 ? lead : undefined,
+        mood: req.note,
+        photo: i === 0, // one photo per link shows the new direction
+      },
       prefs
     );
   return { updated: true as const, signals, prefs };

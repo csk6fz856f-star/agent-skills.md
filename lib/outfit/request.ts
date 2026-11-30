@@ -15,6 +15,7 @@ export const outfitRequestSchema = z.object({
   mood: z.string().max(120).optional(), // free text, ends up in the image prompt
   seed: z.number().int().optional(),
   count: z.number().int().min(1).max(6).default(1),
+  photo: z.boolean().optional(), // ask for a photorealistic image (daily cap still applies)
 });
 
 export const linkRequestSchema = z.object({

@@ -7,7 +7,11 @@
 //   pnpm outfit link <url> [--note "..."]     learn from a link, then show 3 looks
 //   pnpm outfit generate [--count 4] [--style oldMoney|streetwear|retro|mix]
 //                        [--bottom jeans|jogger] [--focus hoodie] [--color navy]
+//                        [--photo]  also order a photorealistic image
+//   pnpm outfit photo [--style retro ...]     one outfit + photo right away
 //   pnpm outfit prefs                         show the learned taste profile
+//
+// Photos need OPENAI_API_KEY (e.g. in .env); see outfit-agent/README.md.
 
 import { parseArgs } from "node:util";
 import { describePreferences } from "../lib/outfit/preferences";
@@ -18,6 +22,8 @@ import {
   learnFromLink,
   loadPrefs,
   log,
+  pendingPhotos,
+  photographer,
   produceOutfits,
   startFeeder,
   startWatcher,
@@ -35,6 +41,7 @@ const { positionals, values } = parseArgs({
     color: { type: "string" },
     mood: { type: "string" },
     seed: { type: "string" },
+    photo: { type: "boolean" },
     interval: { type: "string", default: "30" },
   },
 });
@@ -42,9 +49,19 @@ const { positionals, values } = parseArgs({
 const [command = "help", arg] = positionals;
 const num = (v?: string) => (v === undefined ? undefined : Number(v));
 
+const describePhotos = () => {
+  const c = photographer().config;
+  return c.enabled
+    ? `Fotos an: ${c.models.join(" → ")}, ${c.quality}, ${c.size}, jedes ${c.every || "–"}. Outfit, max. ${c.dailyLimit}/Tag`
+    : "Fotos aus (OPENAI_API_KEY fehlt oder OUTFIT_PHOTOS=off)";
+};
+
 const main = async () => {
   await ensureDirs();
+  if (["start", "agent", "photo"].includes(command) || values.photo)
+    log(describePhotos());
   switch (command) {
+    case "photo":
     case "generate": {
       const req = outfitRequestSchema.parse({
         type: "outfit",
@@ -55,8 +72,10 @@ const main = async () => {
         colorHint: values.color,
         mood: values.mood,
         seed: num(values.seed),
+        photo: command === "photo" || values.photo,
       });
       await produceOutfits(req);
+      await pendingPhotos();
       log(`Galerie: ${PATHS.gallery}`);
       return;
     }
@@ -67,6 +86,7 @@ const main = async () => {
         note: values.note,
       });
       await learnFromLink(req, { fetch: !values["no-fetch"] });
+      await pendingPhotos();
       log(`Galerie: ${PATHS.gallery}`);
       return;
     }

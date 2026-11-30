@@ -105,6 +105,57 @@ Kosten. Zu jedem Outfit steht in der Galerie ein fertiger englischer
 **Prompt für einen KI-Bildgenerator** (z. B. ChatGPT, Midjourney), wenn du ein
 fotorealistisches Bild willst.
 
+## Fotorealistische Bilder (KI-Bildmodell)
+
+Zusätzlich zu den Zeichnungen kann der Agent echte Fotos über die OpenAI
+Images API erzeugen. Die Galerie zeigt dann das Foto, die Zeichnung mit den
+Farbcodes bleibt darunter aufklappbar.
+
+**Einrichten:**
+
+1. API-Schlüssel anlegen: https://platform.openai.com/api-keys (Abrechnung
+   im OpenAI-Konto aktivieren, am besten mit Ausgabenlimit unter
+   „Limits“).
+2. Im Repo-Ordner eine Datei `.env` anlegen (wird nicht committet):
+   ```
+   OPENAI_API_KEY=sk-...
+   ```
+3. `pnpm outfit:start` wie gewohnt starten. Die erste Zeile zeigt, ob Fotos an
+   sind. Sofort ein Foto testen: `pnpm outfit photo --style retro`.
+
+**Kosten im Griff:** Ein Foto kostet je nach Modell und Qualität etwa 1 bis
+20 Cent. Darum macht der Agent nicht alle 30 Sekunden ein Foto, sondern:
+
+- jedes 10. Outfit (bei 30 s also etwa alle 5 Minuten),
+- ein Foto nach jedem Link (zeigt die neue Richtung),
+- auf Anfrage (`pnpm outfit photo`, `--photo` oder `"photo": true` in einem
+  Queue-Auftrag),
+- höchstens 40 Fotos pro Tag. Danach wird nur noch gezeichnet.
+
+Bei den Standardwerten sind das höchstens 40 Fotos am Tag. Die aktuellen Preise
+stehen auf https://openai.com/api/pricing.
+
+**Einstellungen** (in `.env`):
+
+| Variable                   | Standard                    | Bedeutung                                                                                         |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `OUTFIT_PHOTOS`            | an, wenn Schlüssel da       | `off` schaltet Fotos ab                                                                           |
+| `OUTFIT_PHOTO_EVERY`       | `10`                        | jedes n-te Outfit fotografieren, `0` = nur auf Anfrage                                            |
+| `OUTFIT_PHOTO_DAILY_LIMIT` | `40`                        | maximale Fotos pro Tag                                                                            |
+| `OUTFIT_PHOTO_QUALITY`     | `medium`                    | `low` (günstig), `medium`, `high` (teuer)                                                         |
+| `OUTFIT_PHOTO_SIZE`        | `1024x1536`                 | Bildgröße (Hochformat)                                                                            |
+| `OUTFIT_IMAGE_MODELS`      | `gpt-image-2,gpt-image-1.5` | Modelle in dieser Reihenfolge; ist eines unbekannt oder abgeschaltet, nimmt der Agent das nächste |
+| `OPENAI_BASE_URL`          | `https://api.openai.com/v1` | für OpenAI-kompatible Anbieter                                                                    |
+
+OpenAI schaltet ältere GPT-Image-Modelle laut seiner Abkündigungsseite am
+
+1. Dezember 2026 ab. Falls dein Konto ein neueres Modell anbietet, trag es
+   vorne in `OUTFIT_IMAGE_MODELS` ein.
+
+Die Live-Seite im Browser (`outfit-studio.html`) erzeugt keine Fotos. Der
+Browser darf von dort aus keine fremden Dienste aufrufen, und der
+API-Schlüssel gehört nicht in eine Webseite.
+
 ## Dauerhaft laufen lassen
 
 Der Agent läuft, solange der Prozess läuft. Für Dauerbetrieb auf einem Rechner

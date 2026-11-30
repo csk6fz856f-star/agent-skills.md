@@ -12,7 +12,13 @@ const esc = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-export const renderGallery = (outfits: Outfit[], prefs: Preferences) => {
+export type PhotoIndex = Record<string, { file: string; model: string }>;
+
+export const renderGallery = (
+  outfits: Outfit[],
+  prefs: Preferences,
+  photos: PhotoIndex = {}
+) => {
   const d = describePreferences(prefs);
   const lastLinks = prefs.links
     .slice(-5)
@@ -28,9 +34,13 @@ export const renderGallery = (outfits: Outfit[], prefs: Preferences) => {
         ? `${STYLE_DEFS[o.style].label} × ${STYLE_DEFS[o.fusionWith].label}`
         : STYLE_DEFS[o.style].label;
       return `<article>
-  <img src="images/${esc(o.id)}.svg" alt="${esc(style)} Outfit" loading="lazy">
+  ${
+    photos[o.id]
+      ? `<img src="${esc(photos[o.id].file)}" alt="${esc(style)} Outfit, Foto" loading="lazy"><details class="sketch"><summary>Zeichnung mit Farbcodes</summary><img src="images/${esc(o.id)}.svg" alt="" loading="lazy"></details>`
+      : `<img src="images/${esc(o.id)}.svg" alt="${esc(style)} Outfit" loading="lazy">`
+  }
   <div class="meta">
-    <span class="tag">${esc(style)}</span><span class="tag">${esc(o.harmony)}</span><span class="tag">Profil v${o.prefsVersion}</span>
+    <span class="tag">${esc(style)}</span><span class="tag">${esc(o.harmony)}</span><span class="tag">Profil v${o.prefsVersion}</span>${photos[o.id] ? `<span class="tag">Foto · ${esc(photos[o.id].model)}</span>` : ""}
     <p>${esc(o.description)}</p>
     <details><summary>Prompt für KI-Bildgenerator</summary><textarea readonly rows="5">${esc(o.imagePrompt)}</textarea></details>
     <time>${esc(o.createdAt.replace("T", " ").slice(0, 19))}</time>
@@ -54,6 +64,7 @@ article{background:var(--card);border:1px solid var(--line);border-radius:14px;o
 article img{width:100%;display:block}.meta{padding:12px 14px}.meta p{margin:8px 0;font-size:13px}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:4px}
 textarea{width:100%;font:12px ui-monospace,monospace;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px}
+.sketch summary{font-size:12px;padding:6px 14px;cursor:pointer;color:var(--muted)}
 time{font-size:11px;color:var(--muted)}ul{margin:4px 0;padding-left:18px}
 </style></head><body>
 <header>
