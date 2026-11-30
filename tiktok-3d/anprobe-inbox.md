@@ -31,3 +31,8 @@ Kurzfassungen der 3D-TikToks für die virtuelle Anprobe (Stoffspiegel). Neueste 
 - Ordner: tiktok-3d/2026-09-27_exittur_7690245680765488404/ · Gewicht: 1.2
 - Stoff/Teil: One-Shoulder-Top + asymmetrischer Minirock, Satin
 - Vorschläge: [mittel] Anziehen über Nähte statt Körper-Wachsen / [niedrig] Glanz als Prüfansicht
+
+## 2024-10-09 @bluxcamp – Netzauflösung 16k bis 4 Mio. Flächen [3d]
+- Ordner: tiktok-3d/2024-10-09_bluxcamp_7423782880058297618/ · Gewicht: 0.7
+- Stoff/Teil: Tuch auf Ring, sehr feine Netze
+- Vorschläge: [mittel] ab ~16k Flächen wenig Zugewinn / [mittel] Steifigkeit bei Netzverfeinerung umrechnen
