@@ -176,3 +176,33 @@ Vom Nutzer eingereichte Videos, Bild für Bild ausgewertet. Ergänzt `aktuell.md
 | 5 | Schuhe & Taschen | Bordeaux-Penny-Loafer, Wildleder-Loafer, weiße Sneaker, braune Leder-Weekender | ✅ ja |
 
 **Erkenntnis:** Bestätigt die **gerade Bundfaltenhose** als Kernteil von Old Money (jetzt in 3 Posts) und ergänzt das **Strick-Polo** für den Sommer.
+
+## TikTok @aslan.agw – „Rate this outfit“ (Video, 14 s, Darkwear/Gothcore)
+- Link: https://www.tiktok.com/@aslan.agw/video/7514012769939623190
+- Veröffentlicht: 09.06.2025 · 328.700 Aufrufe · 6.000 Likes · 1.700-mal gespeichert
+- Bereich: **Streetwear** (Nische Darkwear/Grunge, komplett Schwarz)
+
+| # | Kleidungsstück | Design/Details | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|
+| 1 | Kurze Kapuzenjacke | Schwarz, Leder- oder Coated-Denim-Optik, Reißverschluss, gefütterte Kapuze | ✅ ja |
+| 2 | Ausgestellte Distressed-Jeans | Schwarz, Flare-Bein, aufgesetzte, ausgefranste Nähte | ❌ sehr breit |
+| 3 | Nietengürtel, Ketten, Sonnenbrille | Silberne Schnalle, mehrere Gürtel | ✅ ja (Accessoire) |
+
+**Erkenntnis:** Nische, eher wenig gespeichert (0,5 %). Nur die kurze schwarze Kapuzenjacke passt zu deiner Vorliebe.
+
+## TikTok @lanaa.crw – „Russian chic style“ (Foto-Karussell, 7 Bilder, Damenmode)
+- Link: https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374
+- Veröffentlicht: 12.11.2026 (sehr aktuell) · 716.800 Aufrufe · 76.700 Likes · 18.200-mal gespeichert (2,5 %)
+- Bereich: **Old Money / Luxus, Damen** · Achtung: Kleidung der Marke Livacoco, also Werbung
+- Hinweis: Der Look heißt im Post „Russian chic“; inhaltlich ist es der Mob-Wife-/Faux-Fur-Look aus dem Report.
+
+| # | Kleidungsstück | Design/Details | Passt zur Vorliebe „nicht so breit“? |
+|---|---|---|---|
+| 1 | Kurze Kunstpelzjacke | Beige, Schokobraun, Bordeaux; quer gesteppte Fellbahnen, Rundhals | ✅ ja |
+| 2 | Wickeljacke mit Fellmanschetten | Braune Wolle, Schalkragen, Bindegürtel, große Kunstfell-Manschetten | ✅ ja |
+| 3 | Lederjacke mit Kunstfellkragen | Braunes Leder, großer cremefarbener Fellkragen, Gürtel mit Schnalle | ✅ ja |
+| 4 | Strickjacke mit Fellbesatz | Schwarzer Strick, Creme-Fellkragen und -manschetten, Schleife | ✅ ja |
+| 5 | Cremefarbene Schlaghose | Hoher Bund, Bügelfalte, ausgestellt | ⚠️ für Damen typisch ausgestellt |
+| 6 | Kniehohe Stiefel, Henkeltasche, gesteppte Kettentasche | Creme, Braun-Wildleder, Spitze Kappe | ✅ ja |
+
+**Erkenntnis:** Stärkstes **aktuelles** Signal (November 2026). Bestätigt Faux-Fur-Trim und Bordeaux/Braun aus dem Report für Herbst/Winter 2026.
