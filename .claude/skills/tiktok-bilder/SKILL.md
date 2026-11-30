@@ -60,6 +60,17 @@ nennen, wenn Logo oder Beschreibung sie zeigen, sonst „im Stil von …“. Wer
    - Schnitte: `straight`, `slim`, `relaxed`, `pleated`, `tailored`, `boxy`, `cropped`,
      `oversized`, `baggy`, `wide leg`, `flared`, `cargo`, `zip`, `half-zip`, `track`,
      `loafer`, `derby`, `runner`, `suede`, `kaschmir`, `merino`
+   - **Formwörter aus dem COLUP-Lexikon** (`lib/fashion/taxonomy.ts` auf dem COLUP-Branch), bevorzugt:
+     - Kragen/Verschluss: `stehkragen`, `hemdkragen`, `revers`, `fellkragen`, `kapuze`, `zip`, `half-zip`,
+       `knoepfe`, `druckknoepfe`, `knebel`
+     - Bündchen/Taschen/Schnitt: `rippbuendchen`, `brusttasche`, `pattentaschen`, `ueberschnittene schulter`,
+       `raglan`, `bundfalten`, `doppelknie`
+     - Material/Konstruktion/Details: `leder`, `wildleder`, `nylon`, `satin`, `flanell`, `cord`, `tweed`,
+       `kunstfell`, `strick`, `wendbar`, `hybrid`, `gesteppt`, `distressed`, `seitenstreifen`, `patch`, `stickerei`
+     - Teile: `lederjacke`, `bomber`, `track jacke`, `varsity`, `blouson`, `trench`, `mantel`, `steppjacke`,
+       `puffer`, `jeansjacke`, `overshirt`, `kunstfelljacke`, `sakko`, `windbreaker`; Taschen `tote`,
+       `crossbody`, `guerteltasche`, `rucksack`, `weekender`, `messenger`; Accessoires `guertel`, `kette`,
+       `ring`, `uhr`, `sonnenbrille`, `schal`, `krawatte`, `handschuhe`, `socken`, `armband`
    - **Keine Farben** in die Notiz schreiben (Wunsch des Nutzers: Form statt Farbe).
      Stattdessen Formwörter: Silhouette, Länge, Kragen, Verschluss, Taschen, Material,
      Konstruktion (z. B. `wendbar`, `hybrid`, `stehkragen`, `hemdkragen`, `rippbund`).
