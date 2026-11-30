@@ -1,55 +1,73 @@
 # Stoffspiegel: virtuelle Anprobe mit Stoffphysik
 
-Eine einzelne HTML-Datei (`index.html`). Sie legt Kleidungsstücke live auf deinen Körper, entweder über die Kamera oder über ein Video. Die Stoffphysik richtet sich nach deinen Körpermaßen. Alles läuft lokal im Browser, es werden keine Bilder hochgeladen.
+Eine einzelne HTML-Datei (`index.html`). Du gibst deine Körpermaße ein und lädst ein Video von dir hoch. Das Programm bestimmt für jedes Kleidungsstück **die beste Größe** und zieht sie dir **im Video an**, mit Stoffphysik, flüssiger Animation und Export als Video. Alles läuft lokal im Browser, Bilder und Maße verlassen das Gerät nicht.
+
+## Ablauf
+
+1. **Körpermaße eingeben:** Größe, Gewicht, Brust, Taille, Hüfte; optional Oberarm und Oberschenkel. Leere Felder werden aus Größe und Gewicht geschätzt.
+2. **Video hochladen:** 5–30 s, von Kopf bis Fuß, frontal, 2–3 m Abstand (max. 60 s werden verwendet). Die Bewegung wird einmal Bild für Bild analysiert.
+3. **Outfit wählen:** Oberteil und Unterteil, z. B. Strickpulli + Jeans, oder eigene Kleidungsstücke hochladen.
+4. **Ergebnis:** Die Karte „Beste Passform“ nennt die Größe je Teil mit Begründung. Das Video läuft danach mit genau diesen Größen. Mit **„Als Video speichern“** lädst du das Ergebnis als MP4 bzw. WebM herunter (ohne Ton).
+
+Die Größe lässt sich je Teil auch manuell wählen. **„Auto“** springt zurück zur Empfehlung.
 
 ## Starten
 
 | Gerät | So geht's |
 |---|---|
-| **Computer (Chrome, Edge, Firefox)** | `index.html` herunterladen und per Doppelklick öffnen. Danach auf „Kamera“ klicken und den Zugriff erlauben. |
-| **Computer, lokaler Server** | Im Ordner `python3 -m http.server 8000` ausführen und `http://localhost:8000` öffnen. |
-| **Handy / Tablet** | Die Kamera funktioniert im Browser nur über **HTTPS**. Am einfachsten: [Netlify Drop](https://app.netlify.com/drop) öffnen, den Ordner `virtual-tryon` hineinziehen und den angezeigten `https://…netlify.app`-Link am Handy öffnen. Kostenloses Konto nötig; die Seite ist dann öffentlich erreichbar, aber sie enthält keine persönlichen Daten. |
-| **Ohne Kamera** | „Demo-Puppe“ funktioniert sofort. „Video-Datei“ nimmt ein aufgenommenes Video von dir entgegen, z. B. vom Handy gefilmt. |
+| **Computer (Chrome, Edge, Firefox)** | `index.html` herunterladen und per Doppelklick öffnen. |
+| **Handy / Tablet** | Für Video-Upload reicht oft schon das Öffnen der Datei. Für die Live-Kamera braucht es **HTTPS**: [Netlify Drop](https://app.netlify.com/drop) öffnen, den Ordner `virtual-tryon` hineinziehen, den `https://…netlify.app`-Link am Handy öffnen (kostenloses Konto, Seite ist dann öffentlich, enthält aber keine persönlichen Daten). |
 
-Beim ersten Start mit Kamera oder Video werden ca. 6 MB für die Pose-Erkennung geladen (MediaPipe von `cdn.jsdelivr.net` und `storage.googleapis.com`). Dafür braucht es Internet.
+Beim ersten Start mit Video oder Kamera werden ca. 6 MB für die Pose-Erkennung geladen (MediaPipe von `cdn.jsdelivr.net` und `storage.googleapis.com`).
 
-**Tipps für gute Ergebnisse:** 2–3 m Abstand halten, sodass der ganze Körper von Kopf bis Fuß im Bild ist. Für eine genaue Kalibrierung gutes Licht und eher eng anliegende Kleidung tragen.
+Die Analyse dauert je nach Gerät etwa 1–3 × die Videolänge. Die anschließende Physikberechnung braucht nur wenige Sekunden.
 
 ## Eigene Kleidungsstücke
 
-1. Das Teil **flach von vorne** fotografieren, auf hellem, einfarbigem Untergrund. Am besten ist ein PNG mit transparentem Hintergrund (z. B. über die Freistellen-Funktion am iPhone oder remove.bg).
-2. Unter „Eigenes Kleidungsstück hochladen“ die Datei wählen.
-3. **Breite flach an der breitesten Stelle** in cm eingeben, gemessen von Naht zu Naht über die Vorderseite. Daraus berechnet das Programm den Maßstab und das Umfangsprofil jeder Höhe (Umfang = 2 × flache Breite).
-4. Die Art wählen: **Oberteil/Kleid** hängt an den Schultern, **Rock** an der Taille. Danach den passenden Stoff auswählen.
+| Art | Was du angibst | Wie es verarbeitet wird |
+|---|---|---|
+| **Pulli / Langarm** | Brustbreite flach, Länge, Ärmellänge, Schulterbreite | Die Form entsteht aus einer Schnittvorlage mit deinen Maßen. Farbe und Muster stammen aus der **Bildmitte** deines Fotos. |
+| **Jeans / Hose** | Bundweite flach, Hüftbreite flach, Innenbeinlänge, Saumweite flach | wie oben |
+| **Top / Kleid (ärmellos), Rock** | breiteste Stelle flach | Das Foto wird freigestellt und direkt als Stoff verwendet. |
 
-Hosen und Ärmel werden noch nicht unterstützt (siehe Grenzen).
+„Flach“ heißt: Das Teil liegt glatt auf dem Tisch, gemessen wird von Kante zu Kante (Umfang = 2 × flach). Bei eigenen Teilen ist die Größe fest. Das Programm sagt dann, ob es passt und wo es spannt.
 
-## So funktioniert die Physik
+## So funktioniert es
 
-**Fakten aus dem Code**
+**Pose und Glättung**
 
-- **Pose:** MediaPipe Pose Landmarker (lite) liefert 33 Körperpunkte pro Bild. Genutzt werden Schultern, Ellbogen, Handgelenke, Hüften, Knie, Knöchel und Nase.
-- **Maßstab:** Pixel pro cm = Abstand Nase–Knöchel ÷ (0,88 × Körpergröße). Sind die Füße nicht im Bild, wird ersatzweise der Abstand Schulter–Hüfte ÷ (0,29 × Körpergröße) genutzt; dieser Wert ist ungenauer. Das Maßband am linken Bildrand zeigt den aktuellen Maßstab.
-- **Stoff:** Ein Netz aus Massepunkten und Federn mit **Verlet-Integration**, 60 Schritte pro Sekunde. Es gibt Quer-, Längs-, Diagonal- (Scherung) und Biegefedern. Die obere Reihe ist an Schultern bzw. Taille fixiert; der Rest fällt durch die Schwerkraft (981 cm/s² × Maßstab).
-- **Körper:** Aus Brust-, Taillen- und Hüftumfang entsteht eine Körpersilhouette. Die Stoffkanten dürfen nicht in den Körper hinein. Ist das Teil enger als der Körper, werden die Querfedern gedehnt, und das ergibt die **Spannung**.
-- **Stoffarten:** Sie unterscheiden sich in Dehngrenze (bis dahin weich, danach starr), Steifigkeit, Biegesteifigkeit, Luftwiderstand und Lösungsdurchläufen. Leichte Stoffe wie Seide werden stärker gebremst und schwingen weich; schwere wie Jeans behalten mehr Schwung und bleiben formstabil.
-- **Passform-Tabelle:** Zugabe = Umfang des Teils − Körperumfang, für Brust, Taille und Hüfte. Negative Zugabe wird mit der Dehngrenze des Stoffs verglichen.
+- MediaPipe Pose Landmarker (lite) erkennt 13 relevante Körperpunkte pro Bild.
+- **Video:** Erkennungslücken werden überbrückt (bis 10 Bilder). Danach wird mit einem Gauß-Filter vorwärts und rückwärts geglättet; das gibt glatte Bewegung **ohne Verzögerung**. Die Stärke ist mit „Bewegungsglättung“ einstellbar.
+- **Live-Kamera:** One-Euro-Filter (glättet Zittern, folgt schnellen Bewegungen) plus Interpolation zwischen den Posen.
+- **Maßstab:** Pixel pro cm = Abstand Nase–Knöchel ÷ (0,88 × Körpergröße). Ohne sichtbare Füße wird die Rumpflänge verwendet, das ist ungenauer.
 
-**Annahmen (vereinfacht, bewusst so gewählt)**
+**Physik:** Verlet-Integration mit festem Zeitschritt. Im Video werden 120 Schritte pro Sekunde vorab berechnet, die Wiedergabe interpoliert zwischen den Bildern.
 
-- Der Rumpfquerschnitt ist eine Ellipse im Verhältnis 1,4 : 1. Daraus folgt: sichtbare Körperbreite ≈ 0,36 × Umfang, und ein Kleidungsstück wirkt getragen ≈ 0,72 × so breit wie flach gemessen.
-- Brust liegt bei 30 %, Taille bei 65 % und Hüfte bei 110 % der Strecke Schultergelenk → Hüftgelenk.
-- Fehlende Umfänge werden grob aus Größe und Gewicht (über den BMI) geschätzt. Das Gewicht hat **keinen** direkten Einfluss auf die Stoffphysik.
-- Wird der Körper zur Seite gedreht, wird das aus der schmaler werdenden Schulterbreite geschätzt.
+- **Skinned Cloth** (Pulli, Jeans), wie in Videospielen: Jede Stoffbahn hängt an einer Knochenkette (Rumpf; Schulternaht → Ellbogen → Handgelenk; Hüfte → Knie → Knöchel). Federn ziehen den Stoff zum Körper.
+  - Eng sitzende Stellen werden stark gehalten.
+  - Lose Stellen werden schwach gehalten und schwingen nach (Secondary Motion).
+  - Dazu kommen Schwerkraft, Längs- und Querfedern und Kollision der Kanten mit dem Körper.
+  - Zu lange Ärmel und Hosenbeine stauchen sich am Ende (Stapeln).
+- **Hängender Stoff** (Top, Kleid, Rock): Masse-Feder-Netz, oben fixiert, mit Scher- und Biegefedern.
+- **Passform:** Ist ein Teil enger als der Körper, wird der Stoff gedehnt. Überschreitet die Dehnung die Dehngrenze des Stoffs, gilt das Teil als „zu eng“. Bündchen (Rippstrick) dürfen 50 % dehnen.
+- **Darstellung:** zylindrische Beleuchtung mit weichen Verläufen, Glanzlicht, Faltenschatten bei Stauchung, weiche Schatten zwischen den Kleidungsschichten.
 
-## Grenzen (ehrlich)
+**Beste Größe:** Für jede Größe XS–XXL wird die Zugabe (Umfang Kleidungsstück − Körperumfang) je Zone berechnet. Größen, die irgendwo spannen, scheiden aus. Unter den übrigen gewinnt die, deren Zugabe dem beabsichtigten Schnitt am nächsten kommt: Pulli Brust ≈ +14 cm (locker), Jeans Bund ≈ +1 cm, Hüfte ≈ +3 cm (körpernah).
 
-- **2D:** Die Tiefe fehlt. Seitliche Ansichten, Rückenansicht und Bauch- oder Brusttiefe sind nur angenähert.
-- **Keine Ärmel und Hosen:** Dafür bräuchte es eigene Stoffnetze an Armen und Beinen. Das ist der nächste sinnvolle Ausbauschritt.
-- **Verdeckung:** Arme werden vor den Stoff gezeichnet (abschaltbar). Hände hinter dem Rücken werden dadurch falsch dargestellt.
-- **Genauigkeit:** Selbst gemessene Umfänge weichen oft 2–4 cm ab. Die Größenempfehlung ist eine Orientierung, keine Garantie.
-- **Leistung:** Auf älteren Handys kann es ruckeln (Pose-Erkennung und ~2000 Federn pro Schritt).
+**Annahmen (vereinfacht)**
+
+- Rumpfquerschnitt = Ellipse 1,4 : 1, Arme und Beine = Kreis.
+- Körperproportionen nach Durchschnittswerten (Oberarm 18,6 %, Unterarm 14,6 %, Oberschenkel 24,5 %, Unterschenkel 24,6 % der Größe).
+- Knie, Wade, Knöchel und Handgelenk werden aus Hüfte, Oberarm und Größe abgeleitet.
+- Die Beispiel-Maßtabellen (XS–XXL) sind plausible Richtwerte, keine echten Herstellertabellen.
+
+## Grenzen
+
+- **2D:** Seitliche Ansicht und Rückenansicht sind nur angenähert. Frontal gefilmt funktioniert es am besten.
+- Die Größenempfehlung gilt für die **Beispiel-Maßtabellen**. Für echte Produkte müssten deren Maßtabellen hinterlegt werden.
+- Der Export enthält keinen Ton.
+- Auf älteren Handys kann die Live-Kamera ruckeln. Der Video-Modus bleibt flüssig, weil vorab gerechnet wird.
 
 ## Datenschutz
 
-Kamerabilder verlassen das Gerät nicht. Körpermaße werden nur im `localStorage` dieses Browsers gespeichert.
+Videos, Kamerabilder und Maße bleiben auf dem Gerät. Maße werden nur im `localStorage` dieses Browsers gespeichert.
