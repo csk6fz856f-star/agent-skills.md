@@ -291,20 +291,24 @@ export const drainQueue = async () => {
   }
 };
 
-export const parseInboxLine = (line: string): LinkRequest | undefined => {
+/** "url | note" or "url | note | 1.5" (last column = weight, e.g. 0.5 for ads). */
+export const parseInboxLine = (
+  line: string
+): (LinkRequest & { weight?: number }) | undefined => {
   const t = line.trim();
   if (!t || t.startsWith("#")) return undefined;
-  const [url, ...note] = t.split(" | ");
+  const [url, ...rest] = t.split(" | ");
   try {
     new URL(url.trim());
   } catch {
     return undefined;
   }
-  return {
-    type: "link",
-    url: url.trim(),
-    note: note.join(" | ").trim() || undefined,
-  };
+  const last = rest.length > 1 ? rest[rest.length - 1].trim() : "";
+  const weight = /^\d+(\.\d+)?$/.test(last) ? Number(last) : undefined;
+  const note = (weight === undefined ? rest : rest.slice(0, -1))
+    .join(" | ")
+    .trim();
+  return { type: "link", url: url.trim(), note: note || undefined, weight };
 };
 
 export const drainInbox = async () => {
@@ -318,7 +322,7 @@ export const drainInbox = async () => {
     PATHS.inboxDone,
     lines.filter((l) => parseInboxLine(l)).join("\n") + "\n"
   );
-  for (const l of links) await learnFromLink(l);
+  for (const { weight, ...l } of links) await learnFromLink(l, { weight });
 };
 
 // --- feeder ----------------------------------------------------------------
