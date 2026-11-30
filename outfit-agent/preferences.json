@@ -1,32 +1,12 @@
 {
   "version": 27,
-  "updatedAt": "2026-11-30T19:14:45.361Z",
+  "updatedAt": "2026-11-30T19:37:13.516Z",
   "styles": {
     "oldMoney": 7.546,
     "streetwear": 12.932,
     "retro": 6.892
   },
-  "colors": {
-    "gruen": 2.583,
-    "grau": 5.76,
-    "navy": 2.597,
-    "blau": 0.215,
-    "bordeaux": 3.694,
-    "rot": 1.265,
-    "schwarz": 8.546,
-    "dunkel": 0.822,
-    "braun": 3.47,
-    "hellblau": 1.239,
-    "rosa": 0.642,
-    "creme": 2.799,
-    "beige": 1.066,
-    "weiss": 2.207,
-    "orange": 0.227,
-    "hell": 0.257,
-    "camel": 0.491,
-    "gelb": 1.18,
-    "gold": 1.33
-  },
+  "colors": {},
   "patterns": {
     "uni": 0,
     "nadelstreifen": 0.8,
@@ -76,16 +56,13 @@
   "links": [
     {
       "url": "https://www.tiktok.com/@david.kxm/video/7555605448590773526",
-      "note": "streetwear, zip hoodie oversized boxy grau gruen, camo jacke, distressed jeans, weisses tshirt, perlenkette, derby, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:22.800Z",
+      "note": "streetwear, zip hoodie oversized boxy, camo jacke, distressed jeans, tshirt, perlenkette, derby, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:36:56.287Z",
       "signals": {
         "styles": {
           "streetwear": 3
         },
-        "colors": {
-          "gruen": 2,
-          "grau": 2
-        },
+        "colors": {},
         "patterns": {
           "camo": 2
         },
@@ -101,17 +78,14 @@
     },
     {
       "url": "https://www.tiktok.com/@outfitinspostreet/photo/7596427563229039894",
-      "note": "streetwear retro, runner suede sneaker navy blau, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy",
-      "addedAt": "2026-11-30T18:51:23.465Z",
+      "note": "streetwear retro, runner suede sneaker, seitenstreifen jeans, grafik tshirt, racing patch jacke, camo, loafer, keine baggy",
+      "addedAt": "2026-11-30T19:36:56.914Z",
       "signals": {
         "styles": {
           "streetwear": 3,
           "retro": 1.5
         },
-        "colors": {
-          "navy": 3,
-          "blau": 3
-        },
+        "colors": {},
         "patterns": {
           "camo": 1.5,
           "seitenstreifen": 1.5,
@@ -127,18 +101,13 @@
     },
     {
       "url": "https://www.tiktok.com/@olugarcia/photo/7688037843356224790",
-      "note": "streetwear, hoodie boxy cropped schwarz rot grau, karo flanell zip hoodie, bomber, suede sneaker bordeaux, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:24.084Z",
+      "note": "streetwear, hoodie boxy cropped, karo flanell zip hoodie, bomber, suede sneaker, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:36:57.585Z",
       "signals": {
         "styles": {
           "streetwear": 3
         },
-        "colors": {
-          "bordeaux": 1,
-          "rot": 1,
-          "grau": 1,
-          "schwarz": 1
-        },
+        "colors": {},
         "patterns": {
           "glencheck": 2
         },
@@ -154,19 +123,14 @@
     },
     {
       "url": "https://www.tiktok.com/@david.kxm/video/7560746509994593558",
-      "note": "streetwear old money, zip hoodie grau cropped, pleated jeans dunkel navy nadelstreifen straight, boots braun, perlenkette",
-      "addedAt": "2026-11-30T18:51:24.826Z",
+      "note": "streetwear old money, zip hoodie cropped, pleated jeans nadelstreifen straight, boots, perlenkette",
+      "addedAt": "2026-11-30T19:36:58.223Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
           "streetwear": 1.8
         },
-        "colors": {
-          "navy": 1.2,
-          "dunkel": 1.2,
-          "braun": 1.2,
-          "grau": 1.2
-        },
+        "colors": {},
         "patterns": {
           "nadelstreifen": 2.4
         },
@@ -180,17 +144,13 @@
     },
     {
       "url": "https://www.tiktok.com/@suvenehomme/video/7621599528851934497",
-      "note": "streetwear, track jogger straight rosa hellblau bordeaux, zip hoodie cropped, weisse sneaker, uni, keine baggy",
-      "addedAt": "2026-11-30T18:51:25.470Z",
+      "note": "streetwear, track jogger straight, zip hoodie cropped, sneaker, uni, keine baggy",
+      "addedAt": "2026-11-30T19:36:58.898Z",
       "signals": {
         "styles": {
           "streetwear": 3
         },
-        "colors": {
-          "bordeaux": 1.33,
-          "hellblau": 1.33,
-          "rosa": 1.33
-        },
+        "colors": {},
         "patterns": {
           "seitenstreifen": 2
         },
@@ -205,18 +165,14 @@
     },
     {
       "url": "https://www.tiktok.com/@fynl20/photo/7558002172496022840",
-      "note": "retro streetwear, track jacke seitenstreifen creme navy schwarz, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo",
-      "addedAt": "2026-11-30T18:51:26.166Z",
+      "note": "retro streetwear, track jacke seitenstreifen, jogger seitenstreifen, grafik tshirt, runner, keine baggy, keine cargo",
+      "addedAt": "2026-11-30T19:36:59.566Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
           "retro": 1.05
         },
-        "colors": {
-          "navy": 0.93,
-          "creme": 0.93,
-          "schwarz": 0.93
-        },
+        "colors": {},
         "patterns": {
           "seitenstreifen": 1.58,
           "grafik": 0.52
@@ -231,16 +187,13 @@
     },
     {
       "url": "https://www.tiktok.com/@aidanfknho/video/7652672750213025044",
-      "note": "retro, track jacke schwarz creme knebelknoepfe, seitenstreifen, derby schwarz, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:26.857Z",
+      "note": "retro, track jacke knebelknoepfe, seitenstreifen, derby, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:00.260Z",
       "signals": {
         "styles": {
           "retro": 1.4
         },
-        "colors": {
-          "creme": 0.93,
-          "schwarz": 1.87
-        },
+        "colors": {},
         "patterns": {
           "seitenstreifen": 2.1
         },
@@ -254,21 +207,14 @@
     },
     {
       "url": "https://www.tiktok.com/@noah.blake_/photo/7698731252622445846",
-      "note": "old money, half-zip zopfstrick navy, kaschmir pullover bordeaux, leder hemdjacke schwarz, jeans straight hellblau grau, pleated hose creme, suede sneaker navy bordeaux",
-      "addedAt": "2026-11-30T18:51:27.495Z",
+      "note": "old money, half-zip zopfstrick, kaschmir pullover, leder hemdjacke, jeans straight, pleated hose, suede sneaker",
+      "addedAt": "2026-11-30T19:37:00.901Z",
       "signals": {
         "styles": {
           "oldMoney": 3,
           "streetwear": 1.5
         },
-        "colors": {
-          "navy": 1.5,
-          "bordeaux": 1.5,
-          "creme": 0.75,
-          "grau": 0.75,
-          "hellblau": 0.75,
-          "schwarz": 0.75
-        },
+        "colors": {},
         "patterns": {
           "zopfstrick": 3
         },
@@ -284,18 +230,13 @@
     },
     {
       "url": "https://www.tiktok.com/@blackstreet_official/video/7585253605083516178",
-      "note": "old money, half-zip zopfstrick beige bordeaux navy creme, hemd, krawatte, pleated hose beige, tailored",
-      "addedAt": "2026-11-30T18:51:28.259Z",
+      "note": "old money, half-zip zopfstrick, hemd, krawatte, pleated hose, tailored",
+      "addedAt": "2026-11-30T19:37:01.532Z",
       "signals": {
         "styles": {
           "oldMoney": 3
         },
-        "colors": {
-          "navy": 0.8,
-          "beige": 1.6,
-          "bordeaux": 0.8,
-          "creme": 0.8
-        },
+        "colors": {},
         "patterns": {
           "zopfstrick": 2
         },
@@ -309,17 +250,14 @@
     },
     {
       "url": "https://www.tiktok.com/@grischinspo_/video/7476916314297077014",
-      "note": "old money, zip steppjacke strick schwarz, half-zip grau, jeans slim straight grau, weisse leder sneaker, guertel",
-      "addedAt": "2026-11-30T18:51:28.978Z",
+      "note": "old money, zip steppjacke strick, half-zip, jeans slim straight, leder sneaker, guertel",
+      "addedAt": "2026-11-30T19:37:02.191Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
           "streetwear": 1.5
         },
-        "colors": {
-          "grau": 2.67,
-          "schwarz": 1.33
-        },
+        "colors": {},
         "patterns": {
           "zopfstrick": 2
         },
@@ -333,20 +271,13 @@
     },
     {
       "url": "https://www.tiktok.com/@gentlemensarchive/photo/7645681121329515809",
-      "note": "old money, strick polo navy nadelstreifen oliv, pullover creme, hemd hellblau, pleated hose beige creme weiss straight, loafer suede bordeaux",
-      "addedAt": "2026-11-30T18:51:29.678Z",
+      "note": "old money, strick polo nadelstreifen, pullover, hemd, pleated hose straight, loafer suede",
+      "addedAt": "2026-11-30T19:37:02.864Z",
       "signals": {
         "styles": {
           "oldMoney": 2.1
         },
-        "colors": {
-          "navy": 0.4,
-          "beige": 0.4,
-          "bordeaux": 0.4,
-          "creme": 0.8,
-          "weiss": 0.4,
-          "hellblau": 0.4
-        },
+        "colors": {},
         "patterns": {
           "nadelstreifen": 1.05,
           "zopfstrick": 1.05
@@ -361,15 +292,13 @@
     },
     {
       "url": "https://www.tiktok.com/@aslan.agw/video/7514012769939623190",
-      "note": "streetwear, zip hoodie schwarz cropped, jeans schwarz distressed, keine flared, keine baggy",
-      "addedAt": "2026-11-30T18:51:30.353Z",
+      "note": "streetwear, zip hoodie cropped, jeans distressed, keine flared, keine baggy",
+      "addedAt": "2026-11-30T19:37:03.487Z",
       "signals": {
         "styles": {
           "streetwear": 1.4
         },
-        "colors": {
-          "schwarz": 2.8
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "baggy": -1.4,
@@ -381,18 +310,13 @@
     },
     {
       "url": "https://www.tiktok.com/@lanaa.crw/photo/7707386394326404374",
-      "note": "old money, kunstfell jacke cropped beige braun bordeaux, wickeljacke braun, lederjacke fellkragen, hose creme, stiefel suede braun",
-      "addedAt": "2026-11-30T18:51:31.041Z",
+      "note": "old money, kunstfell jacke cropped, wickeljacke, lederjacke fellkragen, hose, stiefel suede",
+      "addedAt": "2026-11-30T19:37:04.225Z",
       "signals": {
         "styles": {
           "oldMoney": 3
         },
-        "colors": {
-          "braun": 3,
-          "beige": 1.01,
-          "bordeaux": 1.01,
-          "creme": 1.01
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "cropped": 2.25,
@@ -402,18 +326,14 @@
     },
     {
       "url": "https://www.tiktok.com/@luke_liu/video/7485725818333809975",
-      "note": "old money streetwear, lederjacke zip cropped bordeaux, weisses tshirt, pleated hose grau relaxed straight, derby schwarz, uni, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:31.729Z",
+      "note": "old money streetwear, lederjacke zip cropped, tshirt, pleated hose relaxed straight, derby, uni, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:04.905Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
           "streetwear": 1.8
         },
-        "colors": {
-          "bordeaux": 1.6,
-          "grau": 1.6,
-          "schwarz": 1.6
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "baggy": -2.4,
@@ -429,20 +349,14 @@
     },
     {
       "url": "https://www.tiktok.com/@exhaucetoko/video/7696441043784355104",
-      "note": "streetwear retro, college varsity jacke royalblau grau, zip hoodie boxy cropped fleece hellblau, grafik hoodie rot, sneaker orange royalblau, chunky creme, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T18:51:32.441Z",
+      "note": "streetwear retro, college varsity jacke, zip hoodie boxy cropped fleece, grafik hoodie, sneaker, chunky, keine baggy, keine wide leg, keine cargo",
+      "addedAt": "2026-11-30T19:37:05.654Z",
       "signals": {
         "styles": {
           "streetwear": 1.2,
           "retro": 1.8
         },
-        "colors": {
-          "rot": 0.8,
-          "creme": 0.8,
-          "grau": 0.8,
-          "hellblau": 0.8,
-          "orange": 0.8
-        },
+        "colors": {},
         "patterns": {
           "grafik": 2
         },
@@ -460,20 +374,14 @@
     },
     {
       "url": "https://www.tiktok.com/@trendtvision/video/7706250859172138273",
-      "note": "streetwear retro, zip hoodie boxy cropped wendbar, grau bordeaux gruen creme, karo flanell, siebziger-streifen, guertel oliv, jeans dunkel straight, keine baggy",
-      "addedAt": "2026-11-30T18:51:33.078Z",
+      "note": "streetwear retro, zip hoodie boxy cropped wendbar, karo flanell, siebziger-streifen, guertel, jeans straight, keine baggy",
+      "addedAt": "2026-11-30T19:37:06.268Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
           "retro": 1.05
         },
-        "colors": {
-          "dunkel": 0.56,
-          "bordeaux": 0.56,
-          "creme": 0.56,
-          "gruen": 0.56,
-          "grau": 0.56
-        },
+        "colors": {},
         "patterns": {
           "glencheck": 1.4
         },
@@ -488,20 +396,14 @@
     },
     {
       "url": "https://www.tiktok.com/@trendtvision/video/7706250859172138273#nutzer-gefaellt",
-      "note": "mehr davon: streetwear retro, grau bordeaux gruen creme navy, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar, nutzer mag farben und style",
-      "addedAt": "2026-11-30T18:51:33.736Z",
+      "note": "mehr davon: streetwear retro, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar",
+      "addedAt": "2026-11-30T19:37:06.904Z",
       "signals": {
         "styles": {
           "streetwear": 3,
           "retro": 3
         },
-        "colors": {
-          "navy": 1.6,
-          "bordeaux": 1.6,
-          "creme": 1.6,
-          "gruen": 1.6,
-          "grau": 1.6
-        },
+        "colors": {},
         "patterns": {
           "glencheck": 4
         },
@@ -514,20 +416,14 @@
     },
     {
       "url": "https://www.tiktok.com/@yaszou/video/7545591881086897464",
-      "note": "old money streetwear, half-zip beige oversized, lederjacke schwarz, jeans straight hell, loafer, derby, kunstfell jacke schwarz cropped, rollkragen strick schwarz, langarmshirt rot, beige schwarz braun rot, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:34.455Z",
+      "note": "old money streetwear, half-zip oversized, lederjacke, jeans straight, loafer, derby, kunstfell jacke cropped, rollkragen strick, langarmshirt, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:07.560Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
           "streetwear": 3
         },
-        "colors": {
-          "braun": 0.66,
-          "beige": 1.34,
-          "rot": 1.34,
-          "schwarz": 2,
-          "hell": 0.66
-        },
+        "colors": {},
         "patterns": {
           "zopfstrick": 3
         },
@@ -546,19 +442,14 @@
     },
     {
       "url": "https://www.tiktok.com/@lottsjsworld/video/7703709782892350742",
-      "note": "old money streetwear, trench jacke cropped braun, karo schal camel, rollkragen braun, guertel braun, henley weiss, suede schuhe braun, braun camel creme, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:35.089Z",
+      "note": "old money streetwear, trench jacke cropped, karo schal, rollkragen, guertel, henley, suede schuhe, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:08.252Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
           "streetwear": 1.5
         },
-        "colors": {
-          "camel": 1.14,
-          "braun": 1.71,
-          "creme": 0.57,
-          "weiss": 0.57
-        },
+        "colors": {},
         "patterns": {
           "glencheck": 2
         },
@@ -572,17 +463,14 @@
     },
     {
       "url": "https://www.tiktok.com/@katiaraif/video/7705853157288529160",
-      "note": "old money retro, lederjacke bordeaux guertel tailored, jeans slim skinny schwarz, stiefel leder schwarz, bordeaux schwarz, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:35.716Z",
+      "note": "old money retro, lederjacke guertel tailored, jeans slim skinny, stiefel leder, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:08.959Z",
       "signals": {
         "styles": {
           "oldMoney": 2,
           "retro": 1
         },
-        "colors": {
-          "bordeaux": 1.6,
-          "schwarz": 2.4
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "baggy": -2,
@@ -594,18 +482,13 @@
     },
     {
       "url": "https://www.tiktok.com/@itz.untoldd/video/7663656690268507400",
-      "note": "streetwear, tshirt slim dunkelbraun anthrazit, jacke schwarz grau distressed, jeans hellblau straight, guertel braun, kette silber, braun anthrazit hellblau, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:51:36.333Z",
+      "note": "streetwear, tshirt slim, jacke distressed, jeans straight, guertel, kette, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:09.633Z",
       "signals": {
         "styles": {
           "streetwear": 2
         },
-        "colors": {
-          "braun": 1.33,
-          "grau": 0.67,
-          "hellblau": 1.33,
-          "schwarz": 0.67
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "baggy": -2,
@@ -617,16 +500,14 @@
     },
     {
       "url": "https://www.tiktok.com/@mtr.9lg/video/7629284368044920096",
-      "note": "old money streetwear, blouson overshirt cropped anthrazit wolle, pocket, tshirt schwarz, hose schwarz relaxed straight tailored, sneaker schwarz, uni, anthrazit schwarz, keine baggy",
-      "addedAt": "2026-11-30T18:52:01.793Z",
+      "note": "old money streetwear, blouson overshirt cropped wolle, pocket, tshirt, hose relaxed straight tailored, sneaker, uni, keine baggy",
+      "addedAt": "2026-11-30T19:37:10.295Z",
       "signals": {
         "styles": {
           "oldMoney": 1.5,
           "streetwear": 1.5
         },
-        "colors": {
-          "schwarz": 4
-        },
+        "colors": {},
         "patterns": {},
         "cuts": {
           "baggy": -2,
@@ -640,21 +521,14 @@
     },
     {
       "url": "https://www.tiktok.com/@ethanrobbo7/video/7698541014641937670",
-      "note": "streetwear retro, hoodie leopard, trikot rot bordeaux ringer, lederjacke bomber schwarz, hemd weiss krawatte, nadelstreifen pleated braun, seitenstreifen track navy, camo, stiefel hellbraun, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T18:52:23.526Z",
+      "note": "streetwear retro, hoodie leopard, trikot ringer, lederjacke bomber, hemd krawatte, nadelstreifen pleated, seitenstreifen track, camo, stiefel, keine baggy, keine wide leg, keine cargo",
+      "addedAt": "2026-11-30T19:37:10.977Z",
       "signals": {
         "styles": {
           "streetwear": 1,
           "retro": 2
         },
-        "colors": {
-          "navy": 0.67,
-          "braun": 0.67,
-          "bordeaux": 0.67,
-          "rot": 0.67,
-          "weiss": 0.67,
-          "schwarz": 0.67
-        },
+        "colors": {},
         "patterns": {
           "nadelstreifen": 0.6,
           "camo": 0.6,
@@ -673,19 +547,14 @@
     },
     {
       "url": "https://www.tiktok.com/@jawed01x/video/7695812006888082720",
-      "note": "streetwear retro, hoodie cropped rosa, camo jacke, track jacke gelb gruen seitenstreifen, zip jacke bordeaux, stiefel hellbraun, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T18:52:45.747Z",
+      "note": "streetwear retro, hoodie cropped, camo jacke, track jacke seitenstreifen, zip jacke, stiefel, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:11.619Z",
       "signals": {
         "styles": {
           "streetwear": 1.05,
           "retro": 1.05
         },
-        "colors": {
-          "bordeaux": 0.7,
-          "gruen": 0.7,
-          "gelb": 0.7,
-          "rosa": 0.7
-        },
+        "colors": {},
         "patterns": {
           "camo": 0.7,
           "seitenstreifen": 1.4
@@ -701,18 +570,13 @@
     },
     {
       "url": "https://www.tiktok.com/@christianandkate/video/7637988635790413078",
-      "note": "streetwear, zip hoodie grau wendbar karo flanell boxy, unisex, tshirt weiss, stiefel hellbraun, grau creme navy, keine baggy, keine wide leg",
-      "addedAt": "2026-11-30T19:12:43.742Z",
+      "note": "streetwear, zip hoodie wendbar karo flanell boxy, unisex, tshirt, stiefel, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T19:37:12.266Z",
       "signals": {
         "styles": {
           "streetwear": 2.4
         },
-        "colors": {
-          "navy": 0.96,
-          "creme": 0.96,
-          "weiss": 0.96,
-          "grau": 1.92
-        },
+        "colors": {},
         "patterns": {
           "glencheck": 2.4
         },
@@ -726,20 +590,14 @@
     },
     {
       "url": "https://www.tiktok.com/@j6cobcruz/video/7696230041205689630",
-      "note": "streetwear, overshirt hemdjacke grau pocket, half-zip hoodie grau, zip jacke camo gruen, polo schwarz, carpenter jeans dunkel, stiefel braun hellbraun, grau schwarz oliv, keine baggy, keine wide leg, keine cargo",
-      "addedAt": "2026-11-30T19:12:44.492Z",
+      "note": "streetwear, overshirt hemdjacke pocket, half-zip hoodie, zip jacke camo, polo, carpenter jeans, stiefel, keine baggy, keine wide leg, keine cargo",
+      "addedAt": "2026-11-30T19:37:12.913Z",
       "signals": {
         "styles": {
           "oldMoney": 1.8,
           "streetwear": 1.8
         },
-        "colors": {
-          "dunkel": 0.6,
-          "braun": 0.6,
-          "gruen": 0.6,
-          "grau": 1.8,
-          "schwarz": 1.2
-        },
+        "colors": {},
         "patterns": {
           "camo": 2.4
         },
@@ -756,19 +614,13 @@
     },
     {
       "url": "https://www.tiktok.com/@bytetox/video/7630454155156475168",
-      "note": "retro, track jacke seitenstreifen, royalblau gold, gruen gelb, anthrazit weiss, schwarz gold satin, nylon, zip, keine baggy",
-      "addedAt": "2026-11-30T19:14:45.361Z",
+      "note": "retro, track jacke seitenstreifen, satin, nylon, zip, keine baggy",
+      "addedAt": "2026-11-30T19:37:13.516Z",
       "signals": {
         "styles": {
           "retro": 2
         },
-        "colors": {
-          "weiss": 0.67,
-          "gruen": 0.67,
-          "gelb": 0.67,
-          "schwarz": 0.67,
-          "gold": 1.33
-        },
+        "colors": {},
         "patterns": {
           "seitenstreifen": 3
         },
