@@ -25,14 +25,14 @@ Du ──(Links)──▶ inbox/links.txt ────────────�
                                    └─▶ preferences.json (Geschmacksprofil)
 ```
 
-| Teil | Datei | Aufgabe |
-| --- | --- | --- |
-| Katalog | `lib/outfit/catalog.ts` | Paletten, Muster, Schnitte, Stichwörter je Stil |
-| Generator | `lib/outfit/generator.ts` | Stellt aus Profil + Auftrag ein komplettes Outfit zusammen |
-| Bilder | `lib/outfit/render-svg.ts` | Zeichnet das Outfit als Flat-Lay-Illustration (SVG) |
+| Teil        | Datei                         | Aufgabe                                                                                   |
+| ----------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| Katalog     | `lib/outfit/catalog.ts`       | Paletten, Muster, Schnitte, Stichwörter je Stil                                           |
+| Generator   | `lib/outfit/generator.ts`     | Stellt aus Profil + Auftrag ein komplettes Outfit zusammen                                |
+| Bilder      | `lib/outfit/render-svg.ts`    | Zeichnet das Outfit als Flat-Lay-Illustration (SVG)                                       |
 | Link-Lernen | `lib/outfit/link-analyzer.ts` | Liest Titel/Beschreibung/Bildtexte einer Seite und erkennt Stil, Farben, Muster, Schnitte |
-| Profil | `lib/outfit/preferences.ts` | Gewichtet deine Vorlieben; ältere Links verblassen langsam (Faktor 0,9 pro neuem Link) |
-| Laufzeit | `scripts/outfit/runtime.ts` | Queue, Inbox, Galerie, Feeder |
+| Profil      | `lib/outfit/preferences.ts`   | Gewichtet deine Vorlieben; ältere Links verblassen langsam (Faktor 0,9 pro neuem Link)    |
+| Laufzeit    | `scripts/outfit/runtime.ts`   | Queue, Inbox, Galerie, Feeder                                                             |
 
 ## Links schicken (3 Wege)
 
