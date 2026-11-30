@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stoffspiegel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: Bühne (Kamerabild + Stoff) links, Werkbank mit Maßen/Stoff/Passform rechts; schmal: untereinander */
+:root {
+  --bg: #EEF0F3;
+  --surface: #FFFFFF;
+  --ink: #1A2130;
+  --muted: #586274;
+  --line: #D6DBE3;
+  --accent: #E2A60F;        /* Maßband-Gelb */
+  --accent-ink: #2B1F00;
+  --stage: #1B212C;
+  --manikin: #C9CFDA;
+  --manikin-edge: #9BA4B4;
+  --ok: #2E8B57;
+  --warn: #B97810;
+  --bad: #C03C34;
+  --info: #3B6FB6;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141B; --surface: #181E28; --ink: #E6E9EF; --muted: #98A2B3; --line: #2A3240;
+    --accent: #F0BB2B; --accent-ink: #231900; --stage: #0A0D12; --manikin: #3A4352; --manikin-edge: #566174;
+    --ok: #4DB37C; --warn: #E3A43A; --bad: #E4695E; --info: #6E9BE0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141B; --surface: #181E28; --ink: #E6E9EF; --muted: #98A2B3; --line: #2A3240;
+  --accent: #F0BB2B; --accent-ink: #231900; --stage: #0A0D12; --manikin: #3A4352; --manikin-edge: #566174;
+  --ok: #4DB37C; --warn: #E3A43A; --bad: #E4695E; --info: #6E9BE0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body);
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-block: 18px 12px; }
+h1 { font: 700 22px/1.1 var(--f-display); margin: 0; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; padding-bottom: 24px; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+.stage { background: var(--stage); border-radius: 14px; display: grid; place-items: center; padding: 10px; min-width: 0; position: sticky; top: 8px; }
+@media (max-width: 900px) { .stage { position: static; } }
+.stage-inner { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+#view { display: block; max-width: 100%; max-height: 76vh; width: auto; height: auto; border-radius: 8px; }
+.chips { position: absolute; left: 34px; top: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; line-height: 1.3; pointer-events: none; }
+.chip { font: 500 11px/1.3 var(--f-mono); background: rgba(10,13,18,.72); color: #E9ECF2; padding: 4px 8px; border-radius: 999px; }
+.chip.warn { background: rgba(185,120,16,.92); color: #fff; }
+.chip.bad { background: rgba(192,60,52,.92); color: #fff; }
+.msg { position: absolute; inset: auto 12px 12px 34px; line-height: 1.4; background: rgba(10,13,18,.82); color: #F2F4F8; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+
+.panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+h2 { font: 600 11px/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+button, .btn {
+  font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 9px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible, label.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 12px; color: var(--muted); }
+.unit { position: relative; }
+.unit input { width: 100%; padding-right: 34px; }
+.unit span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 12px var(--f-mono); color: var(--muted); pointer-events: none; }
+input[type="number"], input[type="text"], select {
+  font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0;
+}
+input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.est { font: 11px var(--f-mono); color: var(--info); }
+.garments { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.gbtn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; line-height: 1.2; font-size: 12px; }
+.gbtn img { width: 40px; height: 52px; object-fit: contain; }
+.gbtn[aria-pressed="true"] img { filter: drop-shadow(0 0 1px rgba(255,255,255,.6)); }
+.sizes button { min-width: 44px; font-family: var(--f-mono); position: relative; }
+.sizes button.rec::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+label.drop { display: block; border: 1.5px dashed var(--line); border-radius: 10px; padding: 12px; text-align: center; color: var(--muted); cursor: pointer; font-size: 13px; }
+label.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.upform { display: flex; flex-direction: column; gap: 8px; }
+.uppreview { display: flex; gap: 10px; align-items: center; }
+.uppreview canvas { width: 64px; height: 80px; object-fit: contain; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 12px 12px; border-radius: 6px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 500 11px var(--f-body); color: var(--muted); padding: 4px 4px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
+td.num { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.pill.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.pill.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.pill.info { color: var(--info); background: color-mix(in srgb, var(--info) 14%, transparent); }
+.pill.na { color: var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); }
+.fabric-props { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fabric-props div { background: var(--bg); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.fabric-props b { display: block; font: 500 13px var(--f-mono); }
+.fabric-props span { font-size: 10.5px; color: var(--muted); }
+.verdict { font-size: 13px; margin: 0; }
+details summary { cursor: pointer; font-weight: 500; }
+details p, details li { color: var(--muted); font-size: 12.5px; }
+details ul { padding-left: 18px; margin: 6px 0 0; }
+.toggles { display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stoffspiegel</h1>
+  <p>Kleidung live anprobieren, mit Stoffphysik nach deinen Körpermaßen</p>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="stage-inner">
+      <canvas id="view" width="760" height="1000" aria-label="Anprobe-Ansicht"></canvas>
+      <div class="chips" id="chips"></div>
+      <div class="msg" id="msg" hidden></div>
+    </div>
+    <video id="video" playsinline muted hidden></video>
+  </div>
+
+  <div class="panel">
+    <section class="card" aria-labelledby="h-src">
+      <h2 id="h-src">Quelle</h2>
+      <div class="seg" role="group" aria-label="Bildquelle">
+        <button id="src-demo" aria-pressed="true">Demo-Puppe</button>
+        <button id="src-cam" aria-pressed="false">Kamera</button>
+        <label class="btn" for="src-file" id="src-file-label">Video-Datei</label>
+        <input type="file" id="src-file" accept="video/*" hidden>
+        <button id="cam-flip" hidden>Kamera wechseln</button>
+      </div>
+      <p class="hint">Für die genaue Kalibrierung sollte dein ganzer Körper von Kopf bis Fuß im Bild sein. Ohne Füße wird der Maßstab über die Rumpflänge geschätzt.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-body">
+      <h2 id="h-body">Körpermaße</h2>
+      <div class="grid2">
+        <div class="field"><label for="m-height">Größe</label><div class="unit"><input type="number" id="m-height" min="120" max="220" step="1" value="175"><span>cm</span></div></div>
+        <div class="field"><label for="m-weight">Gewicht</label><div class="unit"><input type="number" id="m-weight" min="30" max="200" step="1" value="72"><span>kg</span></div></div>
+        <div class="field"><label for="m-chest">Brustumfang <span class="est" id="e-chest"></span></label><div class="unit"><input type="number" id="m-chest" min="60" max="160" step="1" value="98"><span>cm</span></div></div>
+        <div class="field"><label for="m-waist">Taillenumfang <span class="est" id="e-waist"></span></label><div class="unit"><input type="number" id="m-waist" min="50" max="160" step="1" value="84"><span>cm</span></div></div>
+        <div class="field"><label for="m-hip">Hüftumfang <span class="est" id="e-hip"></span></label><div class="unit"><input type="number" id="m-hip" min="60" max="170" step="1" value="100"><span>cm</span></div></div>
+      </div>
+      <p class="hint">Vorausgefüllt sind Beispielwerte. Leere Umfänge werden grob aus Größe und Gewicht geschätzt. Deine Maße bleiben auf diesem Gerät.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-garment">
+      <h2 id="h-garment">Kleidungsstück</h2>
+      <div class="garments" id="garments"></div>
+      <div id="size-wrap" class="field">
+        <label>Größe <span class="hint" style="display:inline">· grüner Punkt = Empfehlung</span></label>
+        <div class="seg sizes" id="sizes" role="group" aria-label="Konfektionsgröße"></div>
+      </div>
+      <label class="drop" id="drop">
+        <input type="file" id="up-file" accept="image/*">
+        Eigenes Kleidungsstück hochladen<br><span style="font-size:12px">PNG mit transparentem Hintergrund oder Foto auf hellem Untergrund, flach von vorne</span>
+      </label>
+      <div class="upform" id="upform" hidden>
+        <div class="uppreview"><canvas id="up-preview" width="64" height="80"></canvas><p class="hint" id="up-info"></p></div>
+        <div class="field"><label for="up-name">Name</label><input type="text" id="up-name" value="Mein Teil"></div>
+        <div class="grid2">
+          <div class="field"><label for="up-type">Art</label>
+            <select id="up-type"><option value="top">Oberteil / Kleid (Schultern)</option><option value="skirt">Rock (Taille)</option></select></div>
+          <div class="field"><label for="up-width">Breite flach, breiteste Stelle</label><div class="unit"><input type="number" id="up-width" min="15" max="120" step="0.5" value="50"><span>cm</span></div></div>
+        </div>
+        <label class="check"><input type="checkbox" id="up-bg" checked> Hellen Hintergrund entfernen</label>
+        <div class="seg"><button class="primary" id="up-add">Hinzufügen</button><button id="up-cancel">Abbrechen</button></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-fabric">
+      <h2 id="h-fabric">Stoff</h2>
+      <select id="fabric" aria-label="Stoffart"></select>
+      <div class="fabric-props" id="fabric-props"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-fit">
+      <h2 id="h-fit">Passform</h2>
+      <p class="verdict" id="fit-summary"></p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Zone</th><th class="num">Körper</th><th class="num">Kleid</th><th class="num">Zugabe</th><th>Sitz</th></tr></thead>
+        <tbody id="fit-body"></tbody>
+      </table></div>
+      <details>
+        <summary>So wirken deine Maße auf die Physik</summary>
+        <ul>
+          <li><b>Größe</b> legt den Maßstab fest (Pixel pro Zentimeter). Ohne ihn wüsste das Programm nicht, wie groß ein Kleidungsstück auf dir ist.</li>
+          <li><b>Umfänge</b> formen den Körper, an dem der Stoff anliegt. Ist das Teil enger als du, wird der Stoff gedehnt und spannt. Ist es weiter, hängt er frei und schwingt nach.</li>
+          <li><b>Gewicht</b> wirkt nicht auf den Stoff. Es dient nur zum Schätzen fehlender Umfänge.</li>
+          <li><b>Stoff</b> bestimmt Dehngrenze, Steifigkeit und Luftwiderstand: Seide schwingt weich, Jeans bleibt steif, Elasthan dehnt sich mit.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-view">
+      <h2 id="h-view">Anzeige</h2>
+      <div class="toggles">
+        <label class="check"><input type="checkbox" id="t-heat"> Spannung als Farbe zeigen (blau locker, grün passend, rot zu eng)</label>
+        <label class="check"><input type="checkbox" id="t-arms" checked> Arme vor dem Stoff</label>
+        <label class="check"><input type="checkbox" id="t-skel"> Erkanntes Skelett zeigen</label>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+// ============================================================================
+// Stoffspiegel – virtuelle Anprobe mit 2D-Stoffphysik
+//   Pose:    MediaPipe Pose Landmarker (läuft lokal im Browser, kein Upload)
+//   Physik:  Masse-Feder-Netz mit Verlet-Integration + Körper-Kollision
+//   Passform: Zugabe = Umfang Kleidungsstück − Körperumfang
+// ============================================================================
+
+const MP_VERSION = "0.10.14";
+const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
+const POSE_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+
+// --- Modellannahmen (bewusst einfach, siehe README) -------------------------
+// Rumpfquerschnitt ≈ Ellipse (Breite:Tiefe ≈ 1,4:1) → sichtbare Breite ≈ 0,36 × Umfang.
+// Ein flach gemessenes Kleidungsstück (Breite = Umfang/2) wirkt getragen 0,72 × so breit.
+const BODY_W_PER_CIRC = 0.36;
+const WRAP = 2 * BODY_W_PER_CIRC;
+const TORSO_RATIO = 0.29;      // Schultergelenk → Hüftgelenk ≈ 29 % der Körpergröße
+const NOSE_ANKLE_RATIO = 0.88; // Nase → Knöchel ≈ 88 % der Körpergröße
+const T_CHEST = 0.3, T_WAIST = 0.65, T_HIP = 1.1; // Lage auf der Achse Schulter(0) → Hüfte(1) → Knie(2)
+const COLLIDE_FROM_T = 0.22;   // oberhalb (Armausschnitt) keine Rumpf-Kollision
+const TOP_OFFSET_CM = 3;       // Oberteile beginnen ca. 3 cm über der Schulterlinie
+
+const FABRICS = {
+  jersey:   { name: "Baumwoll-Jersey", gsm: 160, stretch: 0.18, stiff: 0.55, bend: 0.06, drag: 0.030, iter: 8 },
+  viskose:  { name: "Seide / Viskose", gsm: 80,  stretch: 0.04, stiff: 0.85, bend: 0.01, drag: 0.055, iter: 10 },
+  denim:    { name: "Jeans",           gsm: 380, stretch: 0.03, stiff: 0.95, bend: 0.30, drag: 0.012, iter: 14 },
+  elasthan: { name: "Elasthan-Mix",    gsm: 220, stretch: 0.45, stiff: 0.25, bend: 0.04, drag: 0.022, iter: 8 },
+  strick:   { name: "Strick (Wolle)",  gsm: 300, stretch: 0.25, stiff: 0.40, bend: 0.12, drag: 0.016, iter: 8 },
+};
+
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+
+// --- Hilfsfunktionen ---------------------------------------------------------
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.min(a.v, b.v) });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem("stoffspiegel:" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("stoffspiegel:" + k, JSON.stringify(v)); } catch { /* egal */ } },
+};
+
+// --- Zustand -----------------------------------------------------------------
+const S = {
+  source: "demo", facing: "user", mirror: false, stream: null,
+  garments: [], gi: 0, sizeIdx: 2, fabricKey: "jersey",
+  showHeat: false, showSkel: false, armsFront: true,
+  ppc: null, calib: "", shoulderRefCm: null,
+  pose: null, lastPoseAt: 0, cloth: null, needsPlace: true,
+  landmarker: null, loadingModel: false, lastVideoTime: -1,
+  fps: 0, lastFrame: performance.now(), acc: 0, maxStrain: 0,
+};
+
+const canvas = $("#view");
+const ctx = canvas.getContext("2d");
+const layer = document.createElement("canvas");   // eigene Ebene für den Stoff
+const lctx = layer.getContext("2d");
+const video = $("#video");
+
+// --- Farben aus CSS-Tokens (Theme-fähig) --------------------------------------
+let C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["stage", "manikin", "manikin-edge", "accent", "accent-ink", "ok", "warn", "bad", "info"]) C[k] = cs.getPropertyValue("--" + k).trim();
+}
+readColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ============================================================================
+// Körpermaße
+// ============================================================================
+const bodyInputs = ["height", "weight", "chest", "waist", "hip"];
+(function restoreBody() {
+  const saved = store.get("body");
+  if (saved) for (const k of bodyInputs) if (saved[k] !== undefined) $("#m-" + k).value = saved[k];
+})();
+
+function readBody() {
+  const num = (id) => { const v = parseFloat($("#m-" + id).value); return Number.isFinite(v) && v > 0 ? v : null; };
+  const H = clamp(num("height") ?? 175, 120, 220);
+  const W = clamp(num("weight") ?? 70, 30, 200);
+  const k = W / ((H / 100) ** 2) / 22; // BMI relativ zu 22
+  const est = { chest: H * 0.535 * k ** 0.55, waist: H * 0.46 * k ** 0.85, hip: H * 0.56 * k ** 0.5 };
+  const B = { height: H, weight: W, estimated: {} };
+  for (const z of ["chest", "waist", "hip"]) {
+    const v = num(z);
+    B[z] = v ?? est[z];
+    B.estimated[z] = v === null;
+    $("#e-" + z).textContent = v === null ? `≈ ${Math.round(est[z])} geschätzt` : "";
+  }
+  return B;
+}
+let BODY = readBody();
+for (const k of bodyInputs) $("#m-" + k).addEventListener("input", () => {
+  BODY = readBody();
+  const save = {}; for (const kk of bodyInputs) save[kk] = $("#m-" + kk).value;
+  store.set("body", save);
+  S.shoulderRefCm = null;
+  updateFit();
+});
+
+// ============================================================================
+// Kleidungsstücke: Textur + flaches Breitenprofil (cm pro Zeile)
+// ============================================================================
+function cropToAlpha(src) {
+  const c = src.getContext("2d");
+  const { width: w, height: h } = src;
+  const d = c.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return null;
+  const out = document.createElement("canvas");
+  out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+  out.getContext("2d").drawImage(src, -x0, -y0);
+  return out;
+}
+
+function makeGarment({ id, name, type, tex, widthCm, fabric, sample = null }) {
+  const w = tex.width, h = tex.height;
+  const data = tex.getContext("2d").getImageData(0, 0, w, h).data;
+  const alpha = new Uint8Array(w * h);
+  const extentPx = new Float32Array(h);
+  let maxExt = 1;
+  for (let y = 0; y < h; y++) {
+    let a = -1, b = -1;
+    for (let x = 0; x < w; x++) {
+      const al = data[(y * w + x) * 4 + 3];
+      alpha[y * w + x] = al;
+      if (al > 40) { if (a < 0) a = x; b = x; }
+    }
+    extentPx[y] = a < 0 ? 0 : b - a + 1;
+    if (extentPx[y] > maxExt) maxExt = extentPx[y];
+  }
+  const texPpc = maxExt / widthCm; // Textur-Pixel pro cm (flach)
+  const thumb = document.createElement("canvas");
+  thumb.width = 80; thumb.height = 104;
+  const s = Math.min(80 / w, 104 / h);
+  thumb.getContext("2d").drawImage(tex, (80 - w * s) / 2, (104 - h * s) / 2, w * s, h * s);
+  return {
+    id, name, type, tex, alpha, texPpc, sample, fabric,
+    cmW: w / texPpc, cmH: h / texPpc,
+    profileCm: Array.from(extentPx, (e) => e / texPpc),
+    thumb: thumb.toDataURL(),
+  };
+}
+
+// Flache Breite (cm) in yCm Abstand von der Oberkante; Maximum in ±1 cm
+function flatWidthAt(g, yCm) {
+  const r0 = Math.round((yCm - 1) * g.texPpc), r1 = Math.round((yCm + 1) * g.texPpc);
+  let m = 0;
+  for (let r = Math.max(0, r0); r <= Math.min(g.profileCm.length - 1, r1); r++) m = Math.max(m, g.profileCm[r]);
+  return m;
+}
+
+// --- Beispielkleidung, prozedural in echten Maßen (Größe M, flach gemessen) ---
+const SAMPLE_SPECS = {
+  tank: {
+    ease: 4, // beabsichtigte Zugabe in cm (Schnitt)
+    name: "Ringel-Top", type: "top", fabric: "jersey",
+    outer: [[12, 0], [13.5, 6], [18.5, 14], [24, 21], [24.5, 26], [23, 42], [24, 56], [25.5, 68]],
+    neck: [[8, 0], [7.5, 6], [5, 12], [0, 15]],
+    paint(c, w, h, p) {
+      c.fillStyle = "#F6F6F3"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#1F3A5F";
+      for (let y = 3 * p; y < h; y += 4 * p) c.fillRect(0, y, w, 1.8 * p);
+    },
+  },
+  shirt: {
+    ease: 26, // beabsichtigte Zugabe in cm (Schnitt)
+    name: "Weites Shirt", type: "top", fabric: "jersey",
+    outer: [[24, 0], [28.5, 4], [31, 12], [31, 32], [30.5, 52], [31, 74]],
+    neck: [[9, 0], [8, 3], [5, 7], [0, 9]],
+    paint(c, w, h, p) {
+      c.fillStyle = "#6F8460"; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#E9E4D0"; c.lineWidth = 1.6 * p;
+      c.beginPath(); c.arc(w / 2, 26 * p, 8 * p, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = "#E9E4D0"; c.font = `700 ${4.2 * p}px Space Grotesk, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("100%", w / 2, 26 * p);
+    },
+  },
+  dress: {
+    ease: 5, // beabsichtigte Zugabe in cm (Schnitt)
+    name: "Tupfenkleid", type: "top", fabric: "viskose",
+    outer: [[11, 0], [12, 6], [17, 14], [24.5, 21], [25, 26], [21.5, 40], [23, 50], [26, 62], [31, 80], [36, 102]],
+    neck: [[8, 0], [7, 6], [4, 12], [0, 14]],
+    paint(c, w, h, p) {
+      c.fillStyle = "#1E6A73"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#F3F1EA";
+      for (let y = 1.5 * p, row = 0; y < h; y += 3 * p, row++)
+        for (let x = (row % 2 ? 1.5 : 0) * p; x < w; x += 3 * p) { c.beginPath(); c.arc(x, y, 0.45 * p, 0, Math.PI * 2); c.fill(); }
+    },
+  },
+  skirt: {
+    ease: 3, // beabsichtigte Zugabe in cm (Schnitt)
+    name: "Jeansrock", type: "skirt", fabric: "denim",
+    outer: [[20.5, 0], [22, 6], [25.5, 18], [28, 35], [31, 56]],
+    neck: null,
+    paint(c, w, h, p) {
+      c.fillStyle = "#3D5A84"; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 0.25 * p;
+      for (let x = -h; x < w; x += 0.6 * p) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + h, h); c.stroke(); }
+      c.fillStyle = "#2F4769"; c.fillRect(0, 0, w, 4 * p);
+      c.strokeStyle = "#D9A441"; c.lineWidth = 0.25 * p; c.setLineDash([0.8 * p, 0.5 * p]);
+      c.beginPath(); c.moveTo(0, 4.4 * p); c.lineTo(w, 4.4 * p); c.moveTo(0, h - 2 * p); c.lineTo(w, h - 2 * p);
+      c.moveTo(w / 2, 4.4 * p); c.lineTo(w / 2, h); c.stroke(); c.setLineDash([]);
+    },
+  },
+};
+
+function makeSample(kind, sizeIdx) {
+  const sp = SAMPLE_SPECS[kind];
+  const P = 8; // Textur-Pixel pro cm
+  const dHalf = (sizeIdx - 2) * 1.75; // je Größe +3,5 cm flach = +7 cm Umfang
+  const len0 = sp.outer[sp.outer.length - 1][1];
+  const lenS = (len0 + (sizeIdx - 2) * 1.5) / len0;
+  const outer = sp.outer.map(([x, y]) => [x + dHalf, y * lenS]);
+  const neck = sp.neck ? sp.neck.map(([x, y]) => [x, y * lenS]) : null;
+  const maxX = Math.max(...outer.map((o) => o[0]));
+  const W = Math.ceil((maxX * 2 + 2) * P), H = Math.ceil((outer[outer.length - 1][1] + 1) * P);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  const cx = W / 2;
+  const X = (x) => cx + x * P, Y = (y) => (y + 0.5) * P;
+  c.beginPath();
+  if (neck) c.moveTo(X(neck[0][0]), Y(0)); else c.moveTo(X(-outer[0][0]), Y(outer[0][1]));
+  for (const [x, y] of outer) c.lineTo(X(x), Y(y));
+  for (let i = outer.length - 1; i >= 0; i--) c.lineTo(X(-outer[i][0]), Y(outer[i][1]));
+  if (neck) {
+    for (const [x, y] of neck) c.lineTo(X(-x), Y(y));
+    for (let i = neck.length - 1; i >= 0; i--) c.lineTo(X(neck[i][0]), Y(neck[i][1]));
+  }
+  c.closePath();
+  c.save(); c.clip(); sp.paint(c, W, H, P);
+  c.strokeStyle = "rgba(0,0,0,.22)"; c.lineWidth = 1.2 * P; c.stroke(); // Saumschatten
+  c.restore();
+  const tex = cropToAlpha(cv);
+  return makeGarment({ id: kind, name: sp.name, type: sp.type, tex, widthCm: maxX * 2, fabric: sp.fabric, sample: kind });
+}
+
+// ============================================================================
+// Stoffnetz
+// ============================================================================
+function buildCloth(g) {
+  const Cn = 15;
+  const cellW = g.cmW / (Cn - 1);
+  const Rn = clamp(Math.round(g.cmH / (cellW * WRAP)) + 1, 10, 40);
+  const cellH = g.cmH / (Rn - 1);
+  const tw = g.tex.width, th = g.tex.height;
+  const cellOn = new Uint8Array((Cn - 1) * (Rn - 1));
+  for (let j = 0; j < Rn - 1; j++) for (let i = 0; i < Cn - 1; i++) {
+    let hit = 0;
+    for (let sy = 0; sy < 5; sy++) for (let sx = 0; sx < 5; sx++) {
+      const x = Math.min(tw - 1, Math.floor(((i + (sx + 0.5) / 5) / (Cn - 1)) * tw));
+      const y = Math.min(th - 1, Math.floor(((j + (sy + 0.5) / 5) / (Rn - 1)) * th));
+      if (g.alpha[y * tw + x] > 40) hit++;
+    }
+    cellOn[j * (Cn - 1) + i] = hit >= 3 ? 1 : 0;
+  }
+  const on = (i, j) => i >= 0 && j >= 0 && i < Cn - 1 && j < Rn - 1 && cellOn[j * (Cn - 1) + i] === 1;
+  const N = Cn * Rn, idx = (i, j) => j * Cn + i;
+  const active = new Uint8Array(N), pinned = new Uint8Array(N);
+  for (let j = 0; j < Rn; j++) for (let i = 0; i < Cn; i++)
+    if (on(i - 1, j - 1) || on(i, j - 1) || on(i - 1, j) || on(i, j)) active[idx(i, j)] = 1;
+  for (let i = 0; i < Cn; i++) if (active[idx(i, 0)]) pinned[idx(i, 0)] = 1;
+
+  const sa = [], sb = [], sdx = [], sdy = [], st = [];
+  const hIdx = new Int32Array((Cn - 1) * Rn).fill(-1), vIdx = new Int32Array(Cn * (Rn - 1)).fill(-1);
+  const add = (a, b, dx, dy, t) => { sa.push(a); sb.push(b); sdx.push(dx); sdy.push(dy); st.push(t); return sa.length - 1; };
+  for (let j = 0; j < Rn; j++) for (let i = 0; i < Cn - 1; i++)
+    if (active[idx(i, j)] && active[idx(i + 1, j)] && (on(i, j - 1) || on(i, j))) hIdx[j * (Cn - 1) + i] = add(idx(i, j), idx(i + 1, j), cellW, 0, 0);
+  for (let j = 0; j < Rn - 1; j++) for (let i = 0; i < Cn; i++)
+    if (active[idx(i, j)] && active[idx(i, j + 1)] && (on(i - 1, j) || on(i, j))) vIdx[j * Cn + i] = add(idx(i, j), idx(i, j + 1), 0, cellH, 1);
+  for (let j = 0; j < Rn - 1; j++) for (let i = 0; i < Cn - 1; i++) if (on(i, j)) {
+    add(idx(i, j), idx(i + 1, j + 1), cellW, cellH, 2);
+    add(idx(i + 1, j), idx(i, j + 1), -cellW, cellH, 2);
+  }
+  for (let j = 0; j < Rn; j++) for (let i = 0; i < Cn - 2; i++)
+    if (hIdx[j * (Cn - 1) + i] >= 0 && hIdx[j * (Cn - 1) + i + 1] >= 0) add(idx(i, j), idx(i + 2, j), 2 * cellW, 0, 3);
+  for (let j = 0; j < Rn - 2; j++) for (let i = 0; i < Cn; i++)
+    if (vIdx[j * Cn + i] >= 0 && vIdx[(j + 1) * Cn + i] >= 0) add(idx(i, j), idx(i, j + 2), 0, 2 * cellH, 4);
+
+  const rowL = new Int32Array(Rn).fill(-1), rowR = new Int32Array(Rn).fill(-1);
+  for (let j = 0; j < Rn; j++) for (let i = 0; i < Cn; i++) if (active[idx(i, j)]) { if (rowL[j] < 0) rowL[j] = i; rowR[j] = i; }
+  // Spannweite der oberen (fixierten) Reihe in cm
+  const topSpanCm = rowL[0] >= 0 ? (rowR[0] - rowL[0]) * cellW : g.cmW;
+
+  return {
+    g, Cn, Rn, cellW, cellH, N, cellOn, active, pinned, rowL, rowR, hIdx, topSpanCm,
+    sa: Int32Array.from(sa), sb: Int32Array.from(sb), sdx: Float32Array.from(sdx), sdy: Float32Array.from(sdy), st: Uint8Array.from(st),
+    rest: new Float32Array(sa.length),
+    x: new Float32Array(N), y: new Float32Array(N), px: new Float32Array(N), py: new Float32Array(N),
+    cellStrain: new Float32Array((Cn - 1) * (Rn - 1)),
+  };
+}
+
+// ============================================================================
+// Körpermodell aus Pose + Maßen
+// ============================================================================
+function bodyFrame(P, ppc, B, yawF) {
+  const sM = mid(P.ls, P.rs), hM = mid(P.lh, P.rh);
+  const a = { x: hM.x - sM.x, y: hM.y - sM.y };
+  const lenA = Math.hypot(a.x, a.y) || 1;
+  const dA = { x: a.x / lenA, y: a.y / lenA };
+  let kM = (P.lk.v > 0.5 && P.rk.v > 0.5) ? mid(P.lk, P.rk) : { x: hM.x + a.x * 0.85, y: hM.y + a.y * 0.85 };
+  const b = { x: kM.x - hM.x, y: kM.y - hM.y };
+  const lenB = Math.hypot(b.x, b.y) || 1;
+  const dB = { x: b.x / lenB, y: b.y / lenB };
+  const hf = yawF + (1 - yawF) / 1.4; // seitlich gedreht → man sieht eher die Tiefe
+  const wHalf = (circ) => 0.5 * BODY_W_PER_CIRC * circ * ppc * hf;
+  function half(t) {
+    if (t < T_CHEST) return wHalf(B.chest);
+    if (t < T_WAIST) return wHalf(lerp(B.chest, B.waist, (t - T_CHEST) / (T_WAIST - T_CHEST)));
+    if (t < T_HIP) return wHalf(lerp(B.waist, B.hip, (t - T_WAIST) / (T_HIP - T_WAIST)));
+    const hh = wHalf(B.hip);
+    return lerp(hh, hh * 0.72, clamp((t - T_HIP) / (2 - T_HIP), 0, 1));
+  }
+  // Punkt → (t entlang Körperachse, d seitlicher Abstand; d > 0 = links im Bild)
+  const out = { t: 0, d: 0, nx: 0, ny: 0 };
+  function locate(x, y) {
+    let rx = x - sM.x, ry = y - sM.y;
+    const tA = (rx * dA.x + ry * dA.y) / lenA;
+    if (tA <= 1) { out.t = tA; out.nx = -dA.y; out.ny = dA.x; }
+    else {
+      rx = x - hM.x; ry = y - hM.y;
+      out.t = 1 + (rx * dB.x + ry * dB.y) / lenB; out.nx = -dB.y; out.ny = dB.x;
+    }
+    out.d = rx * out.nx + ry * out.ny;
+    return out;
+  }
+  function at(t) { // Punkt auf der Achse + Normale
+    if (t <= 1) return { x: sM.x + a.x * t, y: sM.y + a.y * t, nx: -dA.y, ny: dA.x };
+    return { x: hM.x + b.x * (t - 1), y: hM.y + b.y * (t - 1), nx: -dB.y, ny: dB.x };
+  }
+  return { sM, hM, kM, a, lenA, dA, half, locate, at };
+}
+
+// ============================================================================
+// Physik
+// ============================================================================
+function physicsEnv() {
+  const P = S.pose, ppc = S.ppc, B = BODY;
+  const shoulderCm = dist(P.ls, P.rs) / ppc;
+  if (!S.shoulderRefCm) S.shoulderRefCm = 0.21 * B.height;
+  S.shoulderRefCm = Math.max(S.shoulderRefCm * 0.9995, shoulderCm);
+  const yawF = clamp(shoulderCm / S.shoulderRefCm, 0.4, 1);
+  const frame = bodyFrame(P, ppc, B, yawF);
+  const cl = S.cloth, g = cl.g;
+  const scaleX = WRAP * (yawF + (1 - yawF) / 1.4) * ppc; // gleiche Projektion wie der Körper
+  let anchor, axis, pinScale = 1;
+  const byX = (p, q) => (p.x <= q.x ? [p, q] : [q, p]);
+  if (g.type === "skirt") {
+    const [L, R] = byX(P.lh, P.rh);
+    const ax = R.x - L.x, ay = R.y - L.y, al = Math.hypot(ax, ay) || 1;
+    axis = { x: ax / al, y: ay / al };
+    const w = frame.at(T_WAIST);
+    anchor = { x: w.x, y: w.y };
+    const need = 2 * frame.half(T_WAIST), have = cl.topSpanCm * scaleX;
+    pinScale = Math.max(1, need / Math.max(have, 1e-3));
+  } else {
+    const [L, R] = byX(P.ls, P.rs);
+    const ax = R.x - L.x, ay = R.y - L.y, al = Math.hypot(ax, ay) || 1;
+    axis = { x: ax / al, y: ay / al };
+    anchor = { x: frame.sM.x - frame.dA.x * TOP_OFFSET_CM * ppc, y: frame.sM.y - frame.dA.y * TOP_OFFSET_CM * ppc };
+  }
+  // Reihe j sitzt planmäßig auf Körperhöhe rowT[j]; Armausschnitt (oberhalb) kollidiert nicht
+  const torso = TORSO_RATIO * B.height;
+  const topT = g.type === "skirt" ? T_WAIST : -TOP_OFFSET_CM / torso;
+  if (!cl.rowT || cl.rowT.length !== cl.Rn) cl.rowT = new Float32Array(cl.Rn);
+  for (let j = 0; j < cl.Rn; j++) cl.rowT[j] = topT + (j * cl.cellH) / torso;
+  return { ppc, scaleX, frame, anchor, axis, pinScale, yawF };
+}
+
+function placeCloth(cl, env) {
+  const { x, y, px, py } = cl;
+  for (let j = 0; j < cl.Rn; j++) for (let i = 0; i < cl.Cn; i++) {
+    const k = j * cl.Cn + i;
+    const u = (i * cl.cellW - cl.g.cmW / 2) * env.scaleX * env.pinScale;
+    x[k] = px[k] = env.anchor.x + env.axis.x * u;
+    y[k] = py[k] = env.anchor.y + env.axis.y * u + j * cl.cellH * env.ppc;
+  }
+}
+
+function pinTargets(cl, env) {
+  for (let i = 0; i < cl.Cn; i++) {
+    const k = i;
+    if (!cl.pinned[k]) continue;
+    const u = (i * cl.cellW - cl.g.cmW / 2) * env.scaleX * env.pinScale;
+    cl.x[k] = env.anchor.x + env.axis.x * u;
+    cl.y[k] = env.anchor.y + env.axis.y * u;
+  }
+}
+
+function collide(cl, env) {
+  const f = env.frame;
+  for (let j = 1; j < cl.Rn; j++) {
+    const L = cl.rowL[j], R = cl.rowR[j];
+    if (L < 0 || cl.rowT[j] < COLLIDE_FROM_T) continue;
+    pushEdge(cl, j * cl.Cn + L, 1, f);
+    if (R !== L) pushEdge(cl, j * cl.Cn + R, -1, f);
+  }
+}
+function pushEdge(cl, k, side, f) {
+  const loc = f.locate(cl.x[k], cl.y[k]);
+  if (loc.t < COLLIDE_FROM_T || loc.t > 2.05) return;
+  const h = f.half(loc.t);
+  let delta = 0;
+  if (side > 0 && loc.d < h) delta = h - loc.d;
+  else if (side < 0 && loc.d > -h) delta = -h - loc.d;
+  if (delta) { cl.x[k] += loc.nx * delta; cl.y[k] += loc.ny * delta; }
+}
+
+function step(cl, env, F, dt) {
+  const { x, y, px, py, pinned, active, sa, sb, sdx, sdy, st, rest } = cl;
+  const grav = 981 * env.ppc * dt * dt;
+  const damp = 1 - F.drag;
+  const vmax = 450 * env.ppc * dt; // max. 4,5 m/s
+  for (let k = 0; k < cl.N; k++) {
+    if (!active[k] || pinned[k]) continue;
+    let vx = (x[k] - px[k]) * damp, vy = (y[k] - py[k]) * damp;
+    const v = Math.hypot(vx, vy);
+    if (v > vmax) { vx *= vmax / v; vy *= vmax / v; }
+    px[k] = x[k]; py[k] = y[k];
+    x[k] += vx; y[k] += vy + grav;
+  }
+  pinTargets(cl, env);
+  for (let s = 0; s < sa.length; s++) rest[s] = Math.hypot(sdx[s] * env.scaleX, sdy[s] * env.ppc);
+  for (let it = 0; it < F.iter; it++) {
+    for (let s = 0; s < sa.length; s++) {
+      const a = sa[s], b = sb[s];
+      const dx = x[b] - x[a], dy = y[b] - y[a];
+      const d = Math.hypot(dx, dy) || 1e-6, r = rest[s];
+      let k;
+      if (st[s] >= 3) { if (d >= r) continue; k = F.bend; }      // Biegung: nur gegen Stauchung
+      else { const strain = d / r - 1; k = strain > F.stretch ? 1 : (strain < 0 ? F.stiff * 0.6 : F.stiff); }
+      const wa = pinned[a] ? 0 : 1, wb = pinned[b] ? 0 : 1;
+      if (wa + wb === 0) continue;
+      const m = ((d - r) / d) * k / (wa + wb);
+      x[a] += dx * m * wa; y[a] += dy * m * wa;
+      x[b] -= dx * m * wb; y[b] -= dy * m * wb;
+    }
+    collide(cl, env);
+  }
+}
+
+// Dehnung je Reihe: Summe der Ist-Längen / Summe der Ruhelängen der Querfedern.
+// So verteilt sich die Spannung wie in echtem Stoff über die ganze Breite.
+function measureStrain(cl, env) {
+  const { x, y, hIdx, sa, sb, rest, Cn, Rn } = cl;
+  if (!cl.rowStrain) cl.rowStrain = new Float32Array(Rn);
+  for (let j = 0; j < Rn; j++) {
+    let len = 0, r0 = 0;
+    for (let i = 0; i < Cn - 1; i++) {
+      const h = hIdx[j * (Cn - 1) + i]; if (h < 0) continue;
+      len += Math.hypot(x[sb[h]] - x[sa[h]], y[sb[h]] - y[sa[h]]); r0 += rest[h];
+    }
+    cl.rowStrain[j] = r0 > 0 ? len / r0 - 1 : 0;
+  }
+  let maxS = -1;
+  for (let j = 0; j < Rn - 1; j++) {
+    const v = (cl.rowStrain[j] + cl.rowStrain[j + 1]) / 2;
+    for (let i = 0; i < Cn - 1; i++) cl.cellStrain[j * (Cn - 1) + i] = v;
+    if (cl.rowT && cl.rowT[j] >= COLLIDE_FROM_T && v > maxS) maxS = v;
+  }
+  if (env.pinScale > 1) maxS = Math.max(maxS, env.pinScale - 1);
+  return maxS;
+}
+
+// ============================================================================
+// Pose: MediaPipe + Glättung + Kalibrierung
+// ============================================================================
+const LM = { nose: 0, ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28 };
+
+async function ensureLandmarker() {
+  if (S.landmarker || S.loadingModel) return;
+  S.loadingModel = true;
+  showMsg("Lade Pose-Erkennung (ca. 6 MB, nur beim ersten Mal) …");
+  try {
+    const vision = await import(`${MP_BASE}/vision_bundle.mjs`);
+    const fileset = await vision.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+    const opts = (delegate) => ({ baseOptions: { modelAssetPath: POSE_MODEL, delegate }, runningMode: "VIDEO", numPoses: 1 });
+    try { S.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+    catch { S.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+    showMsg(null);
+  } catch (e) {
+    console.error(e);
+    showMsg("Die Pose-Erkennung konnte nicht geladen werden. Prüfe die Internetverbindung (benötigt cdn.jsdelivr.net und storage.googleapis.com) und lade die Seite neu.");
+  } finally { S.loadingModel = false; }
+}
+
+function detectPose(now) {
+  if (!S.landmarker || video.readyState < 2 || video.currentTime === S.lastVideoTime) return null;
+  S.lastVideoTime = video.currentTime;
+  const res = S.landmarker.detectForVideo(video, now);
+  const lm = res.landmarks && res.landmarks[0];
+  if (!lm) return false;
+  const W = canvas.width, H = canvas.height, P = {};
+  for (const [k, i] of Object.entries(LM)) {
+    const p = lm[i];
+    P[k] = { x: (S.mirror ? 1 - p.x : p.x) * W, y: p.y * H, v: p.visibility ?? 1 };
+  }
+  return P;
+}
+
+function smoothPose(raw) {
+  if (!S.pose) { S.pose = structuredClone(raw); return; }
+  for (const k in raw) {
+    const s = S.pose[k], r = raw[k];
+    const a = r.v > 0.5 ? 0.6 : 0.3;
+    s.x = lerp(s.x, r.x, a); s.y = lerp(s.y, r.y, a); s.v = lerp(s.v, r.v, 0.5);
+  }
+}
+
+function calibrate() {
+  const P = S.pose, H = BODY.height;
+  let ppc, mode;
+  if (P.la.v > 0.6 && P.ra.v > 0.6 && P.nose.v > 0.6) {
+    ppc = dist(P.nose, mid(P.la, P.ra)) / (NOSE_ANKLE_RATIO * H); mode = "Ganzkörper";
+  } else {
+    ppc = dist(mid(P.ls, P.rs), mid(P.lh, P.rh)) / (TORSO_RATIO * H); mode = "Rumpf (geschätzt)";
+  }
+  if (!Number.isFinite(ppc) || ppc <= 0) return;
+  S.ppc = S.ppc ? lerp(S.ppc, ppc, 0.08) : ppc;
+  S.calib = mode;
+}
+
+// --- Demo-Puppe: synthetische Pose in echten Proportionen ---------------------
+function demoPose(t) {
+  const W = canvas.width, Hc = canvas.height, H = BODY.height;
+  const ppc = (Hc * 0.86) / H, floorY = Hc * 0.955;
+  const burst = Math.pow(Math.sin(t * 0.37), 9);          // gelegentlicher Schwung
+  const sway = (Math.sin(t * 1.1) * 3 + burst * 12) * ppc;
+  const lean = Math.sin(t * 0.8) * 0.05 + burst * 0.1;
+  const yaw = Math.sin(t * 0.29) * 0.5;
+  const bounce = Math.abs(Math.sin(t * 2.2)) * 1.2 * ppc;
+  const hipC = { x: W / 2 + sway, y: floorY - 0.53 * H * ppc - bounce };
+  const rot = (dx, dy, ang) => ({ x: hipC.x + dx * Math.cos(ang) - dy * Math.sin(ang), y: hipC.y + dx * Math.sin(ang) + dy * Math.cos(ang) });
+  const up = (frac) => -(frac - 0.53) * H * ppc;
+  const P = {};
+  const v = 1;
+  const cy = Math.cos(yaw);
+  const sh = 0.105 * H * ppc * cy, hp = 0.055 * H * ppc * cy;
+  P.ls = { ...rot(-sh, up(0.818), lean), v }; P.rs = { ...rot(sh, up(0.818), lean), v };
+  P.nose = { ...rot(Math.sin(yaw) * 4 * ppc, up(0.925), lean), v };
+  P.lh = { x: hipC.x - hp, y: hipC.y, v }; P.rh = { x: hipC.x + hp, y: hipC.y, v };
+  const ankX = 0.045 * H * ppc;
+  P.la = { x: W / 2 - ankX, y: floorY - 0.039 * H * ppc, v }; P.ra = { x: W / 2 + ankX, y: floorY - 0.039 * H * ppc, v };
+  P.lk = { x: lerp(P.lh.x, P.la.x, 0.55) - 1.5 * ppc, y: lerp(P.lh.y, P.la.y, 0.5), v };
+  P.rk = { x: lerp(P.rh.x, P.ra.x, 0.55) + 1.5 * ppc, y: lerp(P.rh.y, P.ra.y, 0.5), v };
+  const upper = 0.186 * H * ppc, fore = 0.146 * H * ppc;
+  for (const [s, e, w, side, ph] of [["ls", "le", "lw", -1, 0], ["rs", "re", "rw", 1, 1.7]]) {
+    const th = 0.16 + Math.sin(t * 1.6 + ph) * 0.12 + burst * 0.25;
+    const phi1 = -lean + side * th;                                   // Winkel zur Senkrechten, + = nach rechts
+    const phi2 = phi1 + side * (0.1 + Math.sin(t * 1.6 + ph) * 0.15);
+    P[e] = { x: P[s].x + Math.sin(phi1) * upper, y: P[s].y + Math.cos(phi1) * upper, v };
+    P[w] = { x: P[e].x + Math.sin(phi2) * fore, y: P[e].y + Math.cos(phi2) * fore, v };
+  }
+  return P;
+}
+
+// ============================================================================
+// Zeichnen
+// ============================================================================
+function drawSource() {
+  if (S.source === "demo") return;
+  if (S.mirror) { ctx.save(); ctx.translate(canvas.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.restore(); }
+  else ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+}
+
+function capsulePath(pts, r) {
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    ctx.moveTo(p.x + r, p.y); ctx.arc(p.x, p.y, r, 0, Math.PI * 2, false);
+    if (i === pts.length - 1) break;
+    const q = pts[i + 1];
+    const L = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    const nx = (-(q.y - p.y) / L) * r, ny = ((q.x - p.x) / L) * r;
+    ctx.moveTo(p.x - nx, p.y - ny); ctx.lineTo(q.x - nx, q.y - ny); ctx.lineTo(q.x + nx, q.y + ny); ctx.lineTo(p.x + nx, p.y + ny); ctx.closePath();
+  }
+}
+
+function armChains() {
+  const P = S.pose, out = [];
+  for (const [s, e, w] of [["ls", "le", "lw"], ["rs", "re", "rw"]]) {
+    if (P[s].v < 0.5 || P[e].v < 0.4) continue;
+    const pts = [P[s], P[e]];
+    if (P[w].v > 0.4) pts.push(P[w]);
+    out.push(pts);
+  }
+  return out;
+}
+
+function drawManikinBody(env) {
+  const P = S.pose, ppc = S.ppc, H = BODY.height, f = env.frame;
+  ctx.fillStyle = C.manikin; ctx.strokeStyle = C["manikin-edge"]; ctx.lineWidth = 1.5;
+  // Beine
+  for (const [h, k, a] of [["lh", "lk", "la"], ["rh", "rk", "ra"]]) {
+    capsulePath([P[h], P[k]], 0.05 * H * ppc); ctx.fill();
+    capsulePath([P[k], P[a]], 0.034 * H * ppc); ctx.fill();
+  }
+  // Rumpf aus denselben Maßen wie die Kollision
+  const left = [], right = [];
+  const shHalf = dist(P.ls, P.rs) / 2 + 3 * ppc;
+  for (let t = -0.06; t <= 1.28; t += 0.04) {
+    let h = f.half(t);
+    if (t < COLLIDE_FROM_T) h = lerp(shHalf * 0.55, Math.max(shHalf, h), clamp((t + 0.06) / 0.14, 0, 1));
+    const p = f.at(t);
+    left.push({ x: p.x + p.nx * h, y: p.y + p.ny * h }); right.push({ x: p.x - p.nx * h, y: p.y - p.ny * h });
+  }
+  ctx.beginPath();
+  left.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Hals + Kopf
+  const neckTop = { x: lerp(f.sM.x, P.nose.x, 0.6), y: lerp(f.sM.y, P.nose.y, 0.6) };
+  capsulePath([f.sM, neckTop], 0.032 * H * ppc); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(P.nose.x, P.nose.y - 0.015 * H * ppc, 0.052 * H * ppc, 0.066 * H * ppc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
+function drawManikinArms() {
+  const H = BODY.height, ppc = S.ppc;
+  ctx.fillStyle = C.manikin;
+  for (const pts of armChains()) { capsulePath(pts, 0.026 * H * ppc); ctx.fill(); }
+}
+
+function drawCameraArms() {
+  const ppc = S.ppc;
+  ctx.save();
+  for (const pts of armChains()) capsulePath(pts, 5.2 * ppc);
+  ctx.clip();
+  drawSource();
+  ctx.restore();
+}
+
+function heatColor(r) {
+  if (r < -0.02) return `rgba(59,111,182,${Math.min(0.5, -r * 1.6 + 0.15)})`;
+  if (r < 0.6) return "rgba(46,139,87,.38)";
+  if (r < 1) return "rgba(226,166,15,.5)";
+  return "rgba(192,60,52,.6)";
+}
+
+function drawCloth(cl, F) {
+  const { x, y, Cn, Rn, g } = cl;
+  if (layer.width !== canvas.width || layer.height !== canvas.height) { layer.width = canvas.width; layer.height = canvas.height; }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = "source-over";
+  lctx.clearRect(0, 0, layer.width, layer.height);
+  const tw = g.tex.width, th = g.tex.height;
+  const U = (i) => (i / (Cn - 1)) * tw, V = (j) => (j / (Rn - 1)) * th;
+  for (let j = 0; j < Rn - 1; j++) {
+    const L = cl.rowL[j + 1] >= 0 ? cl.rowL[j + 1] : cl.rowL[j], R = cl.rowR[j + 1] >= 0 ? cl.rowR[j + 1] : cl.rowR[j];
+    const midI = (L + R) / 2, halfI = Math.max(1, (R - L) / 2);
+    for (let i = 0; i < Cn - 1; i++) {
+      const c = j * (Cn - 1) + i;
+      if (!cl.cellOn[c]) continue;
+      const k00 = j * Cn + i, k10 = k00 + 1, k01 = k00 + Cn, k11 = k01 + 1;
+      const s = cl.cellStrain[c];
+      let shade = 0.0;
+      const e = Math.abs((i + 0.5 - midI) / halfI);           // Rundung zum Rand hin
+      shade += 0.2 * e * e * e;
+      if (s < 0) shade += Math.min(0.32, -s * 0.9) * (0.55 + 0.45 * Math.sin(i * 2.3 + j * 0.4)); // Stauchfalten
+      const overlay = S.showHeat ? heatColor(s / F.stretch) : null;
+      tri(g.tex, x[k00], y[k00], x[k10], y[k10], x[k11], y[k11], U(i), V(j), U(i + 1), V(j), U(i + 1), V(j + 1), shade, overlay);
+      tri(g.tex, x[k00], y[k00], x[k11], y[k11], x[k01], y[k01], U(i), V(j), U(i + 1), V(j + 1), U(i), V(j + 1), shade, overlay);
+    }
+  }
+  ctx.drawImage(layer, 0, 0);
+}
+
+function tri(img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2, shade, overlay) {
+  const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+  const det = du1 * dv2 - du2 * dv1;
+  if (Math.abs(det) < 1e-9) return;
+  // Dreieck leicht aufweiten gegen Haarlinien
+  const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3, grow = (px, py) => {
+    const dx = px - cx, dy = py - cy, l = Math.hypot(dx, dy) || 1; return [px + (dx / l) * 0.7, py + (dy / l) * 0.7];
+  };
+  const [ax, ay] = grow(x0, y0), [bx, by] = grow(x1, y1), [qx, qy] = grow(x2, y2);
+  lctx.save();
+  lctx.beginPath(); lctx.moveTo(ax, ay); lctx.lineTo(bx, by); lctx.lineTo(qx, qy); lctx.closePath(); lctx.clip();
+  const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+  const a = (dx1 * dv2 - dx2 * dv1) / det, b = (dy1 * dv2 - dy2 * dv1) / det;
+  const c = (dx2 * du1 - dx1 * du2) / det, d = (dy2 * du1 - dy1 * du2) / det;
+  lctx.setTransform(a, b, c, d, x0 - a * u0 - c * v0, y0 - b * u0 - d * v0);
+  const sx = Math.max(0, Math.floor(Math.min(u0, u1, u2)) - 1), sy = Math.max(0, Math.floor(Math.min(v0, v1, v2)) - 1);
+  const ex = Math.min(img.width, Math.ceil(Math.max(u0, u1, u2)) + 1), ey = Math.min(img.height, Math.ceil(Math.max(v0, v1, v2)) + 1);
+  if (ex > sx && ey > sy) lctx.drawImage(img, sx, sy, ex - sx, ey - sy, sx, sy, ex - sx, ey - sy);
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+  const minX = Math.min(ax, bx, qx), minY = Math.min(ay, by, qy), w = Math.max(ax, bx, qx) - minX, h = Math.max(ay, by, qy) - minY;
+  if (shade > 0.01) { lctx.globalCompositeOperation = "source-atop"; lctx.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`; lctx.fillRect(minX, minY, w, h); }
+  if (overlay) { lctx.globalCompositeOperation = "source-atop"; lctx.fillStyle = overlay; lctx.fillRect(minX, minY, w, h); }
+  lctx.restore();
+}
+
+function drawSkeleton() {
+  const P = S.pose, u = uiScale();
+  const pairs = [["ls", "rs"], ["ls", "le"], ["le", "lw"], ["rs", "re"], ["re", "rw"], ["ls", "lh"], ["rs", "rh"], ["lh", "rh"], ["lh", "lk"], ["lk", "la"], ["rh", "rk"], ["rk", "ra"]];
+  ctx.save(); ctx.lineWidth = 2 * u; ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent;
+  for (const [a, b] of pairs) { if (P[a].v < 0.4 || P[b].v < 0.4) continue; ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke(); }
+  for (const k in P) { if (P[k].v < 0.4) continue; ctx.beginPath(); ctx.arc(P[k].x, P[k].y, 3.5 * u, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+
+function uiScale() { const r = canvas.getBoundingClientRect(); return r.width ? canvas.width / r.width : 1; }
+
+function drawTape() { // Maßband am linken Rand, 1 Strich = 5 cm
+  if (!S.ppc) return;
+  const u = uiScale(), w = 22 * u, H = canvas.height, ppc = S.ppc;
+  ctx.save();
+  ctx.fillStyle = C.accent; ctx.fillRect(0, 0, w, H);
+  ctx.strokeStyle = C["accent-ink"]; ctx.fillStyle = C["accent-ink"]; ctx.lineWidth = Math.max(1, u);
+  ctx.font = `500 ${9 * u}px IBM Plex Mono, monospace`; ctx.textBaseline = "middle";
+  const bottom = S.source === "demo" ? canvas.height * 0.955 : H;
+  for (let cm = 0; bottom - cm * ppc > 0; cm += 5) {
+    const yy = bottom - cm * ppc, major = cm % 10 === 0;
+    ctx.beginPath(); ctx.moveTo(w, yy); ctx.lineTo(w - (major ? 9 : 5) * u, yy); ctx.stroke();
+    if (major && cm % 20 === 0 && cm > 0) { ctx.save(); ctx.translate(7 * u, yy); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText(String(cm), 0, 0); ctx.restore(); }
+  }
+  ctx.restore();
+}
+
+function drawDemoBackdrop() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = C.stage; ctx.fillRect(0, 0, W, H);
+  const gr = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, H * 0.7);
+  gr.addColorStop(0, "rgba(255,255,255,.07)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.958, W * 0.16, H * 0.012, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+// ============================================================================
+// Hauptschleife
+// ============================================================================
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dtReal = Math.min(0.1, (now - S.lastFrame) / 1000);
+  S.lastFrame = now;
+  if (dtReal > 0) S.fps = lerp(S.fps || 60, 1 / dtReal, 0.05);
+
+  // 1) Pose
+  let raw = null;
+  if (S.source === "demo") raw = demoPose(now / 1000);
+  else {
+    const r = detectPose(now);
+    if (r === false) { if (now - S.lastPoseAt > 500) { S.pose = null; S.needsPlace = true; } }
+    else if (r) raw = r;
+  }
+  if (raw && raw.ls.v > 0.5 && raw.rs.v > 0.5) {
+    if (!S.pose) S.needsPlace = true;
+    smoothPose(raw); S.lastPoseAt = now;
+  }
+  if (S.pose) calibrate();
+
+  // 2) Physik (fester Zeitschritt)
+  const F = FABRICS[S.fabricKey];
+  let env = null;
+  if (S.pose && S.ppc && S.cloth) {
+    env = physicsEnv();
+    if (S.needsPlace) { placeCloth(S.cloth, env); S.needsPlace = false; S.acc = 0; }
+    S.acc += dtReal;
+    const dt = 1 / 60;
+    let n = 0;
+    while (S.acc >= dt && n < 4) { step(S.cloth, env, F, dt); S.acc -= dt; n++; }
+    if (n === 4) S.acc = 0;
+    S.maxStrain = measureStrain(S.cloth, env);
+  }
+
+  // 3) Zeichnen
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  if (S.source === "demo") drawDemoBackdrop();
+  else { ctx.fillStyle = C.stage; ctx.fillRect(0, 0, canvas.width, canvas.height); drawSource(); }
+  if (env) {
+    if (S.source === "demo") drawManikinBody(env);
+    drawCloth(S.cloth, F);
+    if (S.armsFront) { if (S.source === "demo") drawManikinArms(); else drawCameraArms(); }
+    if (S.showSkel) drawSkeleton();
+  }
+  drawTape();
+  if (Math.floor(now / 250) !== S._chipTick) { S._chipTick = Math.floor(now / 250); updateChips(); }
+}
+
+function updateChips() {
+  const chips = [];
+  const srcName = { demo: "Demo-Puppe", camera: "Kamera", file: "Video" }[S.source];
+  chips.push([srcName + " · " + Math.round(S.fps) + " fps", ""]);
+  if (S.source !== "demo" && S.landmarker && !S.pose) chips.push(["Keine Person erkannt", "warn"]);
+  if (S.pose && S.ppc) {
+    chips.push([`Maßstab ${S.ppc.toFixed(2)} px/cm · ${S.calib}`, S.calib.startsWith("Rumpf") ? "warn" : ""]);
+    const F = FABRICS[S.fabricKey];
+    const pct = Math.round(Math.max(0, S.maxStrain) * 100);
+    chips.push([`Dehnung max. ${pct} % (Grenze ${Math.round(F.stretch * 100)} %)`, S.maxStrain > F.stretch ? "bad" : S.maxStrain > F.stretch * 0.6 ? "warn" : ""]);
+  }
+  const el = $("#chips");
+  el.replaceChildren(...chips.map(([t, cls]) => { const s = document.createElement("span"); s.className = "chip " + cls; s.textContent = t; return s; }));
+}
+
+function showMsg(text) { const m = $("#msg"); m.hidden = !text; m.textContent = text || ""; }
+
+// ============================================================================
+// Passform (rechnerisch, unabhängig von der Kamera)
+// ============================================================================
+function analyse(g, B, F) {
+  const torso = TORSO_RATIO * B.height;
+  const topT = g.type === "skirt" ? T_WAIST : -TOP_OFFSET_CM / torso;
+  const zones = [["Brust", T_CHEST, B.chest, "chest"], ["Taille", T_WAIST, B.waist, "waist"], ["Hüfte", T_HIP, B.hip, "hip"]];
+  return zones.map(([label, t, body, key]) => {
+    const yCm = (t - topT) * torso;
+    if (yCm < 0 || yCm > g.cmH) return { label, body, key, garment: null };
+    const G = 2 * flatWidthAt(g, yCm);
+    const ease = G - body;
+    let v;
+    if (ease < 0) { const need = -ease / G; v = need <= F.stretch * 0.5 ? ["eng, dehnt mit", "ok"] : need <= F.stretch ? ["spannt", "warn"] : ["zu eng", "bad"]; }
+    else if (ease < 4) v = ["körpernah", "ok"];
+    else if (ease < 12) v = ["normal", "ok"];
+    else if (ease < 24) v = ["locker", "info"];
+    else v = ["oversized", "info"];
+    return { label, body, key, garment: G, ease, verdict: v };
+  });
+}
+
+// Empfehlung: keine Zone darf spannen; unter den passenden die Größe, deren Zugabe
+// dem beabsichtigten Schnitt (eng, normal, oversized) am nächsten kommt.
+function recommendSize(kind, B, F) {
+  const target = SAMPLE_SPECS[kind].ease;
+  let best = null, bestScore = Infinity;
+  for (let s = 0; s < SIZES.length; s++) {
+    const res = analyse(makeSampleCached(kind, s), B, F).filter((r) => r.garment !== null);
+    if (res.some((r) => r.verdict[1] === "warn" || r.verdict[1] === "bad")) continue;
+    const score = res.reduce((sum, r) => sum + Math.abs(r.ease - target), 0) / Math.max(1, res.length);
+    if (score < bestScore) { bestScore = score; best = s; }
+  }
+  return best;
+}
+const sampleCache = new Map();
+function makeSampleCached(kind, s) { const k = kind + s; if (!sampleCache.has(k)) sampleCache.set(k, makeSample(kind, s)); return sampleCache.get(k); }
+
+function updateFit() {
+  const g = S.garments[S.gi]; if (!g) return;
+  const F = FABRICS[S.fabricKey];
+  const res = analyse(g, BODY, F);
+  const tb = $("#fit-body");
+  tb.replaceChildren(...res.map((r) => {
+    const tr = document.createElement("tr");
+    const cells = [r.label + (BODY.estimated[r.key] ? " *" : ""), Math.round(r.body) + " cm", r.garment === null ? "–" : Math.round(r.garment) + " cm",
+      r.garment === null ? "–" : (r.ease >= 0 ? "+" : "−") + Math.abs(Math.round(r.ease)) + " cm"];
+    cells.forEach((t, i) => { const td = document.createElement("td"); td.textContent = t; if (i) td.className = "num"; tr.append(td); });
+    const td = document.createElement("td"); const pill = document.createElement("span");
+    if (r.garment === null) { pill.className = "pill na"; pill.textContent = "nicht abgedeckt"; }
+    else { pill.className = "pill " + r.verdict[1]; pill.textContent = r.verdict[0]; }
+    td.append(pill); tr.append(td); return tr;
+  }));
+  const worst = res.filter((r) => r.garment !== null).map((r) => r.verdict[1]);
+  let sum = worst.includes("bad") ? "Dieses Teil ist an mindestens einer Stelle zu eng für den Stoff." :
+    worst.includes("warn") ? "Das Teil passt, spannt aber stellenweise." : "Das Teil passt.";
+  // Größenempfehlung (nur Beispielteile)
+  document.querySelectorAll("#sizes button").forEach((b) => b.classList.remove("rec"));
+  if (g.sample) {
+    const rec = recommendSize(g.sample, BODY, F);
+    if (rec !== null) {
+      $("#sizes").children[rec].classList.add("rec");
+      if (rec !== S.sizeIdx) sum += ` Empfehlung bei diesem Stoff: Größe ${SIZES[rec]}.`;
+    } else sum += " Keine der Größen XS–XXL passt ohne Spannung.";
+  }
+  if (Object.values(BODY.estimated).some(Boolean)) sum += " (* geschätzter Umfang)";
+  $("#fit-summary").textContent = sum;
+}
+
+// ============================================================================
+// UI
+// ============================================================================
+function renderGarmentButtons() {
+  const wrap = $("#garments");
+  wrap.replaceChildren(...S.garments.map((g, i) => {
+    const b = document.createElement("button");
+    b.className = "gbtn"; b.setAttribute("aria-pressed", String(i === S.gi));
+    const img = document.createElement("img"); img.src = g.thumb; img.alt = "";
+    const span = document.createElement("span"); span.textContent = g.name;
+    b.append(img, span);
+    b.addEventListener("click", () => selectGarment(i, true));
+    return b;
+  }));
+  $("#size-wrap").hidden = !S.garments[S.gi]?.sample;
+}
+
+function renderSizes() {
+  $("#sizes").replaceChildren(...SIZES.map((s, i) => {
+    const b = document.createElement("button"); b.textContent = s; b.setAttribute("aria-pressed", String(i === S.sizeIdx));
+    b.addEventListener("click", () => { S.sizeIdx = i; renderSizes(); applySampleSize(); });
+    return b;
+  }));
+}
+
+function applySampleSize() {
+  const g = S.garments[S.gi];
+  if (!g?.sample) return;
+  S.garments[S.gi] = makeSampleCached(g.sample, S.sizeIdx);
+  S.cloth = buildCloth(S.garments[S.gi]); S.needsPlace = true;
+  updateFit();
+}
+
+function selectGarment(i, adoptFabric) {
+  S.gi = i;
+  let g = S.garments[i];
+  if (g.sample) { S.garments[i] = g = makeSampleCached(g.sample, S.sizeIdx); }
+  if (adoptFabric && g.fabric) { S.fabricKey = g.fabric; $("#fabric").value = g.fabric; renderFabricProps(); }
+  S.cloth = buildCloth(g); S.needsPlace = true;
+  renderGarmentButtons(); updateFit();
+}
+
+function renderFabricProps() {
+  const F = FABRICS[S.fabricKey];
+  const items = [[F.gsm + " g", "pro m²"], [Math.round(F.stretch * 100) + " %", "Dehngrenze"], [Math.round(F.stiff * 100) + "", "Steifigkeit"], [F.drag.toFixed(3), "Luftwiderst."]];
+  $("#fabric-props").replaceChildren(...items.map(([v, l]) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = v; const s = document.createElement("span"); s.textContent = l; d.append(b, s); return d; }));
+}
+
+$("#fabric").replaceChildren(...Object.entries(FABRICS).map(([k, f]) => { const o = document.createElement("option"); o.value = k; o.textContent = f.name; return o; }));
+$("#fabric").addEventListener("change", (e) => { S.fabricKey = e.target.value; renderFabricProps(); updateFit(); });
+$("#t-heat").addEventListener("change", (e) => (S.showHeat = e.target.checked));
+$("#t-skel").addEventListener("change", (e) => (S.showSkel = e.target.checked));
+$("#t-arms").addEventListener("change", (e) => (S.armsFront = e.target.checked));
+
+// --- Quellen ------------------------------------------------------------------
+function setSourceButtons() {
+  $("#src-demo").setAttribute("aria-pressed", String(S.source === "demo"));
+  $("#src-cam").setAttribute("aria-pressed", String(S.source === "camera"));
+  $("#src-file-label").style.background = S.source === "file" ? "var(--ink)" : "";
+  $("#src-file-label").style.color = S.source === "file" ? "var(--surface)" : "";
+  $("#cam-flip").hidden = S.source !== "camera";
+}
+function stopStream() {
+  if (S.stream) { S.stream.getTracks().forEach((t) => t.stop()); S.stream = null; }
+  video.pause(); video.removeAttribute("src"); video.srcObject = null;
+}
+function resetTracking() { S.pose = null; S.ppc = null; S.shoulderRefCm = null; S.needsPlace = true; S.lastVideoTime = -1; }
+
+function useDemo() {
+  stopStream(); S.source = "demo"; S.mirror = false;
+  canvas.width = 760; canvas.height = 1000;
+  resetTracking(); setSourceButtons(); showMsg(null);
+}
+
+async function useCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showMsg("Kamera ist hier nicht verfügbar. Der Browser erlaubt die Kamera nur über HTTPS oder als lokal geöffnete Datei in Chrome/Edge. Anleitung siehe README.");
+    return;
+  }
+  stopStream(); S.source = "camera"; resetTracking(); setSourceButtons();
+  showMsg("Warte auf Kamerafreigabe …");
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = S.stream;
+    await video.play();
+    canvas.width = video.videoWidth || 1280; canvas.height = video.videoHeight || 720;
+    S.mirror = S.facing === "user";
+    showMsg(null);
+    await ensureLandmarker();
+  } catch (e) {
+    console.error(e);
+    const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+    useDemo(); showMsg(denied ? "Kamerazugriff wurde verweigert. Erlaube die Kamera für diese Seite und tippe erneut auf „Kamera“." : "Die Kamera konnte nicht gestartet werden (" + (e?.name || "Fehler") + "). Ist sie von einer anderen App belegt?");
+  }
+}
+
+async function useVideoFile(file) {
+  stopStream(); S.source = "file"; S.mirror = false; resetTracking(); setSourceButtons();
+  video.src = URL.createObjectURL(file); video.loop = true;
+  try {
+    await video.play();
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    await ensureLandmarker();
+  } catch (e) { console.error(e); showMsg("Das Video lässt sich in diesem Browser nicht abspielen."); }
+}
+
+$("#src-demo").addEventListener("click", useDemo);
+$("#src-cam").addEventListener("click", useCamera);
+$("#cam-flip").addEventListener("click", () => { S.facing = S.facing === "user" ? "environment" : "user"; useCamera(); });
+$("#src-file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) useVideoFile(f); e.target.value = ""; });
+
+// --- Upload eigener Kleidung -------------------------------------------------
+let pending = null; // { canvas }
+function hasTransparency(data) { let n = 0; for (let i = 3; i < data.length; i += 4 * 7) if (data[i] < 250) n++; return n > data.length / 4 / 7 * 0.01; }
+function removeLightBackground(img, tol = 42) {
+  const { width: w, height: h, data } = img;
+  const cs = []; for (const [x, y] of [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]]) { const i = (y * w + x) * 4; cs.push([data[i], data[i + 1], data[i + 2]]); }
+  const ref = [0, 1, 2].map((c) => cs.reduce((s, v) => s + v[c], 0) / 4);
+  const seen = new Uint8Array(w * h), stack = [];
+  const near = (p) => { const i = p * 4; return Math.hypot(data[i] - ref[0], data[i + 1] - ref[1], data[i + 2] - ref[2]) < tol; };
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+  while (stack.length) {
+    const p = stack.pop();
+    if (seen[p] || !near(p)) continue;
+    seen[p] = 1; data[p * 4 + 3] = 0;
+    const x = p % w, y = (p / w) | 0;
+    if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1); if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w);
+  }
+}
+async function prepareUpload() {
+  const f = $("#up-file").files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image(); img.src = url;
+  try { await img.decode(); } catch { $("#up-info").textContent = "Bild konnte nicht gelesen werden."; return; }
+  const s = Math.min(1, 900 / Math.max(img.width, img.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  const c = cv.getContext("2d"); c.drawImage(img, 0, 0, cv.width, cv.height);
+  const id = c.getImageData(0, 0, cv.width, cv.height);
+  const transparent = hasTransparency(id.data);
+  if (!transparent && $("#up-bg").checked) { removeLightBackground(id); c.putImageData(id, 0, 0); }
+  const crop = cropToAlpha(cv);
+  if (!crop) { $("#up-info").textContent = "Nach dem Freistellen ist nichts übrig. Versuch es ohne „Hintergrund entfernen“."; return; }
+  pending = { canvas: crop };
+  const pv = $("#up-preview"), pc = pv.getContext("2d"); pc.clearRect(0, 0, 64, 80);
+  const k = Math.min(64 / crop.width, 80 / crop.height); pc.drawImage(crop, (64 - crop.width * k) / 2, (80 - crop.height * k) / 2, crop.width * k, crop.height * k);
+  $("#up-info").textContent = transparent ? "Transparenter Hintergrund erkannt." : ($("#up-bg").checked ? "Heller Hintergrund wurde entfernt." : "Bild ohne Freistellung.");
+  $("#upform").hidden = false;
+}
+$("#up-file").addEventListener("change", prepareUpload);
+$("#up-bg").addEventListener("change", prepareUpload);
+$("#up-cancel").addEventListener("click", () => { pending = null; $("#upform").hidden = true; $("#up-file").value = ""; });
+$("#up-add").addEventListener("click", () => {
+  if (!pending) return;
+  const widthCm = clamp(parseFloat($("#up-width").value) || 50, 15, 120);
+  const g = makeGarment({ id: "u" + Date.now(), name: $("#up-name").value.trim() || "Mein Teil", type: $("#up-type").value, tex: pending.canvas, widthCm, fabric: null });
+  S.garments.push(g);
+  pending = null; $("#upform").hidden = true; $("#up-file").value = "";
+  selectGarment(S.garments.length - 1, false);
+});
+
+// --- Start --------------------------------------------------------------------
+S.garments = ["tank", "shirt", "dress", "skirt"].map((k) => makeSampleCached(k, S.sizeIdx));
+renderSizes();
+$("#fabric").value = S.fabricKey; renderFabricProps();
+selectGarment(0, true);
+setSourceButtons();
+requestAnimationFrame(loop);
+window.__stoffspiegel = S; // für Tests/Debugging
+</script>
+</body>
+</html>
