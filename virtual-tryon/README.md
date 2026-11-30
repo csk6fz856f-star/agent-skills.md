@@ -61,7 +61,36 @@ Die Analyse dauert je nach Gerät etwa 1–3 × die Videolänge. Die anschließe
 - Knie, Wade, Knöchel und Handgelenk werden aus Hüfte, Oberarm und Größe abgeleitet.
 - Die Beispiel-Maßtabellen (XS–XXL) sind plausible Richtwerte, keine echten Herstellertabellen.
 
-## Grenzen
+## 3D-Version (`3d.html`)
+
+Erstellt aus einem Video ein **3D-Video**: Eine Figur mit deinen Maßen trägt Pulli und Jeans in der besten Größe, die Kamera kreist einmal um die Szene, und das Originalvideo ist oben rechts eingeblendet. Beispiel: `examples/stoffspiegel-3d-beispiel.mp4`.
+
+Ablauf: `3d.html` öffnen → Video hochladen → warten (Analyse + Physik) → **„Als Video speichern“**. Die Körpermaße werden mit der 2D-Anprobe geteilt.
+
+**Erdphysik in SI-Einheiten**
+
+| Größe | Wert |
+|---|---|
+| Schwerkraft | g = 9,81 m/s² |
+| Luftwiderstand | ½ · ρ · c_w · A · v², mit ρ = 1,225 kg/m³ und c_w = 1,2, senkrecht zur Stofffläche |
+| Masse | Flächengewicht × Fläche je Stoffpunkt (Strick 300 g/m², Jeans 380 g/m²) |
+| Zugsteifigkeit | Strick 350 N/m, Bündchen 80 N/m, Jeans 9000 N/m; oberhalb der Dehngrenze (30 % / 60 % / 4 %) blockiert der Stoff |
+| Reibung | Haft- und Gleitreibung Stoff auf Körper (µ Strick 0,55, Jeans 0,45) |
+| Verfahren | XPBD (Extended Position Based Dynamics), 600 Schritte pro Sekunde |
+
+Die Kleidung ist **nirgends festgeklebt**. Der Pulli hängt auf Schultern und Nacken, die Jeans hält, weil die Hüfte breiter ist als der Bund, und Reibung tut den Rest. Zu Beginn sieht man, wie sich der Stoff unter der Schwerkraft auf den Körper legt.
+
+**Schnitt in 3D:** Der Pulli ist ein Schlauch mit zwei Armlöchern, die Ärmel sind am Lochrand angesetzt (gemeinsame Punkte = Naht). Die Jeans ist ein Hüftschlauch mit Schrittnaht, an dem zwei Hosenbeine angesetzt sind. Die Maße kommen aus derselben Maßtabelle wie in der 2D-Anprobe.
+
+**Grenzen**
+
+- Die 3D-Haltung ist aus **einer** Kamera geschätzt (MediaPipe-Weltkoordinaten). Die Tiefe ist eine Rekonstruktion, keine Messung.
+- Der Körper ist aus Kapseln und einem elliptischen Rumpf zusammengesetzt (Schaufensterpuppe), kein gescannter Körper.
+- Stoff kollidiert mit dem Körper, aber nicht mit sich selbst. Der Pulli liegt über einem vereinfachten Abstand über der Jeans.
+- Die Stoffkennwerte sind typische Größenordnungen aus der Literatur, keine Labormessungen deiner Kleidung.
+- Kurze Videos (unter 8 s) werden hin und zurück abgespielt, damit die Kamerafahrt Zeit hat.
+
+## Grenzen (2D)
 
 - **2D:** Seitliche Ansicht und Rückenansicht sind nur angenähert. Frontal gefilmt funktioniert es am besten.
 - Die Größenempfehlung gilt für die **Beispiel-Maßtabellen**. Für echte Produkte müssten deren Maßtabellen hinterlegt werden.

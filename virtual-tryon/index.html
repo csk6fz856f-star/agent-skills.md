@@ -276,7 +276,6 @@ const BODY_W_PER_CIRC = 0.36;          // Rumpf: sichtbare Breite / Umfang (Elli
 const WRAP = 2 * BODY_W_PER_CIRC;      // Rumpf: sichtbar / flach gemessen
 const LIMB = 2 / Math.PI;              // Arm/Bein: sichtbar / flach gemessen (Kreisquerschnitt)
 const TORSO_RATIO = 0.29;              // Schultergelenk → Hüftgelenk / Körpergröße
-const NOSE_ANKLE_RATIO = 0.88;
 const UPPER_ARM = 0.186, FOREARM = 0.146, THIGH = 0.245, SHIN = 0.246; // Anteile der Körpergröße
 const T_CHEST = 0.3, T_WAIST = 0.65, T_HIP = 1.1;
 const COLLIDE_FROM_T = 0.22;
@@ -1020,7 +1019,11 @@ function detectNow() {
   return P;
 }
 function rawPpc(P, H) {
-  if (P.la.v > 0.6 && P.ra.v > 0.6 && P.nose.v > 0.6) return [dist(P.nose, mid(P.la, P.ra)) / (NOSE_ANKLE_RATIO * H), "Ganzkörper"];
+  // Knochenlängen (Rumpf + Ober- + Unterschenkel ≈ 78 % der Größe) hängen nicht von der Pose ab (z. B. Ausfallschritt)
+  if (P.la.v > 0.6 && P.ra.v > 0.6 && P.lk.v > 0.6 && P.rk.v > 0.6) {
+    const bones = dist(mid(P.ls, P.rs), mid(P.lh, P.rh)) + (dist(P.lh, P.lk) + dist(P.rh, P.rk)) / 2 + (dist(P.lk, P.la) + dist(P.rk, P.ra)) / 2;
+    return [bones / ((TORSO_RATIO + THIGH + SHIN) * H), "Ganzkörper"];
+  }
   return [dist(mid(P.ls, P.rs), mid(P.lh, P.rh)) / (TORSO_RATIO * H), "Rumpf (geschätzt)"];
 }
 function lerpPose(A, B, a) {
