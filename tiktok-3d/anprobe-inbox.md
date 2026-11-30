@@ -36,3 +36,13 @@ Kurzfassungen der 3D-TikToks für die virtuelle Anprobe (Stoffspiegel). Neueste 
 - Ordner: tiktok-3d/2024-10-09_bluxcamp_7423782880058297618/ · Gewicht: 0.7
 - Stoff/Teil: Tuch auf Ring, sehr feine Netze
 - Vorschläge: [mittel] ab ~16k Flächen wenig Zugewinn / [mittel] Steifigkeit bei Netzverfeinerung umrechnen
+
+## 2024-08-22 @mtlside – Digitales Trikot, Makro-Nahaufnahmen [3d]
+- Ordner: tiktok-3d/2024-08-22_mtlside_7405996727972482310/ · Gewicht: 1.0 · Werbung
+- Stoff/Teil: Oversized-Trikot mit Stickerei, weite Hose
+- Vorschläge: [niedrig] Stoffoberfläche (Fasern, Stickerei) für die Darstellung
+
+## 2023-03-19 @frank_square3dart – Oversized-Hoodie + weite Hose, 360° [3d]
+- Ordner: tiktok-3d/2023-03-19_frank_square3dart_7212299086635060485/ · Gewicht: 0.7
+- Stoff/Teil: Hoodie mit Kapuze, Kängurutasche, Bündchen; gesteppte weite Hose
+- Vorschläge: [hoch] Hoodie-Referenz aus allen Richtungen (Bündchen-Bauschen, Kapuze, Halsansatz) / [mittel] weite Hose in Ruhe
