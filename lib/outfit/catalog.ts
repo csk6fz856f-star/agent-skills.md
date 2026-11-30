@@ -226,7 +226,13 @@ export const STYLE_DEFS: Record<Style, StyleDef> = {
       schuhe: ["colorblock", "uni"],
     },
     cuts: {
-      jeans: ["Baggy Fit", "Carpenter Jeans", "Wide Leg"],
+      jeans: [
+        "Baggy Fit",
+        "Carpenter Jeans",
+        "Wide Leg",
+        "Straight Fit",
+        "Tapered Raw Denim",
+      ],
       hoodie: ["Oversized Heavyweight", "Boxy Cropped Hoodie", "Zip-Hoodie"],
       schuhe: ["High-Top Sneaker", "Chunky Runner", "Skate-Shoe"],
       muetze: ["Fisherman Beanie", "Short Watch Cap", "Logo-Beanie"],
@@ -304,7 +310,12 @@ export const STYLE_DEFS: Record<Style, StyleDef> = {
       schuhe: ["seitenstreifen", "uni"],
     },
     cuts: {
-      jeans: ["Flared Jeans", "Bootcut", "Relaxed 90s Fit"],
+      jeans: [
+        "Flared Jeans",
+        "Bootcut",
+        "Relaxed 90s Fit",
+        "Straight Vintage Fit",
+      ],
       hoodie: ["Vintage College Hoodie", "Faded Pullover", "Half-Zip Fleece"],
       schuhe: ["Suede Retro-Runner", "Canvas Low-Top", "Terrace Sneaker"],
       muetze: ["Pom-Pom Beanie", "Rippstrick-Watchcap", "Ski-Beanie"],
