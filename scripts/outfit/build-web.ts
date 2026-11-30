@@ -10,9 +10,9 @@ import { join, resolve } from "node:path";
 // run from the repo root (pnpm does that); esbuild ships with tsx
 const root = resolve(process.cwd());
 const fromRoot = createRequire(join(root, "package.json"));
-const esbuild = createRequire(fromRoot.resolve("tsx"))(
-  "esbuild"
-) as typeof import("esbuild");
+const esbuild = createRequire(fromRoot.resolve("tsx"))("esbuild") as {
+  build: (o: object) => Promise<{ outputFiles: { text: string }[] }>;
+};
 const webDir = join(root, "outfit-agent", "web");
 
 const main = async () => {
