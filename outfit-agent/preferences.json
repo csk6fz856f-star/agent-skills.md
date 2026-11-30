@@ -1,69 +1,71 @@
 {
-  "version": 16,
-  "updatedAt": "2026-11-30T18:49:19.045Z",
+  "version": 20,
+  "updatedAt": "2026-11-30T18:50:54.401Z",
   "styles": {
-    "oldMoney": 8.146,
-    "streetwear": 9.496,
-    "retro": 4.081
+    "oldMoney": 9.909,
+    "streetwear": 11.65,
+    "retro": 5.318
   },
   "colors": {
-    "gruen": 0.811,
-    "grau": 4.78,
-    "navy": 2.354,
-    "blau": 0.457,
-    "bordeaux": 3.788,
-    "rot": 0.974,
-    "schwarz": 6.377,
-    "dunkel": 0.682,
-    "braun": 1.74,
-    "hellblau": 1.688,
-    "rosa": 0.418,
-    "creme": 3.858,
-    "beige": 1.59,
-    "weiss": 0.337,
-    "orange": 0.72
+    "gruen": 1.407,
+    "grau": 4.011,
+    "navy": 2.419,
+    "blau": 0.3,
+    "bordeaux": 4.96,
+    "rot": 1.724,
+    "schwarz": 8.204,
+    "dunkel": 0.448,
+    "braun": 3.215,
+    "hellblau": 1.107,
+    "rosa": 0.274,
+    "creme": 3.92,
+    "beige": 2.129,
+    "weiss": 0.734,
+    "orange": 0.473,
+    "hell": 0.535,
+    "camel": 1.026
   },
   "patterns": {
     "uni": 0,
-    "nadelstreifen": 1.451,
+    "nadelstreifen": 0.952,
     "breton": 0,
     "hahnentritt": 0,
-    "glencheck": 1.509,
+    "glencheck": 4.977,
     "argyle": 0,
-    "zopfstrick": 3.766,
+    "zopfstrick": 4.901,
     "colorblock": 0,
-    "camo": 0.641,
+    "camo": 0.42,
     "schachbrett": 0,
-    "seitenstreifen": 2.804,
-    "grafik": 2.291,
+    "seitenstreifen": 1.841,
+    "grafik": 1.503,
     "siebziger-streifen": 0,
     "wellen": 0,
     "punkte": 0,
     "ringer": 0
   },
   "cuts": {
-    "baggy": -9.21,
-    "wide leg": -5.116,
-    "oversized": 0.155,
-    "boxy": 1.266,
-    "derby": 1.14,
-    "zip": 4.314,
-    "loafer": 0.671,
-    "runner": 0.752,
-    "suede": 2.172,
-    "cropped": 4.041,
-    "straight": 2.21,
-    "pleated": 1.634,
-    "track": 1.339,
-    "cargo": -2.497,
-    "half-zip": 0.894,
-    "kaschmir": 0.215,
-    "tailored": 0.359,
-    "slim": 0.319,
-    "flared": -1.312,
-    "relaxed": 0.405,
-    "chunky": 0.54,
-    "fleece": 0.54
+    "baggy": -12.273,
+    "wide leg": -9.587,
+    "oversized": 0.628,
+    "boxy": 1.924,
+    "derby": 1.274,
+    "zip": 4.451,
+    "loafer": 0.968,
+    "runner": 0.493,
+    "suede": 2.776,
+    "cropped": 5.621,
+    "straight": 1.976,
+    "pleated": 1.073,
+    "track": 0.879,
+    "cargo": -1.638,
+    "half-zip": 1.114,
+    "kaschmir": 0.142,
+    "tailored": 1.736,
+    "slim": 1.709,
+    "flared": -0.861,
+    "relaxed": 0.266,
+    "chunky": 0.354,
+    "fleece": 0.354
   },
   "links": [
     {
@@ -475,6 +477,112 @@
           "cropped": 0.38,
           "straight": 0.38,
           "zip": 0.38
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@trendtvision/video/7706250859172138273#nutzer-gefaellt",
+      "note": "mehr davon: streetwear retro, grau bordeaux gruen creme navy, karo flanell, siebziger-streifen, zip hoodie boxy cropped wendbar, nutzer mag farben und style",
+      "addedAt": "2026-11-30T18:50:52.464Z",
+      "signals": {
+        "styles": {
+          "streetwear": 2.25,
+          "retro": 2.25
+        },
+        "colors": {
+          "navy": 1.2,
+          "bordeaux": 1.2,
+          "creme": 1.2,
+          "gruen": 1.2,
+          "grau": 1.2
+        },
+        "patterns": {
+          "glencheck": 3
+        },
+        "cuts": {
+          "boxy": 1.5,
+          "cropped": 1.5,
+          "zip": 1.5
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@yaszou/video/7545591881086897464",
+      "note": "old money streetwear, half-zip beige oversized, lederjacke schwarz, jeans straight hell, loafer, derby, kunstfell jacke schwarz cropped, rollkragen strick schwarz, langarmshirt rot, beige schwarz braun rot, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T18:50:53.117Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 1.5,
+          "streetwear": 3
+        },
+        "colors": {
+          "braun": 0.66,
+          "beige": 1.34,
+          "rot": 1.34,
+          "schwarz": 2,
+          "hell": 0.66
+        },
+        "patterns": {
+          "zopfstrick": 3
+        },
+        "cuts": {
+          "baggy": -3,
+          "wide leg": -3,
+          "oversized": 0.65,
+          "cropped": 0.65,
+          "straight": 0.65,
+          "loafer": 0.65,
+          "derby": 0.65,
+          "zip": 0.65,
+          "half-zip": 0.65
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@lottsjsworld/video/7703709782892350742",
+      "note": "old money streetwear, trench jacke cropped braun, karo schal camel, rollkragen braun, guertel braun, henley weiss, suede schuhe braun, braun camel creme, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T18:50:53.754Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 1.5,
+          "streetwear": 1.5
+        },
+        "colors": {
+          "camel": 1.14,
+          "braun": 1.71,
+          "creme": 0.57,
+          "weiss": 0.57
+        },
+        "patterns": {
+          "glencheck": 2
+        },
+        "cuts": {
+          "baggy": -2,
+          "wide leg": -2,
+          "cropped": 1.5,
+          "suede": 1.5
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@katiaraif/video/7705853157288529160",
+      "note": "old money retro, lederjacke bordeaux guertel tailored, jeans slim skinny schwarz, stiefel leder schwarz, bordeaux schwarz, keine baggy, keine wide leg",
+      "addedAt": "2026-11-30T18:50:54.401Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 2,
+          "retro": 1
+        },
+        "colors": {
+          "bordeaux": 1.6,
+          "schwarz": 2.4
+        },
+        "patterns": {},
+        "cuts": {
+          "baggy": -2,
+          "wide leg": -2,
+          "slim": 1.5,
+          "tailored": 1.5
         }
       }
     }
