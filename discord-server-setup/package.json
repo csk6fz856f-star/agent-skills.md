@@ -1,0 +1,20 @@
+{
+  "name": "discord-server-setup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Richtet einen Discord-Server per Bot aus einer JSON-Konfiguration ein",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "plan": "node setup.js --dry-run",
+    "setup": "node setup.js",
+    "sync": "node setup.js --sync",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  }
+}

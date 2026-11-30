@@ -1,0 +1,124 @@
+{
+  "roles": [
+    {
+      "name": "Admin",
+      "color": "#E74C3C",
+      "hoist": true,
+      "permissions": ["Administrator"]
+    },
+    {
+      "name": "Projektleitung",
+      "color": "#E67E22",
+      "hoist": true,
+      "mentionable": true,
+      "permissions": [
+        "ManageMessages",
+        "ManageThreads",
+        "KickMembers",
+        "MuteMembers",
+        "MoveMembers",
+        "MentionEveryone"
+      ]
+    },
+    {
+      "name": "Entwickler",
+      "color": "#3498DB",
+      "hoist": true,
+      "mentionable": true,
+      "permissions": []
+    },
+    {
+      "name": "Design",
+      "color": "#9B59B6",
+      "hoist": true,
+      "mentionable": true,
+      "permissions": []
+    },
+    {
+      "name": "Mitglied",
+      "color": "#2ECC71",
+      "permissions": []
+    },
+    {
+      "name": "Gast",
+      "color": "#95A5A6",
+      "permissions": []
+    }
+  ],
+  "categories": [
+    {
+      "name": "📌 Info",
+      "readOnly": true,
+      "writers": ["Projektleitung"],
+      "channels": [
+        {
+          "name": "willkommen",
+          "topic": "Start hier: Worum geht es im Projekt?",
+          "message": "👋 **Willkommen im Projekt-Server!**\n\n1. Lies #regeln.\n2. Stell dich in #vorstellung kurz vor.\n3. Die Projektleitung gibt dir danach deine Rolle (Entwickler, Design oder Mitglied)."
+        },
+        {
+          "name": "regeln",
+          "topic": "Spielregeln für die Zusammenarbeit",
+          "message": "📜 **Regeln**\n\n1. Respektvoller Umgang.\n2. Themen in den passenden Kanal.\n3. Aufgaben gehören nach #aufgaben, Bugs nach #bugs.\n4. Keine Passwörter, Tokens oder Kundendaten posten.\n5. Entscheidungen werden in #entscheidungen festgehalten."
+        },
+        { "name": "ankündigungen", "topic": "Wichtige Neuigkeiten der Projektleitung" }
+      ]
+    },
+    {
+      "name": "💬 Allgemein",
+      "channels": [
+        { "name": "allgemein", "topic": "Alles, was in keinen anderen Kanal passt" },
+        { "name": "vorstellung", "topic": "Stell dich kurz vor: Name, Rolle, Schwerpunkt" },
+        { "name": "off-topic", "topic": "Kaffeeküche" }
+      ]
+    },
+    {
+      "name": "🗂️ Projekt",
+      "roles": ["Projektleitung", "Entwickler", "Design", "Mitglied"],
+      "channels": [
+        { "name": "aufgaben", "topic": "Neue Aufgaben, Zuständigkeiten, Status" },
+        { "name": "ideen", "topic": "Vorschläge und Brainstorming" },
+        {
+          "name": "entscheidungen",
+          "topic": "Getroffene Entscheidungen mit Begründung (nur Projektleitung schreibt)",
+          "readOnly": true,
+          "writers": ["Projektleitung"]
+        },
+        { "name": "meilensteine", "topic": "Ziele, Termine, Fortschritt" },
+        { "name": "ressourcen", "topic": "Links, Dokumente, Zugänge (ohne Passwörter!)" }
+      ]
+    },
+    {
+      "name": "💻 Entwicklung",
+      "roles": ["Projektleitung", "Entwickler"],
+      "channels": [
+        { "name": "dev-chat", "topic": "Technische Diskussionen" },
+        { "name": "code-review", "topic": "Pull Requests zum Review posten" },
+        { "name": "bugs", "topic": "Fehler melden: Was passiert? Was erwartet? Wie reproduzierbar?" },
+        { "name": "deployments", "topic": "Releases und Deployment-Meldungen (auch für Webhooks)" }
+      ]
+    },
+    {
+      "name": "🎨 Design",
+      "roles": ["Projektleitung", "Design"],
+      "channels": [
+        { "name": "design-chat", "topic": "Entwürfe und Diskussionen" },
+        { "name": "feedback", "topic": "Feedback zu Entwürfen" }
+      ]
+    },
+    {
+      "name": "🔒 Leitung",
+      "roles": ["Projektleitung"],
+      "channels": [{ "name": "leitung-intern", "topic": "Internes der Projektleitung" }]
+    },
+    {
+      "name": "🔊 Voice",
+      "roles": ["Projektleitung", "Entwickler", "Design", "Mitglied"],
+      "channels": [
+        { "name": "Besprechung", "type": "voice" },
+        { "name": "Fokus-Arbeit", "type": "voice" },
+        { "name": "Pair-Programming", "type": "voice" }
+      ]
+    }
+  ]
+}
