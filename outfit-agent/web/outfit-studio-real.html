@@ -1,0 +1,399 @@
+<title>Outfit-Studio Real</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lookbook stage left (the current look), spec sheet right, history strip and taste controls below */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --sunk:#e4e7ec; --line:#d3d8e0;
+  --fg:#16181d; --muted:#5b6270; --accent:#2b4a9b; --accent-fg:#ffffff; --stitch:#b8862f;
+  --ok:#2f7d4f; --warn:#a4561a;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --stitch:#d8a84f;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --stitch:#d8a84f;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.01em}
+h2{font-size:17px}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.timer{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.timer .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+.timer.paused .dot{background:var(--warn);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.timer .dot{animation:none}}
+.timer .count{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:9ch}
+.bar{height:3px;background:var(--sunk);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width 1s linear}
+button,.chip{font:500 13px var(--body);border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 14px;cursor:pointer}
+button:hover,.chip:hover{border-color:var(--accent)}
+button:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:1080/1350;max-width:100%;background:var(--sunk)}
+.stage .bar{border-radius:0}
+.spec{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.look-title{display:grid;gap:4px}
+.look-title h2{font-size:22px}
+.look-title span{color:var(--muted);font-size:13px}
+.items{list-style:none;margin:0;padding:0;display:grid}
+.items li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.sw{width:28px;height:28px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);position:relative;overflow:hidden}
+.sw i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-top-left-radius:4px}
+.items b{font-weight:600}
+.items small{display:block;color:var(--muted);font-size:12px}
+.hex{font-family:var(--mono);font-size:11.5px}
+.alt{opacity:.75}
+textarea,input{width:100%;font:13px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea.prompt{font:12px/1.5 var(--mono);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.history{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.thumb{padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--surface)}
+.thumb[aria-current="true"]{border-color:var(--accent)}
+.thumb img{display:block;width:100%;aspect-ratio:1080/1350;object-fit:cover}
+.switch{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600}
+.switch:hover{text-decoration:underline}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.shares{display:grid;gap:8px}
+.share{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.share .bar{height:8px;border-radius:4px}
+.share span:last-child{font:12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.msg{font-size:13px;color:var(--muted);min-height:1.5em;margin:0}
+.msg.ok{color:var(--ok)} .msg.warn{color:var(--warn)}
+label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+.note{font-size:12px;color:var(--muted);margin:0}
+code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Jeans · Hoodie · Schuhe · Mütze · Jogger · T-Shirt</div>
+      <h1>Outfit-Studio Real</h1>
+      <p>Alle 30 Sekunden ein neuer Look als realistisches Flat-Lay: Stoffstrukturen, Licht, Falten, Nähte und echter Untergrund. Gerendert im Browser, ohne KI-Dienst.</p>
+      <a class="switch" href="https://claude.ai/artifact/RmNNbmaaCB4u21EwzcyGKS" target="_blank" rel="noopener">Zum gezeichneten Outfit-Studio mit Farbcodes →</a>
+    </div>
+    <div class="timer" id="timer" role="status" aria-live="off">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="count" id="count">30 s</span>
+      <button id="pause" type="button">Pausieren</button>
+    </div>
+  </header>
+
+  <section class="studio">
+    <figure class="stage" style="margin:0">
+      <canvas id="stage-canvas" role="img" aria-label="Aktuelles Outfit" width="1080" height="1350"></canvas>
+      <div class="bar"><i id="progress"></i></div>
+    </figure>
+
+    <div class="spec">
+      <div class="panel">
+        <div class="look-title">
+          <span class="eyebrow" id="look-meta"></span>
+          <h2 id="look-title"></h2>
+          <span id="look-palette"></span>
+        </div>
+        <ul class="items" id="items"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Stilrichtung für die nächsten Looks</div>
+        <div class="controls" id="styles" role="group" aria-label="Stilrichtung">
+          <button class="chip" type="button" data-style="auto" aria-pressed="true">Nach Profil</button>
+          <button class="chip" type="button" data-style="oldMoney" aria-pressed="false">Old Money</button>
+          <button class="chip" type="button" data-style="streetwear" aria-pressed="false">Streetwear</button>
+          <button class="chip" type="button" data-style="retro" aria-pressed="false">Retro</button>
+          <button class="chip" type="button" data-style="mix" aria-pressed="false">Mix</button>
+        </div>
+        <div class="row">
+          <button class="primary" id="now" type="button">Neues Outfit jetzt</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label for="prompt">Prompt für einen KI-Bildgenerator (fotorealistisch)</label>
+        <textarea class="prompt" id="prompt" rows="5" readonly></textarea>
+        <div class="row"><button id="copy" type="button">Prompt kopieren</button><p class="msg" id="copy-msg"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Verlauf</h2><span class="note">Antippen zum Ansehen</span></div>
+    <div class="history" id="history"></div>
+  </section>
+
+  <section class="lower">
+    <form class="panel" id="learn">
+      <h2>Geschmack anpassen</h2>
+      <p class="note">Link und Notiz eintragen. Die Seite liest die Wörter im Link und in deiner Notiz (die Notiz zählt doppelt). „kein“, „keine“, „ohne“ zählen als Abneigung. Ganze Webseiten liest der Agent im Repo mit <code>pnpm outfit link</code>.</p>
+      <label for="url">Link
+        <input id="url" type="url" inputmode="url" placeholder="https://www.pinterest.com/pin/…">
+      </label>
+      <label for="note">Notiz
+        <input id="note" type="text" placeholder="z. B. old money, navy und beige, zopfstrick, keine neonfarben">
+      </label>
+      <div class="row"><button class="primary" type="submit">Übernehmen</button><p class="msg" id="learn-msg"></p></div>
+    </form>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Dein Profil</h2><span class="tag" id="prefs-version"></span>
+      </div>
+      <div class="shares" id="shares"></div>
+      <div><div class="eyebrow" style="margin-bottom:6px">Farben · Muster · Schnitte</div><div class="tags" id="liked"></div></div>
+      <div class="row">
+        <button id="reset" type="button">Profil zurücksetzen</button>
+        <button id="reset-yes" type="button" hidden>Ja, zurücksetzen</button>
+        <button id="reset-no" type="button" hidden>Abbrechen</button>
+      </div>
+      <p class="note">Das Profil wird nur in diesem Browser gespeichert.</p>
+    </div>
+  </section>
+</div>
+
+<script>"use strict";var OutfitLib=(()=>{var ue=Object.defineProperty;var it=Object.getOwnPropertyDescriptor;var ht=Object.getOwnPropertyNames;var ct=Object.prototype.hasOwnProperty;var dt=(e,r)=>{for(var t in r)ue(e,t,{get:r[t],enumerable:!0})},ft=(e,r,t,n)=>{if(r&&typeof r=="object"||typeof r=="function")for(let o of ht(r))!ct.call(e,o)&&o!==t&&ue(e,o,{get:()=>r[o],enumerable:!(n=it(r,o))||n.enumerable});return e};var gt=e=>ft(ue({},"__esModule",{value:!0}),e);var Vt={};dt(Vt,{GARMENTS:()=>te,GARMENT_LABEL:()=>N,PATTERN_LABEL:()=>W,STYLE_DEFS:()=>R,applySignals:()=>Xe,defaultPreferences:()=>Le,describePreferences:()=>et,extractSignals:()=>rt,generateOutfit:()=>We,hasSignals:()=>qe,normalizePreferences:()=>xe,renderOutfitPhoto:()=>Ye,renderOutfitSvg:()=>_e});var te=["jeans","hoodie","schuhe","muetze","jogger","tshirt"],v=["oldMoney","streetwear","retro"],J=["uni","nadelstreifen","breton","hahnentritt","glencheck","argyle","zopfstrick","colorblock","camo","schachbrett","seitenstreifen","grafik","siebziger-streifen","wellen","punkte","ringer"],g=(e,r,...t)=>({name:e,hex:r,tags:[e.toLowerCase(),...t]}),q=[g("Raw Indigo","#1f2a44","indigo","dunkel","dark","blau","blue"),g("Mid Wash","#4a6a93","blau","blue","mid"),g("Light Wash","#8fb0d0","hell","light","blau","blue"),g("Washed Black","#2b2b2e","schwarz","black"),g("Ecru Denim","#e9e1cf","ecru","creme","cream","weiss","white")],R={oldMoney:{label:"Old Money",keywords:["old money","oldmoney","quiet luxury","preppy","ivy","ivy league","country club","tennis","polo","yacht","cashmere","kaschmir","loro piana","ralph lauren","tailored","elegant","klassisch","classic","riviera","equestrian"],palettes:[{name:"Riviera",base:g("Navy","#1d2a44","blau","blue","dunkel"),mid:g("Camel","#b88a5a","braun","brown","beige"),accent:g("Bordeaux","#6d1f2c","rot","red","burgundy","weinrot"),light:g("Cream","#f1ead8","creme","ecru","weiss","white")},{name:"Country Club",base:g("Forest Green","#24392b","gruen","green","dunkel"),mid:g("Stone","#bdb5a3","grau","beige","taupe"),accent:g("Butter Yellow","#e8d48b","gelb","yellow","pastell"),light:g("Off White","#f4f1ea","weiss","white")},{name:"Cashmere Winter",base:g("Charcoal","#33343a","grau","grey","gray","dunkel"),mid:g("Oatmeal","#d8cbb3","beige","creme"),accent:g("Dusty Blue","#8aa1b8","blau","blue","hellblau"),light:g("Ivory","#f6f0e3","weiss","white","creme")},{name:"Equestrian",base:g("Chocolate","#3d2a20","braun","brown","dunkel"),mid:g("Tan","#c49a6c","braun","beige","cognac"),accent:g("Hunter Green","#355e3b","gruen","green","olive"),light:g("Bone","#ece4d4","creme","weiss","white")}],patterns:{hoodie:["zopfstrick","uni"],tshirt:["breton","uni"],jogger:["nadelstreifen","glencheck","hahnentritt","uni"],muetze:["zopfstrick","argyle","uni"],jeans:["uni"],schuhe:["uni"]},cuts:{jeans:["Straight Leg","Slim Straight","Pleated Denim"],hoodie:["Kaschmir-Hoodie","Zip-Hoodie aus Merino","Cable-Knit Hoodie"],schuhe:["Loafer","Suede Derby","Leder-Court-Sneaker","Boat Shoes"],muetze:["Kaschmir-Beanie","Zopfstrick-Beanie","Rippstrick-Beanie"],jogger:["Tailored Jogger","Wool-Blend Jogger","Plissee-Jogger"],tshirt:["Piqu\xE9-T-Shirt","Supima-Rundhals","Strick-T-Shirt"]},hsl:{sat:[15,40],light:[20,88],hues:[[200,232],[95,150],[18,40],[340,358]]},promptHint:"quiet luxury, old money aesthetic, soft natural daylight, linen backdrop"},streetwear:{label:"Streetwear",keywords:["streetwear","street","hype","hypebeast","skate","skater","urban","oversized","baggy","techwear","gorpcore","sneaker","sneakers","jordan","nike","supreme","stussy","carhartt","drop","graffiti","hip hop","y2k"],palettes:[{name:"Blackout Volt",base:g("Jet Black","#141414","schwarz","black","dunkel"),mid:g("Concrete","#8c8c8c","grau","grey","gray"),accent:g("Volt","#d4ff3a","neon","gelb","gruen","green"),light:g("Optic White","#f7f7f5","weiss","white")},{name:"Utility Olive",base:g("Olive","#4b5130","gruen","green","khaki","dunkel"),mid:g("Sand","#cdbb92","beige","khaki"),accent:g("Safety Orange","#ff6a13","orange","neon"),light:g("Bone","#ece6d8","creme","weiss","white")},{name:"Court Red",base:g("Washed Black","#2a2a2c","schwarz","black"),mid:g("Heather Grey","#a9a9ad","grau","grey","gray"),accent:g("Varsity Red","#c8102e","rot","red"),light:g("White","#fbfbfb","weiss","white")},{name:"Ice Lilac",base:g("Graphite","#2f3136","grau","grey","dunkel"),mid:g("Lilac","#b9a6d9","lila","purple","pastell","violett"),accent:g("Ice Blue","#7fd6f2","blau","blue","hellblau"),light:g("Cloud","#eef0f3","weiss","white")}],patterns:{hoodie:["colorblock","grafik","camo","uni"],tshirt:["grafik","colorblock","uni"],jogger:["seitenstreifen","camo","uni"],muetze:["schachbrett","uni"],jeans:["uni"],schuhe:["colorblock","uni"]},cuts:{jeans:["Baggy Fit","Carpenter Jeans","Wide Leg"],hoodie:["Oversized Heavyweight","Boxy Cropped Hoodie","Zip-Hoodie"],schuhe:["High-Top Sneaker","Chunky Runner","Skate-Shoe"],muetze:["Fisherman Beanie","Short Watch Cap","Logo-Beanie"],jogger:["Cargo-Jogger","Nylon Track Pant","Fleece Jogger"],tshirt:["Boxy Heavyweight Tee","Oversized Graphic Tee","Longline Tee"]},hsl:{sat:[55,95],light:[12,92],hues:[[0,360]]},promptHint:"streetwear editorial, concrete floor, hard flash photography, urban mood"},retro:{label:"Retro",keywords:["retro","vintage","thrift","secondhand","70s","80s","90s","70er","80er","90er","seventies","eighties","nineties","ringer","varsity","college","disco","groovy","americana","workwear"],palettes:[{name:"Seventies Sunset",base:g("Chocolate Brown","#4a2c1d","braun","brown","dunkel"),mid:g("Mustard","#d4a020","gelb","yellow","senf"),accent:g("Burnt Orange","#cc5a1e","orange","rost","rust"),light:g("Cream","#f2e6cc","creme","weiss","white")},{name:"Diner Teal",base:g("Deep Teal","#1f4e52","tuerkis","teal","gruen","dunkel"),mid:g("Peach","#f2a97e","pfirsich","orange","pastell"),accent:g("Cherry","#b3213a","rot","red"),light:g("Vanilla","#f6edd6","creme","weiss","white")},{name:"Varsity 80s",base:g("College Navy","#1c2541","blau","blue","navy","dunkel"),mid:g("Athletic Gold","#e0aa3e","gelb","gold","yellow"),accent:g("Kelly Green","#2e8b57","gruen","green"),light:g("Heather Oat","#e6dfcf","beige","creme")},{name:"Faded 90s",base:g("Faded Black","#3a3a3a","schwarz","black"),mid:g("Sage","#9cae8e","gruen","green","salbei"),accent:g("Dusty Rose","#c98b8b","rosa","pink","rose"),light:g("Washed White","#efeae0","weiss","white")}],patterns:{hoodie:["siebziger-streifen","colorblock","uni"],tshirt:["ringer","wellen","siebziger-streifen","uni"],jogger:["seitenstreifen","uni"],muetze:["siebziger-streifen","punkte","uni"],jeans:["uni"],schuhe:["seitenstreifen","uni"]},cuts:{jeans:["Flared Jeans","Bootcut","Relaxed 90s Fit"],hoodie:["Vintage College Hoodie","Faded Pullover","Half-Zip Fleece"],schuhe:["Suede Retro-Runner","Canvas Low-Top","Terrace Sneaker"],muetze:["Pom-Pom Beanie","Rippstrick-Watchcap","Ski-Beanie"],jogger:["Track Pant mit Paspel","Velours-Jogger","Vintage Sweatpant"],tshirt:["Ringer-Tee","Faded Band-Shirt","Pocket Tee"]},hsl:{sat:[35,70],light:[22,88],hues:[[8,55],[165,195],[90,140],[345,360]]},promptHint:"retro 70s/90s vintage look, warm film grain, kodak portra colours"}},W={uni:"Uni",nadelstreifen:"Nadelstreifen",breton:"Breton-Streifen",hahnentritt:"Hahnentritt",glencheck:"Glencheck",argyle:"Argyle",zopfstrick:"Zopfstrick",colorblock:"Color-Block",camo:"Camouflage",schachbrett:"Schachbrett",seitenstreifen:"Seitenstreifen",grafik:"Grafik-Print","siebziger-streifen":"70er-Streifen",wellen:"Retro-Wellen",punkte:"Punkte",ringer:"Ringer-Kontrastbund"},N={jeans:"Jeans",hoodie:"Hoodie",schuhe:"Schuhe",muetze:"M\xFCtze",jogger:"Jogger",tshirt:"T-Shirt"},Ge={ringer:["tshirt"],seitenstreifen:["jogger","schuhe"],grafik:["hoodie","tshirt"],colorblock:["hoodie","tshirt","schuhe"],breton:["tshirt","muetze"],nadelstreifen:["jogger","tshirt"],"siebziger-streifen":["hoodie","tshirt","muetze"]},Qe={uni:["minimal","clean","unifarben","solid","plain"],nadelstreifen:["pinstripe","nadelstreifen"],breton:["breton","marini\xE8re","mariniere","matrosen"],hahnentritt:["houndstooth","hahnentritt","pied de poule"],glencheck:["glencheck","glen plaid","plaid","karo","tartan","check"],argyle:["argyle","rautenmuster"],zopfstrick:["cable knit","zopfstrick","strick","knit","knitwear"],colorblock:["colorblock","color block","colour block","blocking"],camo:["camo","camouflage","military","tarn"],schachbrett:["checkerboard","schachbrett","checker"],seitenstreifen:["side stripe","track","tracksuit","seitenstreifen"],grafik:["graphic","grafik","logo","print","graffiti"],"siebziger-streifen":["70s stripe","rainbow stripe","multistripe"],wellen:["wave","wellen","psychedelic","groovy"],punkte:["polka","dots","punkte","gepunktet"],ringer:["ringer"]};var E=(e,r,t)=>{let n=r/100,o=t/100,s=l=>(l+e/30)%12,i=n*Math.min(o,1-o),h=l=>o-i*Math.max(-1,Math.min(s(l)-3,Math.min(9-s(l),1))),a=l=>Math.round(l*255).toString(16).padStart(2,"0");return`#${a(h(0))}${a(h(8))}${a(h(4))}`},Be=e=>{let r=parseInt(e.slice(1),16);return[r>>16&255,r>>8&255,r&255]},re=e=>{let[r,t,n]=Be(e).map(c=>c/255),o=Math.max(r,t,n),s=Math.min(r,t,n),i=(o+s)/2;if(o===s)return{h:0,s:0,l:i*100};let h=o-s,a=i>.5?h/(2-o-s):h/(o+s),l=o===r?(t-n)/h+(t<n?6:0):o===t?(n-r)/h+2:(r-t)/h+4;return l*=60,{h:l,s:a*100,l:i*100}},D=e=>{let[r,t,n]=Be(e).map(o=>{let s=o/255;return s<=.03928?s/12.92:((s+.055)/1.055)**2.4});return .2126*r+.7152*t+.0722*n},oe=(e,r)=>{let[t,n]=[D(e),D(r)].sort((o,s)=>s-o);return(t+.05)/(n+.05)},u=(e,r)=>{let{h:t,s:n,l:o}=re(e);return E(t,n,Math.max(0,Math.min(100,o+r)))},ut=[[15,"Rot"],[40,"Orange"],[65,"Senf"],[90,"Limette"],[150,"Gr\xFCn"],[185,"Petrol"],[215,"Blau"],[255,"Indigo"],[290,"Violett"],[330,"Beere"],[360,"Rot"]],Ne=e=>{var s,i;let{h:r,s:t,l:n}=re(e);if(t<12)return n<18?"Tiefschwarz":n<40?"Anthrazit":n<70?"Steingrau":n>90?"Kreidewei\xDF":"Hellgrau";let o=(i=(s=ut.find(([h])=>r<=h))==null?void 0:s[1])!=null?i:"Rot";return t<30&&n>60?`Gedecktes ${o}`:n<28?`Dunkles ${o}`:n>72?`Pastell-${o}`:t>75?`Kr\xE4ftiges ${o}`:o};var Z=e=>{let r=e>>>0;return()=>{r=r+1831565813>>>0;let t=r;return t=Math.imul(t^t>>>15,t|1),t^=t+Math.imul(t^t>>>7,t|61),((t^t>>>14)>>>0)/4294967296}},ne=(e,r)=>r[Math.floor(e()*r.length)],B=(e,r,t)=>{let n=r.map(i=>Math.max(.02,t(i))),o=n.reduce((i,h)=>i+h,0),s=e()*o;for(let i=0;i<r.length;i++)if(s-=n[i],s<=0)return r[i];return r[r.length-1]};var me=["base","mid","accent","light"],pe=(e,r)=>e.tags.reduce((t,n)=>{var o;return t+((o=r[n])!=null?o:0)},0),pt=(e,r)=>me.reduce((t,n)=>t+pe(e[n],r),0),mt=["analog","komplement\xE4r","triadisch","ton-in-ton"],se=(e,...r)=>{let t=Ne(e);return{name:t,hex:e,tags:[t.toLowerCase(),...r]}},bt=(e,r)=>{let t=Object.entries(r).filter(([,o])=>o>.5).map(([o])=>o);if(t.length===0)return;let n=ne(e,t);for(let o of v)for(let s of R[o].palettes)for(let i of me)if(s[i].tags.includes(n)){let h=re(s[i].hex);if(h.s>12)return h.h}},yt=(e,r,t)=>{var Q;let{sat:n,light:o,hues:s}=R[r].hsl,i=ne(e,mt),h=(O,z)=>O+e()*(z-O),[a,l]=ne(e,s),c=(Q=bt(e,t))!=null?Q:h(a,l),f={analog:[28,-28],komplement\u00E4r:[0,180],triadisch:[120,240],"ton-in-ton":[0,10]},[d,m]=f[i],w=h(n[0],n[1]),y=r==="streetwear",M=y?E(c,h(0,8),h(o[0],o[0]+8)):E(c,Math.min(w,35),h(o[0],o[0]+8)),$=y?E(40,h(0,8),h(o[1]-2,o[1]+3)):E(40,h(18,35),h(o[1]-2,o[1]+3)),C=E(c+d,w*.55,h(50,64)),P=E(c+m,h((n[0]+n[1])/2,n[1]),h(42,56)),k=[se(M,"dunkel"),se(C),se(P),se($,"hell")],K=[""," (dunkel)"," (mittel)"," (Akzent)"," (hell)"];return k.forEach((O,z)=>{k.slice(0,z).some(X=>X.name===O.name)&&(O.name+=K[z+1])}),{harmony:i,palette:{name:`Eigenkreation (${i})`,base:k[0],mid:k[1],accent:k[2],light:k[3]}}},kt={oldMoney:[3,1,0,0,2],streetwear:[1,2,2,3,0],retro:[1,3,3,1,1]},wt=(e,r,t)=>{var s;let n=(s=R[e].patterns[r])!=null?s:["uni"],o=r==="jeans"||r==="schuhe"?[]:Object.entries(t.patterns).filter(([i,h])=>{var a;return h>=1.5&&!n.includes(i)&&((a=Ge[i])!=null?a:["hoodie","tshirt","jogger","muetze"]).includes(r)}).map(([i])=>i);return[...new Set(["uni",...n,...o])]},$t=(e,r,t,n,o)=>{if(!o)return"uni";let s=wt(r,t,n);return B(e,s,i=>{var h;return i==="uni"?1.2:1+Math.max(-.9,(h=n.patterns[i])!=null?h:0)})},St=(e,r,t,n)=>B(e,R[r].cuts[t],o=>{let s=o.toLowerCase();return 1+Object.entries(n.cuts).reduce((i,[h,a])=>s.includes(h)?i+a:i,0)}),We=(e,r,t={})=>{var Oe,De,Ee,Ae,je,He,ze,Ie;let n=(De=(Oe=e.seed)!=null?Oe:t.seed)!=null?De:Math.floor(Math.random()*2147483648),o=Z(n),s=(Ee=t.now)!=null?Ee:new Date,i={...r.colors};if(e.colorHint){let p=e.colorHint.toLowerCase();i[p]=((Ae=i[p])!=null?Ae:0)+3}let h=()=>B(o,v,p=>r.styles[p]),a,l;e.style==="mix"?(a=h(),l=B(o,v.filter(p=>p!==a),p=>r.styles[p])):a=(je=e.style)!=null?je:h();let c=R[a],f=l!=null?l:a,d,m="kuratiert";o()<.6?d=B(o,c.palettes,p=>Math.exp(.5*Math.min(6,pt(p,i)))):{palette:d,harmony:m}=yt(o,a,i);let w=(He=e.bottom)!=null?He:o()<.5?"jeans":"jogger",y=(p,b)=>d[B(o,p,T=>b[p.indexOf(T)]+pe(d[T],i))],M=e.focus,$=y(["mid","accent","base"],[2,M==="hoodie"?4:1,1.5]),C=y(["light","accent","mid"],[3,M==="tshirt"?4:.8,.6]);(C.hex===$.hex||oe(C.hex,$.hex)<1.5)&&(C=$.hex===d.light.hex?d.base:d.light);let P=y(["base","mid"],[3,1.5]),k=B(o,q,p=>{let b=q.indexOf(p);return kt[a].filter(ee=>ee===b).length+pe(p,i)*.5}),K=y(["light","base","mid"],[2,2,M==="schuhe"?3:.7]),Q=y(["accent","base","mid"],[M==="muetze"?5:2,1.5,1]);Q.hex===$.hex&&(Q=d.base.hex===$.hex?d.accent:d.base);let O={jeans:k,jogger:P,hoodie:$,tshirt:C,schuhe:K,muetze:Q},z=[...te].sort((p,b)=>p===M?-1:b===M?1:o()-.5),X=0,x={};for(let p of z){let b=$t(o,a,p,r,X<2);b!=="uni"&&X++;let T=O[p],ee=[d.light,d.accent,d.base,d.mid].filter(ge=>ge.hex!==T.hex).sort((ge,lt)=>oe(lt.hex,T.hex)-oe(ge.hex,T.hex));x[p]={garment:p,cut:St(o,p==="jeans"||p==="schuhe"?f:o()<.5?a:f,p,r),color:T,pattern:b,patternColor:b==="uni"||b==="zopfstrick"?T:(ze=ee[o()<.7?0:1])!=null?ze:ee[0]}}let Re=l?`${c.label} \xD7 ${R[l].label}`:c.label,Te=p=>{let b=x[p],T=b.pattern==="uni"?"":b.pattern==="zopfstrick"?" mit Zopfstrick (Ton in Ton)":` mit ${W[b.pattern]} in ${b.patternColor.name}`;return`${N[p]}: ${b.cut} in ${b.color.name}${T}`},ve=["muetze","hoodie","tshirt",w,"schuhe"],ot=w==="jeans"?"jogger":"jeans",nt=`${Re} \u2013 Palette \u201E${d.name}\u201C (${m}). `+ve.map(Te).join(" \xB7 ")+` \xB7 Alternative: ${Te(ot)}.`,st=p=>{let b=x[p],T=b.pattern==="uni"?"":` with ${b.pattern} pattern in ${b.patternColor.hex}`;return`${b.color.name} (${b.color.hex}) ${b.cut} ${p==="muetze"?"beanie":p==="schuhe"?"shoes":p}${T}`},at=`Fashion flat lay photo, ${Re} outfit: `+ve.map(st).join(", ")+`. ${c.promptHint}${e.mood?`, ${e.mood}`:""}. High detail, no people, no text, no logos.`;return{id:(Ie=e.id)!=null?Ie:`${s.toISOString().replace(/[:.]/g,"-")}-${n.toString(36)}`,seed:n,createdAt:s.toISOString(),style:a,fusionWith:l,paletteName:d.name,harmony:m,bottom:w,palette:me.map(p=>d[p]),items:x,description:nt,imagePrompt:at,prefsVersion:r.version}};var be=640,ye=840,A=e=>e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),Mt=(e,r,t,n)=>{let o=r.color.hex,s=r.patternColor.hex,i=u(o,-14),h=(a,l,c)=>`<pattern id="${e}" patternUnits="userSpaceOnUse" width="${a}" height="${l}"><rect width="${a}" height="${l}" fill="${o}"/>${c}</pattern>`;switch(r.pattern){case"nadelstreifen":return h(14,14,`<rect x="6.4" width="1.2" height="14" fill="${s}" opacity=".85"/>`);case"breton":return h(18,18,`<rect y="0" width="18" height="6" fill="${s}"/>`);case"hahnentritt":return h(16,16,`<path d="M0 0h8v8H0z M8 8l8 8H8z M0 8l8 8V8z M8 0l8 8V0z" fill="${s}" opacity=".9"/>`);case"glencheck":return h(28,28,`<g fill="${s}" opacity=".45"><rect x="0" width="2" height="28"/><rect x="5" width="1" height="28"/><rect y="0" width="28" height="2"/><rect y="5" width="28" height="1"/></g><g fill="${i}" opacity=".35"><rect x="14" width="6" height="28"/><rect y="14" width="28" height="6"/></g>`);case"argyle":return h(32,44,`<path d="M16 0L32 22L16 44L0 22Z" fill="${s}" opacity=".8"/><path d="M0 0L32 44M32 0L0 44" stroke="${u(s,25)}" stroke-width="1" stroke-dasharray="3 3"/>`);case"zopfstrick":return h(22,30,`<path d="M5 0C17 8 17 22 5 30M17 0C5 8 5 22 17 30" fill="none" stroke="${i}" stroke-width="3" opacity=".55"/><rect x="0" width="1.5" height="30" fill="${i}" opacity=".4"/>`);case"colorblock":return h(t.w,t.h,`<rect y="${t.h*.55}" width="${t.w}" height="${t.h*.45}" fill="${s}"/><rect y="${t.h*.5}" width="${t.w}" height="${t.h*.05}" fill="${u(s,-20)}"/>`);case"camo":return h(70,70,`<g fill="${i}"><ellipse cx="14" cy="16" rx="14" ry="8" transform="rotate(25 14 16)"/><ellipse cx="52" cy="50" rx="16" ry="9" transform="rotate(-20 52 50)"/></g><g fill="${s}" opacity=".75"><ellipse cx="46" cy="14" rx="11" ry="6"/><ellipse cx="18" cy="52" rx="12" ry="7" transform="rotate(40 18 52)"/></g>`);case"schachbrett":return h(16,16,`<rect width="8" height="8" fill="${s}"/><rect x="8" y="8" width="8" height="8" fill="${s}"/>`);case"seitenstreifen":return h(t.w,t.h,`<rect x="${t.w*.06}" width="${t.w*.035}" height="${t.h}" fill="${s}"/><rect x="${t.w*.905}" width="${t.w*.035}" height="${t.h}" fill="${s}"/>`);case"grafik":return h(t.w,t.h,`<g transform="translate(${t.w/2} ${t.h*.48})"><circle r="${t.w*.13}" fill="none" stroke="${s}" stroke-width="6"/><path d="M${-t.w*.09} 0h${t.w*.18}M0 ${-t.w*.09}v${t.w*.18}" stroke="${s}" stroke-width="5"/><rect x="${-t.w*.16}" y="${t.w*.17}" width="${t.w*.32}" height="7" fill="${s}"/></g>`);case"siebziger-streifen":{let a=[n[1],n[2],n[3]].map(c=>c.hex),l=t.h*.42;return h(t.w,t.h,a.map((c,f)=>`<rect y="${l+f*12}" width="${t.w}" height="10" fill="${c}"/>`).join(""))}case"wellen":return h(40,22,`<path d="M0 11Q10 0 20 11T40 11" fill="none" stroke="${s}" stroke-width="3.5"/>`);case"punkte":return h(16,16,`<circle cx="4" cy="4" r="2.6" fill="${s}"/><circle cx="12" cy="12" r="2.6" fill="${s}"/>`);default:return""}},_=(e,r)=>r.pattern==="uni"||r.pattern==="ringer"?r.color.hex:`url(#${e})`,F=e=>u(e.color.hex,D(e.color.hex)<.05?18:-18),Ct=(e,r)=>{let t=F(e),n=_(r,e),o="M95 52L205 52L268 88L298 232L258 244L236 134L236 268L64 268L64 134L42 244L2 232L32 88Z",s=e.cut.toLowerCase().includes("zip");return`
+  <path d="${o}" fill="${n}" stroke="${t}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${o}" fill="url(#gloss)"/>
+  <rect x="64" y="252" width="172" height="16" fill="${u(e.color.hex,-8)}" stroke="${t}" stroke-width="1.5"/>
+  <path d="M2 232L42 244L45 230L6 218Z M298 232L258 244L255 230L294 218Z" fill="${u(e.color.hex,-8)}" stroke="${t}" stroke-width="1.5"/>
+  ${s?`<path d="M150 70V252" stroke="${t}" stroke-width="3" stroke-dasharray="2 2"/>`:`<path d="M100 188H200L214 246H86Z" fill="none" stroke="${t}" stroke-width="2"/>`}
+  <path d="M100 54Q100 6 150 6Q200 6 200 54Q176 80 150 80Q124 80 100 54Z" fill="${n}" stroke="${t}" stroke-width="2.5"/>
+  <path d="M118 52Q150 30 182 52Q168 70 150 70Q132 70 118 52Z" fill="${u(e.color.hex,-28)}"/>
+  <path d="M138 70L134 118M162 70L166 118" stroke="${e.patternColor.hex===e.color.hex?u(e.color.hex,30):e.patternColor.hex}" stroke-width="3" stroke-linecap="round"/>`},Lt=(e,r)=>{let t=F(e),n="M72 10Q125 36 178 10L245 46L218 98L190 82L190 206L60 206L60 82L32 98L5 46Z",o=e.pattern==="ringer"?e.patternColor.hex:u(e.color.hex,-10);return`
+  <path d="${n}" fill="${_(r,e)}" stroke="${t}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${n}" fill="url(#gloss)"/>
+  <path d="M72 10Q125 46 178 10" fill="none" stroke="${o}" stroke-width="${e.pattern==="ringer"?7:4}"/>
+  ${e.pattern==="ringer"?`<path d="M32 98L5 46M218 98L245 46" stroke="${o}" stroke-width="7"/>`:""}
+  ${e.cut.toLowerCase().includes("pocket")?`<rect x="140" y="70" width="30" height="34" fill="none" stroke="${t}" stroke-width="1.5"/>`:""}`},Pt=(e,r)=>{let t=F(e),o=/baggy|wide|flare|boot|relaxed|carpenter/i.test(e.cut)?"M20 24L200 24L218 312L124 312L110 124L96 312L2 312Z":"M22 24L198 24L204 312L126 312L110 124L94 312L16 312Z";return`
+  <path d="${o}" fill="${_(r,e)}" stroke="${t}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${o}" fill="url(#gloss)"/>
+  <rect x="20" y="2" width="180" height="24" rx="2" fill="${u(e.color.hex,-6)}" stroke="${t}" stroke-width="2"/>
+  <circle cx="110" cy="14" r="4" fill="#c9a24a"/>
+  <path d="M110 26V110M36 30Q40 64 74 66M184 30Q180 64 146 66" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-dasharray="4 3"/>
+  ${e.cut.toLowerCase().includes("carpenter")?'<rect x="160" y="140" width="14" height="70" fill="none" stroke="#c9a24a" stroke-width="1.5" stroke-dasharray="3 2"/>':""}`},Rt=(e,r)=>{let t=F(e),n="M26 24L194 24L200 284L130 288L110 124L90 288L20 284Z",o=u(e.color.hex,-10);return`
+  <path d="${n}" fill="${_(r,e)}" stroke="${t}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${n}" fill="url(#gloss)"/>
+  <rect x="22" y="2" width="176" height="26" rx="6" fill="${o}" stroke="${t}" stroke-width="2"/>
+  <path d="M100 28Q96 58 90 66M120 28Q124 58 130 66" stroke="${u(e.color.hex,30)}" stroke-width="2.5" fill="none"/>
+  <rect x="20" y="282" width="72" height="26" rx="5" fill="${o}" stroke="${t}" stroke-width="2"/>
+  <rect x="128" y="282" width="72" height="26" rx="5" fill="${o}" stroke="${t}" stroke-width="2"/>
+  ${e.cut.toLowerCase().includes("cargo")?`<rect x="150" y="150" width="40" height="46" rx="3" fill="none" stroke="${t}" stroke-width="2"/>`:""}`},Tt=(e,r)=>{let t=F(e),n=/high/i.test(e.cut),o=/loafer|boat|derby/i.test(e.cut),s=n?"M14 70Q10 10 52 6L84 6Q96 30 120 34Q168 40 190 58Q198 64 198 72L14 72Z":"M12 70Q14 28 58 22L104 18Q150 24 178 48Q198 56 198 72L12 72Z",i=o?u(e.color.hex,-25):"#f4f1ea";return`
+  <path d="${s}" fill="${_(r,e)}" stroke="${t}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${s}" fill="url(#gloss)"/>
+  <rect x="8" y="70" width="194" height="${o?9:16}" rx="6" fill="${i}" stroke="${u(i,-20)}" stroke-width="1.5"/>
+  ${o?`<path d="M96 30Q120 40 150 40" stroke="${e.patternColor.hex===e.color.hex?u(e.color.hex,-22):e.patternColor.hex}" stroke-width="4" fill="none"/>`:`<path d="M76 28L92 50M90 24L106 46M104 24L118 44" stroke="${u(e.color.hex,D(e.color.hex)>.5?-40:40)}" stroke-width="3" stroke-linecap="round"/>`}`},vt=(e,r)=>{let t=F(e),n=/pom/i.test(e.cut),s=/short|watch/i.test(e.cut)?34:14;return`
+  ${n?`<circle cx="75" cy="${s-2}" r="16" fill="${e.patternColor.hex===e.color.hex?u(e.color.hex,20):e.patternColor.hex}" stroke="${t}" stroke-width="1.5"/>`:""}
+  <path d="M10 104Q10 ${s} 75 ${s}Q140 ${s} 140 104Z" fill="${_(r,e)}" stroke="${t}" stroke-width="2.5"/>
+  <path d="M10 104Q10 ${s} 75 ${s}Q140 ${s} 140 104Z" fill="url(#gloss)"/>
+  <rect x="4" y="74" width="142" height="34" rx="8" fill="${u(e.color.hex,-8)}" stroke="${t}" stroke-width="2"/>
+  <path d="${Array.from({length:13},(i,h)=>`M${14+h*10.2} 78V104`).join("")}" stroke="${u(e.color.hex,-20)}" stroke-width="1.5"/>`},ke={hoodie:{box:{w:300,h:270},draw:Ct},tshirt:{box:{w:250,h:210},draw:Lt},jeans:{box:{w:220,h:314},draw:Pt},jogger:{box:{w:220,h:310},draw:Rt},schuhe:{box:{w:210,h:90},draw:Tt},muetze:{box:{w:150,h:110},draw:vt}},Ze=e=>D(e)>.4?"#1d1d1f":"#fafafa",_e=e=>{let r=R[e.style],t=e.style==="streetwear"?"#dcdcd8":e.style==="retro"?"#efe3cc":"#ece8df",n=e.fusionWith?`${r.label} \xD7 ${R[e.fusionWith].label}`:r.label,o=e.items,s=Object.keys(ke).map(c=>Mt(`p-${c}`,o[c],ke[c].box,e.palette)).join(""),i=(c,f,d,m=1)=>`<g transform="translate(${f} ${d}) scale(${m})" filter="url(#drop)">${ke[c].draw(o[c],`p-${c}`)}</g>`,h=(c,f,d)=>{let m=o[c],w=m.pattern==="uni"?"":` \xB7 ${W[m.pattern]}`;return`<text x="${f}" y="${d}" font-size="12" fill="#3a3a3c"><tspan font-weight="700">${A(N[c])}</tspan> ${A(m.cut)}</text><text x="${f}" y="${d+15}" font-size="11" fill="#6b6b70">${A(m.color.name)} ${m.color.hex}${A(w)}</text>`},a=e.palette.map((c,f)=>`<g transform="translate(${400+f%2*112} ${470+Math.floor(f/2)*64})"><rect width="104" height="56" rx="10" fill="${c.hex}" stroke="#0002"/><text x="8" y="24" font-size="11" font-weight="700" fill="${Ze(c.hex)}">${A(c.name)}</text><text x="8" y="42" font-size="10" fill="${Ze(c.hex)}" opacity=".8">${c.hex}</text></g>`).join(""),l=e.bottom==="jeans"?"jogger":"jeans";return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${be} ${ye}" width="${be}" height="${ye}" font-family="Helvetica, Arial, sans-serif">
+<defs>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+  <filter id="drop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/></filter>
+  ${s}
+</defs>
+<rect width="${be}" height="${ye}" fill="${t}"/>
+<text x="32" y="44" font-size="24" font-weight="700" fill="#1d1d1f">${A(n)}</text>
+<text x="32" y="66" font-size="13" fill="#55555a">Palette \u201E${A(e.paletteName)}\u201C \xB7 ${A(e.harmony)} \xB7 Seed ${e.seed}</text>
+${i("muetze",440,84,.95)}
+${i("hoodie",26,110)}
+${i("tshirt",360,220,.98)}
+${i(e.bottom,120,410,.98)}
+${i("schuhe",392,600,1)}
+${i("schuhe",410,656,1)}
+${a}
+${h("muetze",32,760)}
+${h("hoodie",32,796)}
+${h("tshirt",232,760)}
+${h(e.bottom,232,796)}
+${h("schuhe",432,796)}
+<text x="432" y="760" font-size="11" fill="#6b6b70">Alt.: ${A(N[l])} in ${A(o[l].color.name)}</text>
+</svg>`};var le=1080,he=1350,Y=he/860,we=1e4,ce=e=>{let r=e.cut.toLowerCase();switch(e.garment){case"jeans":return"denim";case"muetze":return"knit";case"hoodie":return/kaschmir|merino|cable/.test(r)?"knit":"fleece";case"tshirt":return/strick/.test(r)?"knit":"jersey";case"jogger":return/wool/.test(r)?"wool":/nylon|track/.test(r)?"nylon":/velours/.test(r)?"suede":"fleece";case"schuhe":return/suede|boat/.test(r)?"suede":/canvas|skate/.test(r)?"canvas":"leather"}},Se=(e,r)=>{let t=document.createElement("canvas");return t.width=e,t.height=r,t},ae=(e,r,t,n,o=r)=>{let s=Se(t,Math.max(2,Math.round(t*o/r))),i=s.getContext("2d"),h=i.createImageData(s.width,s.height);for(let c=0;c<s.width*s.height;c++){let f=128+(e()-.5)*2*n;h.data.set([f,f,f,255],c*4)}i.putImageData(h,0,0);let a=Se(r,o),l=a.getContext("2d");return l.imageSmoothingEnabled=!0,l.imageSmoothingQuality="high",l.drawImage(s,0,0,r,o),a},Ve=(e,r)=>{let n=ae(r,256,e==="leather"||e==="suede"?10:6,e==="leather"?18:8),o=n.getContext("2d"),s=o.getImageData(0,0,256,256),i=s.data,h=Array.from({length:256},()=>(r()-.5)*18);for(let a=0;a<256;a++)for(let l=0;l<256;l++){let c=(a*256+l)*4,f=r()-.5,d=i[c];switch(e){case"denim":d+=34*Math.sin((l+a)*2*Math.PI/4)+h[l]+f*26;break;case"jersey":d+=10*Math.sin(l*2*Math.PI/3)+f*18;break;case"fleece":d+=f*30;break;case"knit":d+=40*Math.sin(l*2*Math.PI/7)+16*Math.sin(a*2*Math.PI/5+(l%7<3.5?0:Math.PI))+f*14;break;case"wool":d+=f*34+(r()<.01?50:0);break;case"leather":d+=f*10;break;case"suede":d+=f*22;break;case"canvas":d+=26*Math.sin(l*2*Math.PI/3)*Math.sin(a*2*Math.PI/3)+f*14;break;case"nylon":d+=f*6-(l%18===0||a%18===0?14:0);break}d=Math.max(0,Math.min(255,d)),i[c]=i[c+1]=i[c+2]=d}return o.putImageData(s,0,0),(e==="fleece"||e==="suede")&&(o.globalAlpha=.5,o.drawImage(n,1,1),o.globalAlpha=1),n},j=(e,r,t,n,o)=>{e.save();let s=e.getTransform();e.shadowColor=n,e.shadowBlur=t*r,e.shadowOffsetX=we*s.a,e.shadowOffsetY=we*s.b,e.translate(-we,0),e.fillStyle="#000",e.strokeStyle="#000",o(),e.restore()},L=(e,r)=>{let t=parseInt(e.slice(1),16);return`rgba(${t>>16&255},${t>>8&255},${t&255},${r})`},de=e=>D(e)>.45?u(e,-22):u(e,22),S=(e,r,t,n=1.1,o=[4,3])=>{e.save(),e.setLineDash(o),e.lineCap="round",e.strokeStyle="rgba(0,0,0,.25)",e.lineWidth=n,e.translate(.6,.8),e.stroke(r),e.translate(-.6,-.8),e.strokeStyle=t,e.stroke(r),e.restore()},ie=(e,r,t,n,o,s,i=4.5,h=!0)=>{e.save(),e.beginPath(),e.rect(r,t,n,o),e.clip(),e.fillStyle=u(s,-6),e.fillRect(r,t,n,o);for(let a=h?r:t;a<(h?r+n:t+o);a+=i){let l=h?e.createLinearGradient(a,0,a+i,0):e.createLinearGradient(0,a,0,a+i);l.addColorStop(0,L(u(s,-22),.9)),l.addColorStop(.5,L(u(s,10),.9)),l.addColorStop(1,L(u(s,-22),.9)),e.fillStyle=l,h?e.fillRect(a,t,i,o):e.fillRect(r,a,n,i)}e.restore()},I=(e,r,t,n,o)=>{let s=e.createRadialGradient(r-n*.35,t-n*.35,n*.1,r,t,n);s.addColorStop(0,"#fff8e6"),s.addColorStop(.35,o),s.addColorStop(1,u(o,-30)),e.fillStyle=s,e.beginPath(),e.arc(r,t,n,0,Math.PI*2),e.fill()},H=(e,r,t,n)=>{e.save(),e.lineCap="round",e.lineJoin="round",e.strokeStyle="rgba(0,0,0,.28)",e.lineWidth=n+1.5,e.translate(.8,1.4),e.stroke(r),e.translate(-.8,-1.4),e.strokeStyle=t,e.lineWidth=n,e.stroke(r),e.strokeStyle="rgba(255,255,255,.35)",e.lineWidth=n*.3,e.translate(-n*.18,-n*.18),e.stroke(r),e.restore()},Ot=(e,r,t,n,o)=>{let s=r.patternColor.hex,i=u(r.color.hex,-14);e.save();let h=(a,l,c)=>{for(let f=-l;f<n+l;f+=l)for(let d=-a;d<t+a;d+=a)c(d,f)};switch(r.pattern){case"nadelstreifen":e.fillStyle=L(s,.85),h(14,n+14,a=>e.fillRect(a+6.4,0,1.1,n));break;case"breton":e.fillStyle=s,h(t+18,18,(a,l)=>e.fillRect(0,l,t,6));break;case"hahnentritt":e.fillStyle=s,h(16,16,(a,l)=>{e.beginPath(),e.rect(a,l,8,8),e.moveTo(a+8,l+8),e.lineTo(a+16,l+16),e.lineTo(a+8,l+16),e.moveTo(a,l+8),e.lineTo(a+8,l+16),e.lineTo(a+8,l+8),e.moveTo(a+8,l),e.lineTo(a+16,l+8),e.lineTo(a+16,l),e.fill()});break;case"glencheck":h(28,28,(a,l)=>{e.fillStyle=L(s,.4),e.fillRect(a,l,2,28),e.fillRect(a+5,l,1,28),e.fillRect(a,l,28,2),e.fillRect(a,l+5,28,1),e.fillStyle=L(i,.3),e.fillRect(a+14,l,6,28),e.fillRect(a,l+14,28,6)});break;case"argyle":h(32,44,(a,l)=>{e.fillStyle=L(s,.8),e.beginPath(),e.moveTo(a+16,l),e.lineTo(a+32,l+22),e.lineTo(a+16,l+44),e.lineTo(a,l+22),e.fill()});break;case"zopfstrick":e.strokeStyle=L(i,.6),e.lineWidth=3.4,h(22,30,(a,l)=>{e.beginPath(),e.moveTo(a+5,l),e.bezierCurveTo(a+17,l+8,a+17,l+22,a+5,l+30),e.moveTo(a+17,l),e.bezierCurveTo(a+5,l+8,a+5,l+22,a+17,l+30),e.stroke()});break;case"colorblock":e.fillStyle=s,e.fillRect(0,n*.55,t,n*.45),e.fillStyle=u(s,-20),e.fillRect(0,n*.5,t,n*.05);break;case"camo":{let a=Z(7);for(let l=0;l<t*n/900;l++)e.fillStyle=l%2?i:L(s,.75),e.beginPath(),e.ellipse(a()*t,a()*n,8+a()*12,4+a()*7,a()*Math.PI,0,Math.PI*2),e.fill();break}case"schachbrett":e.fillStyle=s,h(16,16,(a,l)=>{e.fillRect(a,l,8,8),e.fillRect(a+8,l+8,8,8)});break;case"seitenstreifen":e.fillStyle=s,e.fillRect(t*.06,0,t*.035,n),e.fillRect(t*.905,0,t*.035,n);break;case"grafik":e.strokeStyle=s,e.fillStyle=s,e.lineWidth=6,e.beginPath(),e.arc(t/2,n*.48,t*.13,0,Math.PI*2),e.stroke(),e.lineWidth=5,e.beginPath(),e.moveTo(t/2-t*.09,n*.48),e.lineTo(t/2+t*.09,n*.48),e.moveTo(t/2,n*.48-t*.09),e.lineTo(t/2,n*.48+t*.09),e.stroke(),e.fillRect(t/2-t*.16,n*.48+t*.17,t*.32,7);break;case"siebziger-streifen":[o[1],o[2],o[3]].forEach((a,l)=>{e.fillStyle=a,e.fillRect(0,n*.42+l*12,t,10)});break;case"wellen":e.strokeStyle=s,e.lineWidth=3.5,h(40,22,(a,l)=>{e.beginPath(),e.moveTo(a,l+11),e.quadraticCurveTo(a+10,l,a+20,l+11),e.quadraticCurveTo(a+30,l+22,a+40,l+11),e.stroke()});break;case"punkte":e.fillStyle=s,h(16,16,(a,l)=>{e.beginPath(),e.arc(a+4,l+4,2.6,0,Math.PI*2),e.arc(a+12,l+12,2.6,0,Math.PI*2),e.fill()});break}e.restore()},$e=new Map,Dt=e=>($e.has(e)||$e.set(e,Ve(e,Z(e.length*977))),$e.get(e)),G=(e,r,t,n,o,s,i=n.color.hex)=>{let{path:h,w:a,h:l}=t;if(e.save(),e.shadowColor="rgba(20,14,8,.42)",e.shadowBlur=22*r,e.shadowOffsetX=5*r,e.shadowOffsetY=9*r,e.fillStyle=i,e.fill(h),e.restore(),e.save(),e.clip(h),e.fillStyle=i,e.fillRect(-10,-10,a+20,l+20),i===n.color.hex&&Ot(e,n,a,l,o),t.fabric==="denim"){let w=(y,M,$,C,P)=>{let k=e.createRadialGradient(y,M,0,y,M,Math.max($,C));k.addColorStop(0,`rgba(255,255,255,${P})`),k.addColorStop(1,"rgba(255,255,255,0)"),e.fillStyle=k,e.fillRect(y-$,M-C,$*2,C*2)};w(a*.3,l*.33,46,70,.2),w(a*.7,l*.33,46,70,.2),w(a*.3,l*.62,30,34,.12),w(a*.7,l*.62,30,34,.12)}let c=e.createPattern(Dt(t.fabric),"repeat"),f=t.fabric==="knit"?.55:t.fabric==="denim"?.42:.5;c.setTransform(new DOMMatrix().scaleSelf(f,f)),e.globalCompositeOperation="overlay",e.globalAlpha=t.fabric==="leather"?.5:.8,e.fillStyle=c,e.fillRect(-10,-10,a+20,l+20),e.globalAlpha=1,e.globalCompositeOperation="source-over";let d=e.createLinearGradient(0,0,a,l);d.addColorStop(0,"rgba(255,250,240,.18)"),d.addColorStop(.55,"rgba(255,255,255,0)"),d.addColorStop(1,"rgba(0,0,0,.24)"),e.fillStyle=d,e.fillRect(-10,-10,a+20,l+20);let m=e.createRadialGradient(a*.45,l*.42,Math.min(a,l)*.1,a*.5,l*.5,Math.max(a,l)*.7);m.addColorStop(0,"rgba(255,255,255,.10)"),m.addColorStop(1,"rgba(0,0,0,.16)"),e.fillStyle=m,e.fillRect(-10,-10,a+20,l+20);for(let w=0;w<t.folds;w++){let y=s()*a,M=s()*l,$=(s()-.5)*1.2+(t.fabric==="denim"?Math.PI/2:s()*Math.PI),C=(.1+s()*.2)*Math.max(a,l),P=y+Math.cos($)*C,k=M+Math.sin($)*C,K=(y+P)/2+(s()-.5)*C*.6,Q=(M+k)/2+(s()-.5)*C*.6,O=5+s()*7,z=()=>{e.beginPath(),e.moveTo(y,M),e.quadraticCurveTo(K,Q,P,k),e.lineWidth=O,e.stroke()};j(e,r,13,"rgba(0,0,0,.26)",z),e.save(),e.translate(O*.9,-O*.6),j(e,r,12,"rgba(255,255,255,.14)",z),e.restore()}j(e,r,14,"rgba(0,0,0,.45)",()=>{e.lineWidth=10,e.stroke(h)}),e.restore()},Et=(e,r,t,n,o)=>{let s=new Path2D("M95 52L205 52L268 88L298 232L258 244L236 134L236 268L64 268L64 134L42 244L2 232L32 88Z"),i=ce(t);G(e,r,{path:s,w:300,h:270,fabric:i,folds:9},t,n,o);let h=de(t.color.hex);ie(e,64,252,172,17,t.color.hex);for(let d of["M2 232L42 244L45 230L6 218Z","M298 232L258 244L255 230L294 218Z"]){let m=new Path2D(d);e.save(),e.clip(m),ie(e,-10,200,320,60,t.color.hex,4,!1),e.restore()}if(S(e,new Path2D("M64 251H236"),h),/zip/i.test(t.cut)){e.fillStyle=u(t.color.hex,-30),e.fillRect(147,74,6,178);for(let d=76;d<250;d+=3.2)e.fillStyle=d%6.4<3.2?"#c9c6bd":"#8d8a82",e.fillRect(146,d,8,1.8);I(e,150,82,4.5,"#c9c6bd"),e.fillStyle="#a9a59c",e.fillRect(147.5,84,5,16)}else{let d=new Path2D("M100 188H200L214 246H86Z");j(e,r,6,"rgba(0,0,0,.35)",()=>{e.lineWidth=3,e.stroke(new Path2D("M100 189H200"))}),S(e,new Path2D("M102 191H198L211 244M102 191L89 244"),h),e.save(),e.strokeStyle=L(u(t.color.hex,-25),.6),e.lineWidth=1.4,e.stroke(d),e.restore()}let a=new Path2D("M100 54Q100 6 150 6Q200 6 200 54Q176 80 150 80Q124 80 100 54Z");G(e,r,{path:a,w:200,h:82,fabric:i,folds:3},t,n,o);let l=new Path2D("M118 52Q150 30 182 52Q168 70 150 70Q132 70 118 52Z");e.save(),e.clip(l);let c=e.createRadialGradient(150,46,2,150,56,36);c.addColorStop(0,u(t.color.hex,-45)),c.addColorStop(1,u(t.color.hex,-22)),e.fillStyle=c,e.fillRect(110,26,80,50),e.restore(),S(e,new Path2D("M104 54Q104 10 150 10Q196 10 196 54"),h);let f=t.patternColor.hex===t.color.hex?u(t.color.hex,32):t.patternColor.hex;H(e,new Path2D("M138 70Q134 96 133 120"),f,3.4),H(e,new Path2D("M162 70Q167 98 168 120"),f,3.4),I(e,133,122,2.6,"#c9c6bd"),I(e,168,122,2.6,"#c9c6bd")},At=(e,r,t,n,o)=>{let s=new Path2D("M72 10Q125 36 178 10L245 46L218 98L190 82L190 206L60 206L60 82L32 98L5 46Z");G(e,r,{path:s,w:250,h:210,fabric:ce(t),folds:7},t,n,o);let i=de(t.color.hex),h=t.pattern==="ringer",a=h?t.patternColor.hex:u(t.color.hex,-6),l=new Path2D("M72 10Q125 46 178 10");if(e.save(),e.lineCap="round",e.strokeStyle="rgba(0,0,0,.25)",e.lineWidth=9,e.translate(0,2),e.stroke(l),e.restore(),H(e,l,a,7),h&&(H(e,new Path2D("M33 96L7 47"),a,6),H(e,new Path2D("M217 96L243 47"),a,6)),S(e,new Path2D("M62 198H188"),i),S(e,new Path2D("M36 91L10 46M214 91L240 46"),i),/pocket/i.test(t.cut)){let c=new Path2D("M140 70H170V104H140Z");j(e,r,4,"rgba(0,0,0,.3)",()=>{e.lineWidth=2,e.stroke(c)}),S(e,c,i)}},jt=(e,r,t,n,o)=>{let s=/baggy|wide|flare|boot|relaxed|carpenter/i.test(t.cut),i=new Path2D(s?"M20 24L200 24L218 312L124 312L110 124L96 312L2 312Z":"M22 24L198 24L204 312L126 312L110 124L94 312L16 312Z");G(e,r,{path:i,w:220,h:314,fabric:"denim",folds:10},t,n,o);let h=new Path2D("M20 2H200V26H20Z");G(e,r,{path:h,w:220,h:28,fabric:"denim",folds:0},t,n,o,u(t.color.hex,-4));let a="#c98a3a";S(e,new Path2D("M22 6H198M22 22H198"),a,1.3),S(e,new Path2D("M110 26V96Q110 112 96 112M118 26V100"),a,1.3),S(e,new Path2D("M36 30Q40 64 74 66M184 30Q180 64 146 66"),a,1.3),S(e,new Path2D("M39 30Q43 60 74 62M181 30Q177 60 146 62"),a,1.3);for(let[l,c]of[[92,-1],[128,1]])for(let f=0;f<4;f++)j(e,r,4,"rgba(255,255,255,.28)",()=>{e.lineWidth=2,e.beginPath(),e.moveTo(l,70+f*8),e.quadraticCurveTo(l+c*20,66+f*9,l+c*42,72+f*11),e.stroke()});for(let l of[30,70,150,190])e.fillStyle=u(t.color.hex,-8),e.fillRect(l-3,0,6,28),S(e,new Path2D(`M${l-2} 2V26M${l+2} 2V26`),a,.8,[2,2]);if(I(e,110,14,6,"#b07a3e"),I(e,74,66,2.6,"#b07a3e"),I(e,146,66,2.6,"#b07a3e"),S(e,new Path2D(s?"M4 304H122M126 304H216":"M18 304H124M128 304H202"),a,1.3),/carpenter/i.test(t.cut)){let l=new Path2D("M160 140H174V210H160Z");j(e,r,4,"rgba(0,0,0,.35)",()=>{e.lineWidth=2,e.stroke(l)}),S(e,l,a)}},Ht=(e,r,t,n,o)=>{let s=new Path2D("M26 24L194 24L200 284L130 288L110 124L90 288L20 284Z"),i=ce(t);G(e,r,{path:s,w:220,h:310,fabric:i,folds:11},t,n,o);let h=de(t.color.hex);for(let[l,c,f,d]of[[22,2,176,26],[20,282,72,26],[128,282,72,26]])j(e,r,10,"rgba(0,0,0,.35)",()=>e.fillRect(l,c+3,f,d)),ie(e,l,c,f,d,t.color.hex,4,f<100);let a=u(t.color.hex,D(t.color.hex)>.4?-30:35);if(H(e,new Path2D("M102 24Q96 58 88 70"),a,3),H(e,new Path2D("M118 24Q124 58 132 70"),a,3),S(e,new Path2D("M110 28V118"),h),/cargo/i.test(t.cut)){let l=new Path2D("M150 150H190V196H150Z");G(e,r,{path:l,w:200,h:200,fabric:i,folds:1},t,n,o),S(e,new Path2D("M152 160H188"),h),I(e,170,156,2.4,"#3b3b3b")}},Fe=(e,r,t,n,o)=>{let s=/high/i.test(t.cut),i=/loafer|boat|derby/i.test(t.cut),h=new Path2D(i?"M12 74C12 52 20 40 36 40C60 40 80 30 110 30C150 30 186 44 200 62L200 74Z":s?"M14 74L14 14C14 8 20 6 28 6L58 6C64 6 66 10 68 14C80 26 110 34 148 42C176 48 196 56 200 66L200 74Z":"M12 74L12 46C12 34 18 28 30 28C38 28 44 34 52 34C58 34 62 22 70 18C76 15 82 18 84 24C100 30 124 36 148 42C176 48 196 56 200 66L200 74Z"),a=ce(t);G(e,r,{path:h,w:210,h:80,fabric:a,folds:2},t,n,o),a==="leather"&&j(e,r,7,"rgba(255,255,255,.45)",()=>{e.lineWidth=4,e.beginPath(),e.moveTo(140,34),e.quadraticCurveTo(170,42,186,58),e.stroke()});let l=i?u(t.color.hex,-30):"#f1ede4",c=new Path2D(`M8 70H202Q206 70 206 76V${i?80:84}Q206 ${i?86:90} 198 ${i?86:90}H14Q6 ${i?86:90} 6 ${i?80:84}V76Q6 70 8 70Z`);e.save(),e.shadowColor="rgba(0,0,0,.4)",e.shadowBlur=10*r,e.shadowOffsetY=4*r;let f=e.createLinearGradient(0,70,0,90);if(f.addColorStop(0,u(l,6)),f.addColorStop(1,u(l,-14)),e.fillStyle=f,e.fill(c),e.restore(),!i){e.strokeStyle=L(u(l,-25),.6),e.lineWidth=.8,e.beginPath();for(let m=10;m<204;m+=5)e.moveTo(m,80),e.lineTo(m,89);e.stroke()}let d=de(t.color.hex);if(i){S(e,new Path2D("M70 44C90 34 130 32 160 42C150 54 110 56 80 52"),d,1.1,[3,2]);let m=t.patternColor.hex===t.color.hex?u(t.color.hex,-22):t.patternColor.hex;H(e,new Path2D("M60 50Q90 44 120 48"),m,5),S(e,new Path2D("M14 70C16 54 24 46 38 46"),d,1,[3,2])}else{let m=new Path2D(s?"M14 74L14 36C26 34 36 44 40 74Z":"M12 74L12 46C24 44 34 54 38 74Z");e.save(),e.clip(h),e.fillStyle=L(u(t.color.hex,-18),.5),e.fill(m);let w=new Path2D("M150 74C152 58 160 46 168 46C184 50 198 58 200 66L200 74Z");e.fillStyle=L(u(t.color.hex,8),.35),e.fill(w),e.restore(),S(e,m,d,.9,[2.5,2]),S(e,new Path2D("M150 72C152 58 160 48 168 47"),d,.9,[2.5,2]),S(e,new Path2D(s?"M18 70L18 16C18 12 22 10 28 10L58 10":"M16 70L16 46C16 36 22 32 30 32C38 32 44 38 52 38"),d,.9,[3,2]);let y=D(t.color.hex)<.08||D(t.color.hex)>.6?"#f6f4ef":"#ffffff",M=s?6:4;for(let $=0;$<M;$++){let C=$/(M-1),P=(s?72:82)+C*(s?64:52),k=(s?20:28)+C*(s?20:12);I(e,P-4,k-3,1.8,"#9a968e"),I(e,P+5,k+5,1.8,"#9a968e"),H(e,new Path2D(`M${P-4} ${k-3}L${P+5} ${k+5}`),y,2.4),$>0&&H(e,new Path2D(`M${P-4} ${k+5}L${P+3} ${k-4}`),y,2.2)}(t.pattern==="seitenstreifen"||t.pattern==="colorblock")&&(e.save(),e.clip(h),e.fillStyle=t.patternColor.hex,t.pattern==="colorblock"?e.fillRect(0,52,210,20):(e.beginPath(),e.moveTo(70,70),e.quadraticCurveTo(110,40,160,48),e.lineTo(166,56),e.quadraticCurveTo(116,52,84,70),e.fill()),e.restore())}},zt=(e,r,t,n,o)=>{let s=/pom/i.test(t.cut),h=/short|watch/i.test(t.cut)?34:14,a=new Path2D(`M10 104Q10 ${h} 75 ${h}Q140 ${h} 140 104Z`);if(s){let c=t.patternColor.hex===t.color.hex?u(t.color.hex,18):t.patternColor.hex;e.save(),e.shadowColor="rgba(0,0,0,.35)",e.shadowBlur=12*r,e.shadowOffsetY=4*r,e.fillStyle=c,e.beginPath(),e.arc(75,h-2,17,0,Math.PI*2),e.fill(),e.restore(),e.lineCap="round";for(let f=0;f<260;f++){let d=o()*Math.PI*2,m=o()*17,w=75+Math.cos(d)*m,y=h-2+Math.sin(d)*m;e.strokeStyle=L(u(c,(o()-.5)*40),.8),e.lineWidth=.9,e.beginPath(),e.moveTo(w,y),e.lineTo(w+Math.cos(d)*4,y+Math.sin(d)*4),e.stroke()}}G(e,r,{path:a,w:150,h:110,fabric:"knit",folds:2},t,n,o),e.strokeStyle=L(u(t.color.hex,-25),.35),e.lineWidth=1;for(let c=-3;c<=3;c++)e.beginPath(),e.moveTo(75+c*3,h+2),e.quadraticCurveTo(75+c*14,h+30,75+c*20,74),e.stroke();j(e,r,10,"rgba(0,0,0,.45)",()=>e.fillRect(4,76,142,34)),ie(e,4,74,142,34,t.color.hex,5),e.save(),e.beginPath(),e.rect(4,74,142,34),e.clip();let l=e.createLinearGradient(0,74,0,108);l.addColorStop(0,"rgba(255,255,255,.18)"),l.addColorStop(1,"rgba(0,0,0,.25)"),e.fillStyle=l,e.fillRect(4,74,142,34),e.restore()},It=(e,r,t)=>{let n=le,o=he;if(r==="retro"){let i=n/6;for(let h=0;h<6;h++){let a=E(26+t()*8,38+t()*10,36+t()*9);e.fillStyle=a,e.fillRect(h*i,0,i,o),e.strokeStyle=L(u(a,-14),.55);for(let l=0;l<26;l++){let c=h*i+t()*i;e.lineWidth=.6+t()*1.6,e.beginPath(),e.moveTo(c,0);for(let f=0;f<=o;f+=40)e.lineTo(c+Math.sin(f/120+l)*5,f);e.stroke()}e.fillStyle="rgba(0,0,0,.45)",e.fillRect(h*i-1.5,0,3,o)}}else if(r==="streetwear"){e.fillStyle="#a9a8a3",e.fillRect(0,0,n,o),e.globalCompositeOperation="overlay",e.drawImage(ae(t,n,14,30,o),0,0),e.globalAlpha=.6,e.drawImage(ae(t,n,48,22,o),0,0),e.globalAlpha=1,e.globalCompositeOperation="source-over";for(let s=0;s<2600;s++)e.fillStyle=t()<.5?"rgba(0,0,0,.25)":"rgba(255,255,255,.3)",e.fillRect(t()*n,t()*o,1+t()*2,1+t()*2)}else{e.fillStyle="#e6dfd0",e.fillRect(0,0,n,o);let s=e.createPattern(Ve("canvas",t),"repeat");e.globalCompositeOperation="overlay",e.globalAlpha=.5,e.fillStyle=s,e.fillRect(0,0,n,o),e.globalAlpha=1,e.drawImage(ae(t,n,10,14,o),0,0),e.globalCompositeOperation="source-over"}},Gt=(e,r,t)=>{let n=le,o=he,s=e.createRadialGradient(n*.35,o*.3,n*.15,n*.5,o*.5,n*.95);s.addColorStop(0,"rgba(255,248,235,.10)"),s.addColorStop(.6,"rgba(0,0,0,0)"),s.addColorStop(1,"rgba(0,0,0,.32)"),e.fillStyle=s,e.fillRect(0,0,n,o),e.globalCompositeOperation="soft-light",e.fillStyle=r==="retro"?"rgba(255,170,90,.22)":r==="streetwear"?"rgba(120,140,170,.16)":"rgba(255,225,190,.14)",e.fillRect(0,0,n,o),e.globalCompositeOperation="source-over";let i=Se(256,256),h=i.getContext("2d"),a=h.createImageData(256,256);for(let l=0;l<a.data.length;l+=4){let c=128+(t()-.5)*(r==="retro"?90:55);a.data[l]=a.data[l+1]=a.data[l+2]=c,a.data[l+3]=255}h.putImageData(a,0,0),e.globalCompositeOperation="overlay",e.globalAlpha=.14,e.fillStyle=e.createPattern(i,"repeat"),e.fillRect(0,0,n,o),e.globalAlpha=1,e.globalCompositeOperation="source-over"},V=(e,r,t,n,o,s,i,h,a=0,l=0,c=0)=>{e.save(),e.translate((s+l/2)*Y,(i+c/2)*Y),e.rotate(a),e.scale(Y*h,Y*h),e.translate(-l/2,-c/2),r(e,Y*h,t,n,o),e.restore()},Ye=(e,r)=>{e.width=le,e.height=he;let t=e.getContext("2d"),n=Z(r.seed^24301),o=r.items,s=r.palette.map(a=>a.hex),i=()=>(n()-.5)*.08;It(t,r.style,n);let h=(le/Y-640)/2;return V(t,r.bottom==="jeans"?jt:Ht,o[r.bottom],s,n,h+70,420,1.12,i(),220,314),V(t,Et,o.hoodie,s,n,h+18,96,1.04,i(),300,270),V(t,At,o.tshirt,s,n,h+360,250,1.02,i(),250,210),V(t,zt,o.muetze,s,n,h+440,74,1.05,i()*2,150,110),V(t,Fe,o.schuhe,s,n,h+380,560,1.12,-.06+i(),210,92),V(t,Fe,o.schuhe,s,n,h+400,660,1.12,.03+i(),210,92),Gt(t,r.style,n),e};var Ke=.9,Qt=.15,Bt=200,Ce=(e,r)=>Object.fromEntries(e.map(t=>[t,r])),Le=()=>({version:0,updatedAt:new Date(0).toISOString(),styles:Ce(v,1),colors:{},patterns:Ce(J,0),cuts:{},links:[]}),Je=()=>({styles:{},colors:{},patterns:{},cuts:{}}),qe=e=>[e.styles,e.colors,e.patterns,e.cuts].some(r=>Object.keys(r).length>0),Ue=e=>Math.round(e*1e3)/1e3,Me=(e,r)=>{var o,s;let t=new Set([...Object.keys(e),...Object.keys(r)]),n={};for(let i of t){let h=Ue(((o=e[i])!=null?o:0)*Ke+((s=r[i])!=null?s:0));Math.abs(h)>=.01&&(n[i]=h)}return n},Xe=(e,r,t=new Date)=>{var s;let n=r.signals,o={...e.styles};for(let i of v)o[i]=Math.max(Qt,Ue(e.styles[i]*Ke+((s=n.styles[i])!=null?s:0)));return{version:e.version+1,updatedAt:t.toISOString(),styles:o,colors:Me(e.colors,n.colors),patterns:{...Ce(J,0),...Me(e.patterns,n.patterns)},cuts:Me(e.cuts,n.cuts),links:[...e.links,r].slice(-Bt)}},xe=e=>{var n,o,s,i;let r=Le();if(!e||typeof e!="object")return r;let t=e;return{version:typeof t.version=="number"?t.version:r.version,updatedAt:typeof t.updatedAt=="string"?t.updatedAt:r.updatedAt,styles:{...r.styles,...(n=t.styles)!=null?n:{}},colors:{...(o=t.colors)!=null?o:{}},patterns:{...r.patterns,...(s=t.patterns)!=null?s:{}},cuts:{...(i=t.cuts)!=null?i:{}},links:Array.isArray(t.links)?t.links:[]}},et=e=>{let r=(o,s)=>Object.entries(o).filter(([,i])=>i>0).sort((i,h)=>h[1]-i[1]).slice(0,s).map(([i])=>i),t=v.reduce((o,s)=>o+e.styles[s],0);return{styleShare:v.map(o=>`${o} ${Math.round(e.styles[o]/t*100)}%`).join(", "),topColors:r(e.colors,6),topPatterns:r(e.patterns,4),topCuts:r(e.cuts,4),links:e.links.length,version:e.version}};var Nt=["baggy","wide leg","oversized","boxy","cropped","slim","straight","flared","bootcut","relaxed","cargo","carpenter","pleated","plissee","tailored","loafer","derby","high-top","chunky","runner","skate","canvas","suede","zip","half-zip","fleece","nylon","track","kaschmir","merino","ringer","pocket","pom-pom","fisherman"],Wt=new Set(["kein","keine","keinen","nicht","ohne","no","not","without","never","nie"]),U=e=>e.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[_/+.\-]+/g," ").replace(/[^a-z0-9äöüé'& ]+/g," ").replace(/\s+/g," ").trim(),Zt=e=>{try{return decodeURIComponent(e.replace(/\+/g," "))}catch{return e}},_t=()=>{let e=new Set;for(let r of v)for(let t of R[r].palettes)for(let n of[t.base,t.mid,t.accent,t.light])n.tags.forEach(o=>e.add(o));return q.forEach(r=>r.tags.forEach(t=>e.add(t))),[...e].map(U).filter(r=>r.length>2)},Ft=_t(),Pe=(e,r)=>{let t=U(r);if(!t)return 0;let n=e.split(" "),o=t.split(" "),s=0;for(let i=0;i<=n.length-o.length;i++)if(o.every((h,a)=>n[i+a]===h)){let h=n.slice(Math.max(0,i-2),i);s+=h.some(a=>Wt.has(a))?-1:1}return Math.max(-3,Math.min(3,s))},tt=(e,r)=>r.reduce((t,n)=>t+Pe(e,n),0),fe=(e,r)=>{let t=Object.values(e).reduce((o,s)=>o+Math.max(0,s!=null?s:0),0);if(t<=r)return e;let n=r/t;return Object.fromEntries(Object.entries(e).map(([o,s])=>[o,Math.round((s!=null?s:0)*(s>0?n:1)*100)/100]))},rt=e=>{var o,s;let r=[{text:U(Zt(e.url)),weight:1},{text:U((o=e.pageText)!=null?o:""),weight:1},{text:U((s=e.note)!=null?s:""),weight:2}],t=Je(),n=(i,h,a)=>{var l;a!==0&&(i[h]=((l=i[h])!=null?l:0)+a)};for(let{text:i,weight:h}of r)if(i){for(let a of v)n(t.styles,a,tt(i,R[a].keywords)*h);for(let a of Ft)n(t.colors,a,Pe(i,a)*h);for(let a of J)n(t.patterns,a,tt(i,Qe[a])*h);for(let a of Nt)n(t.cuts,a,Pe(i,a)*h)}return{styles:fe(t.styles,3),colors:fe(t.colors,4),patterns:fe(t.patterns,3),cuts:fe(t.cuts,3)}};return gt(Vt);})();
+</script>
+<script>
+(() => {
+  const L = window.OutfitLib;
+  const INTERVAL = 30;
+  const KEY = "outfit-studio-real-prefs";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const STYLE_ORDER = ["oldMoney", "streetwear", "retro"];
+
+  const load = () => {
+    try { const raw = localStorage.getItem(KEY); if (raw) return L.normalizePreferences(JSON.parse(raw)); } catch (e) {}
+    return L.defaultPreferences();
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} };
+
+  let prefs = load();
+  let history = [];
+  let shownId = null;
+  let tick = 0;
+  let remaining = INTERVAL;
+  let paused = false;
+  let styleFilter = "auto";
+
+  const thumbCanvas = document.createElement("canvas");
+  thumbCanvas.width = 216; thumbCanvas.height = 270;
+  const thumbUrl = (src) => {
+    const t = thumbCanvas.getContext("2d");
+    t.drawImage(src, 0, 0, 216, 270);
+    return thumbCanvas.toDataURL("image/jpeg", 0.82);
+  };
+  const styleName = (o) => o.fusionWith ? L.STYLE_DEFS[o.style].label + " × " + L.STYLE_DEFS[o.fusionWith].label : L.STYLE_DEFS[o.style].label;
+
+  // Same rotation as the repo's feeder agent, with the style chips on top.
+  const feederRequest = (n) => {
+    const styles = ["oldMoney", "streetwear", "retro", "mix"];
+    const top = L.describePreferences(prefs).topColors;
+    return {
+      type: "outfit",
+      style: styleFilter !== "auto" ? styleFilter : (n % 5 === 4 ? undefined : styles[n % styles.length]),
+      focus: L.GARMENTS[n % L.GARMENTS.length],
+      bottom: n % 2 === 0 ? "jeans" : "jogger",
+      colorHint: top.length > 0 && n % 3 === 0 ? top[n % top.length] : undefined,
+    };
+  };
+
+  const show = (o) => {
+    shownId = o.id;
+    const cv = $("stage-canvas");
+    L.renderOutfitPhoto(cv, o);
+    if (!o._url) o._url = thumbUrl(cv);
+    cv.setAttribute("aria-label", styleName(o) + " Outfit, Palette " + o.paletteName);
+    $("look-meta").textContent = new Date(o.createdAt).toLocaleTimeString("de-DE") + " · Seed " + o.seed;
+    $("look-title").textContent = styleName(o);
+    $("look-palette").textContent = "Palette „" + o.paletteName + "“ · " + o.harmony;
+    const other = o.bottom === "jeans" ? "jogger" : "jeans";
+    const order = ["muetze", "hoodie", "tshirt", o.bottom, "schuhe", other];
+    $("items").innerHTML = order.map((g) => {
+      const it = o.items[g];
+      const pat = it.pattern === "uni" ? "Uni" : L.PATTERN_LABEL[it.pattern] + (it.patternColor.hex !== it.color.hex ? " in " + it.patternColor.name : "");
+      const corner = it.patternColor.hex !== it.color.hex ? '<i style="background:' + it.patternColor.hex + '"></i>' : "";
+      return '<li class="' + (g === other ? "alt" : "") + '"><span class="sw" style="background:' + it.color.hex + '">' + corner + '</span><div><b>' + esc(L.GARMENT_LABEL[g]) + (g === other ? " (Alternative)" : "") + '</b> · ' + esc(it.cut) +
+        '<small>' + esc(it.color.name) + ' <span class="hex">' + it.color.hex + '</span> · ' + esc(pat) + '</small></div></li>';
+    }).join("");
+    $("prompt").value = o.imagePrompt;
+    $("copy-msg").textContent = "";
+    renderHistory();
+  };
+
+  const renderHistory = () => {
+    $("history").innerHTML = history.map((o, i) =>
+      '<button class="thumb" type="button" data-i="' + i + '" aria-current="' + (o.id === shownId) + '" aria-label="' + esc(styleName(o)) + ' ansehen"><img src="' + o._url + '" alt=""></button>'
+    ).join("");
+  };
+
+  const next = (override) => {
+    const req = Object.assign(feederRequest(tick++), override || {});
+    const o = L.generateOutfit(req, prefs);
+    history.unshift(o);
+    history = history.slice(0, 24);
+    remaining = INTERVAL;
+    show(o);
+    updateTimer();
+  };
+
+  const updateTimer = () => {
+    $("count").textContent = paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("timer").classList.toggle("paused", paused);
+    $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
+    $("progress").style.width = ((INTERVAL - remaining) / INTERVAL) * 100 + "%";
+  };
+
+  const renderPrefs = () => {
+    const total = STYLE_ORDER.reduce((s, k) => s + prefs.styles[k], 0);
+    $("shares").innerHTML = STYLE_ORDER.map((k) => {
+      const pct = Math.round((prefs.styles[k] / total) * 100);
+      return '<div class="share"><span>' + L.STYLE_DEFS[k].label + '</span><div class="bar"><i style="width:' + pct + '%;transition:none"></i></div><span>' + pct + ' %</span></div>';
+    }).join("");
+    const d = L.describePreferences(prefs);
+    const liked = [].concat(d.topColors, d.topPatterns, d.topCuts);
+    $("liked").innerHTML = liked.length ? liked.map((t) => '<span class="tag">' + esc(t) + '</span>').join("") : '<span class="note">Noch nichts gelernt. Schick einen Link mit Notiz.</span>';
+    $("prefs-version").textContent = "Version " + d.version + " · " + d.links + " Link(s)";
+  };
+
+  // --- events
+  $("pause").addEventListener("click", () => { paused = !paused; updateTimer(); });
+  $("now").addEventListener("click", () => next());
+  $("styles").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-style]"); if (!b) return;
+    styleFilter = b.dataset.style;
+    document.querySelectorAll("#styles [data-style]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    next();
+  });
+  $("history").addEventListener("click", (e) => {
+    const b = e.target.closest(".thumb"); if (!b) return;
+    show(history[Number(b.dataset.i)]);
+  });
+  $("copy").addEventListener("click", () => {
+    const t = $("prompt").value;
+    const fallback = () => { $("prompt").select(); $("copy-msg").textContent = "Markiert. Jetzt kopieren."; };
+    try {
+      navigator.clipboard.writeText(t).then(() => { $("copy-msg").textContent = "Kopiert."; }, fallback);
+    } catch (e) { fallback(); }
+  });
+  $("learn").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = $("url").value.trim();
+    const note = $("note").value.trim();
+    const msg = $("learn-msg");
+    if (!url && !note) { msg.className = "msg warn"; msg.textContent = "Trag einen Link oder eine Notiz ein."; return; }
+    const signals = L.extractSignals({ url: url || "", note });
+    if (!L.hasSignals(signals)) {
+      msg.className = "msg warn";
+      msg.textContent = "Keine Stil-Hinweise erkannt. Nenne in der Notiz z. B. Stil, Farbe, Muster oder Schnitt.";
+      return;
+    }
+    prefs = L.applySignals(prefs, { url: url || "notiz", note: note || undefined, addedAt: new Date().toISOString(), signals });
+    save();
+    renderPrefs();
+    const lead = Object.entries(signals.styles).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+    next(lead ? { style: lead[0] } : {});
+    msg.className = "msg ok";
+    msg.textContent = "Profil aktualisiert (Version " + prefs.version + "). Der neue Look folgt schon deinem Geschmack.";
+    $("url").value = ""; $("note").value = "";
+  });
+  $("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-yes").hidden = false; $("reset-no").hidden = false; });
+  $("reset-no").addEventListener("click", () => { $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true; });
+  $("reset-yes").addEventListener("click", () => {
+    prefs = L.defaultPreferences(); save(); renderPrefs();
+    $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true;
+    next();
+  });
+
+  setInterval(() => {
+    if (paused) return;
+    remaining -= 1;
+    if (remaining <= 0) next(); else updateTimer();
+  }, 1000);
+
+  renderPrefs();
+  // open with a few looks so the history is not empty
+  for (let i = 0; i < 4; i++) next();
+})();
+</script>

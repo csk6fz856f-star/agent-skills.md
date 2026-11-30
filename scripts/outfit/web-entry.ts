@@ -3,6 +3,7 @@
 
 export { generateOutfit } from "../../lib/outfit/generator";
 export { renderOutfitSvg } from "../../lib/outfit/render-svg";
+export { renderOutfitPhoto } from "../../lib/outfit/render-canvas";
 export {
   applySignals,
   defaultPreferences,

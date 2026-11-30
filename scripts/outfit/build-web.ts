@@ -1,5 +1,6 @@
-// Builds outfit-agent/web/outfit-studio.html: one self-contained page that
-// runs the generator in the browser and shows a new look every 30 seconds.
+// Builds the two self-contained studio pages in outfit-agent/web/: the drawn
+// one (outfit-studio.html) and the realistic one (outfit-studio-real.html).
+// Both run the generator in the browser and show a new look every 30 seconds.
 //
 //   pnpm outfit:web
 
@@ -26,12 +27,23 @@ const main = async () => {
     write: false,
   });
   const lib = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-  const template = await readFile(join(webDir, "template.html"), "utf8");
-  const out = template.replace("/*__OUTFIT_LIB__*/", () => lib);
-  await writeFile(join(webDir, "outfit-studio.html"), out);
-  console.log(
-    `outfit-studio.html geschrieben (${Math.round(out.length / 1024)} KB)`
-  );
+  // published URLs of both pages, so each can link to the other
+  const links = JSON.parse(
+    await readFile(join(webDir, "links.json"), "utf8")
+  ) as Record<string, string>;
+  const pages = [
+    ["template.html", "outfit-studio.html"],
+    ["template-real.html", "outfit-studio-real.html"],
+  ];
+  for (const [src, dest] of pages) {
+    const template = await readFile(join(webDir, src), "utf8");
+    const out = template
+      .replace("/*__OUTFIT_LIB__*/", () => lib)
+      .replace("__STUDIO_URL__", links.studio)
+      .replace("__REAL_URL__", links.real);
+    await writeFile(join(webDir, dest), out);
+    console.log(`${dest} geschrieben (${Math.round(out.length / 1024)} KB)`);
+  }
 };
 
 main().catch((e) => {

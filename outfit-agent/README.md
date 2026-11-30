@@ -6,13 +6,21 @@ Schuhe, Mütze, Jogger und T-Shirt** in den Stilwelten **Old Money**,
 Aus jedem Link, den du schickst, lernt er deinen Geschmack und passt den
 Bild-Generator sofort an.
 
-## Live-Studio im Browser
+## Live-Studios im Browser
 
-`outfit-agent/web/outfit-studio.html` ist eine einzelne Seite, die den
-Generator direkt im Browser ausführt: alle 30 Sekunden ein neues Outfit,
-Stil-Auswahl, Verlauf, KI-Prompt zum Kopieren und ein Formular für Links mit
-Notiz. Sie braucht keinen Server. Nach Änderungen am Generator neu bauen mit
-`pnpm outfit:web`.
+Zwei eigenständige Seiten führen den Generator direkt im Browser aus: alle
+30 Sekunden ein neues Outfit, Stil-Auswahl, Verlauf, KI-Prompt zum Kopieren und
+ein Formular für Links mit Notiz. Sie brauchen keinen Server.
+
+| Seite                         | Bilder                                                                                                                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/outfit-studio.html`      | gezeichnete Flat-Lays mit Farbcodes und Palette                                                                                                                              |
+| `web/outfit-studio-real.html` | realistische Flat-Lays: Stoffstrukturen (Denim, Rippstrick, Fleece, Leder, Wildleder, Canvas), Licht, Falten, Nähte, Nieten und ein Untergrund je Stil (Leinen, Beton, Holz) |
+
+Die realistischen Bilder werden im Browser gerendert (`lib/outfit/render-canvas.ts`)
+und sind keine Fotos. Echte Fotos erzeugt der Agent mit einem KI-Bildmodell
+(siehe unten). Beide Seiten verlinken aufeinander; die Adressen stehen in
+`web/links.json`. Nach Änderungen neu bauen mit `pnpm outfit:web`.
 
 ## Schnellstart
 
