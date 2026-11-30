@@ -11,3 +11,8 @@ Kurzfassungen der 3D-TikToks für die virtuelle Anprobe (Stoffspiegel). Neueste 
 - Ordner: tiktok-3d/2025-10-14_blenderhues_7561018190046711058/ · Gewicht: 1.2
 - Stoff/Teil: rechteckiges Tuch als Umhang, kein Kleidungsstück
 - Vorschläge: [niedrig] Farbe-nach-Objekt als Debug-Ansicht
+
+## 2026-06-03 @cg.slacker – Zweilagiges Kleid, Kick und Ausschwingen [3d]
+- Ordner: tiktok-3d/2026-06-03_cg.slacker_7647148010337586454/ · Gewicht: 1.2
+- Stoff/Teil: langes Kleid, halbtransparenter Oberstoff über Unterrock
+- Vorschläge: [mittel] Zwei Lagen (Stoff–Stoff-Kontakt) / [mittel] Nachschwingen ca. 3–4 s als Referenz / [niedrig] Gegenlicht-Render
