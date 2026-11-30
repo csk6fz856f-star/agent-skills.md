@@ -70,6 +70,9 @@ Ausgabe je Zeile:
 | `FEHLER 404 <url>` | Seite existiert nicht (mehr) | „Link nicht erreichbar (404)“; Archivversion suchen (web.archive.org) |
 | `FEHLER 403 <url>` | oft Bot-Schutz der Website | „nicht automatisch prüfbar“ – **nicht** als falsch werten |
 | `NICHT_PRUEFBAR 000 <url>` | keine Antwort: Netzsperre der Umgebung, DNS, Zeitüberschreitung | „nicht automatisch prüfbar“ |
+| `UNGUELTIG --- <eingabe>` | keine http(s)-URL (z. B. Tippfehler, `file://`, Text) | Eingabe korrigieren |
+
+Leerzeilen, Zeilen mit `#` am Anfang, Leerzeichen am Rand und Windows-Zeilenenden werden toleriert.
 
 Exit-Code `0` = alle OK, `1` = mindestens ein Link nicht OK, `2` = keine URLs / curl fehlt.
 
