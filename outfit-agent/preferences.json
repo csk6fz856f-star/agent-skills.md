@@ -1,71 +1,72 @@
 {
-  "version": 21,
-  "updatedAt": "2026-11-30T18:51:36.333Z",
+  "version": 22,
+  "updatedAt": "2026-11-30T18:52:01.793Z",
   "styles": {
-    "oldMoney": 9.483,
-    "streetwear": 13.286,
-    "retro": 5.294
+    "oldMoney": 10.035,
+    "streetwear": 13.457,
+    "retro": 4.765
   },
   "colors": {
-    "gruen": 1.624,
-    "grau": 4.863,
-    "navy": 2.595,
-    "blau": 0.405,
-    "bordeaux": 5.163,
-    "rot": 1.552,
-    "schwarz": 7.515,
-    "dunkel": 0.531,
-    "braun": 4.687,
-    "hellblau": 2.332,
-    "rosa": 0.247,
-    "creme": 3.802,
-    "beige": 2.003,
-    "weiss": 0.602,
-    "orange": 0.426,
-    "hell": 0.482,
-    "camel": 0.923
+    "gruen": 1.462,
+    "grau": 4.377,
+    "navy": 2.336,
+    "blau": 0.365,
+    "bordeaux": 4.647,
+    "rot": 1.397,
+    "schwarz": 10.764,
+    "dunkel": 0.478,
+    "braun": 4.218,
+    "hellblau": 2.099,
+    "rosa": 0.222,
+    "creme": 3.422,
+    "beige": 1.803,
+    "weiss": 0.542,
+    "orange": 0.383,
+    "hell": 0.434,
+    "camel": 0.831
   },
   "patterns": {
     "uni": 0,
-    "nadelstreifen": 0.766,
+    "nadelstreifen": 0.689,
     "breton": 0,
     "hahnentritt": 0,
-    "glencheck": 5.371,
+    "glencheck": 4.834,
     "argyle": 0,
-    "zopfstrick": 4.508,
+    "zopfstrick": 4.057,
     "colorblock": 0,
-    "camo": 0.446,
+    "camo": 0.401,
     "schachbrett": 0,
-    "seitenstreifen": 1.38,
-    "grafik": 1.373,
+    "seitenstreifen": 1.242,
+    "grafik": 1.236,
     "siebziger-streifen": 0,
     "wellen": 0,
     "punkte": 0,
     "ringer": 0
   },
   "cuts": {
-    "baggy": -13.114,
-    "wide leg": -10.68,
-    "oversized": 0.565,
-    "boxy": 2.143,
-    "derby": 1.093,
-    "zip": 4.379,
-    "loafer": 0.858,
-    "runner": 0.419,
-    "suede": 2.872,
-    "cropped": 5.691,
-    "straight": 3.417,
-    "pleated": 1.021,
-    "track": 0.596,
-    "cargo": -1.352,
-    "half-zip": 1.066,
-    "kaschmir": 0.191,
-    "tailored": 1.562,
-    "slim": 3.038,
-    "flared": -0.543,
-    "relaxed": 0.287,
-    "chunky": 0.319,
-    "fleece": 0.319
+    "baggy": -13.803,
+    "wide leg": -9.612,
+    "oversized": 0.508,
+    "boxy": 1.929,
+    "derby": 0.984,
+    "zip": 3.941,
+    "loafer": 0.772,
+    "runner": 0.377,
+    "suede": 2.585,
+    "cropped": 5.722,
+    "straight": 3.675,
+    "pleated": 0.919,
+    "track": 0.536,
+    "cargo": -1.217,
+    "half-zip": 0.959,
+    "kaschmir": 0.172,
+    "tailored": 2.006,
+    "slim": 2.734,
+    "flared": -0.489,
+    "relaxed": 0.858,
+    "chunky": 0.287,
+    "fleece": 0.287,
+    "pocket": 0.6
   },
   "links": [
     {
@@ -606,6 +607,29 @@
           "wide leg": -2,
           "slim": 1.5,
           "straight": 1.5
+        }
+      }
+    },
+    {
+      "url": "https://www.tiktok.com/@mtr.9lg/video/7629284368044920096",
+      "note": "old money streetwear, blouson overshirt cropped anthrazit wolle, pocket, tshirt schwarz, hose schwarz relaxed straight tailored, sneaker schwarz, uni, anthrazit schwarz, keine baggy",
+      "addedAt": "2026-11-30T18:52:01.793Z",
+      "signals": {
+        "styles": {
+          "oldMoney": 1.5,
+          "streetwear": 1.5
+        },
+        "colors": {
+          "schwarz": 4
+        },
+        "patterns": {},
+        "cuts": {
+          "baggy": -2,
+          "cropped": 0.6,
+          "straight": 0.6,
+          "relaxed": 0.6,
+          "tailored": 0.6,
+          "pocket": 0.6
         }
       }
     }
