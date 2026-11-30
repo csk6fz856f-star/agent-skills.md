@@ -10,6 +10,9 @@ import {
   type Pattern,
 } from "./catalog";
 import { emptySignals, type Signals } from "./preferences";
+import { normalizeText, scoreKeyword } from "../fashion/text";
+
+export { normalizeText, scoreKeyword };
 
 export const CUT_KEYWORDS = [
   "baggy",
@@ -48,31 +51,6 @@ export const CUT_KEYWORDS = [
   "fisherman",
 ];
 
-const NEGATIONS = new Set([
-  "kein",
-  "keine",
-  "keinen",
-  "nicht",
-  "ohne",
-  "no",
-  "not",
-  "without",
-  "never",
-  "nie",
-]);
-
-export const normalizeText = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .replace(/ß/g, "ss")
-    .replace(/[_/+.\-]+/g, " ")
-    .replace(/[^a-z0-9äöüé'& ]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
 const safeDecode = (url: string) => {
   try {
     return decodeURIComponent(url.replace(/\+/g, " "));
@@ -91,25 +69,6 @@ const allColorTags = (): string[] => {
   return [...tags].map(normalizeText).filter((t) => t.length > 2);
 };
 export const COLOR_TAGS = allColorTags();
-
-/**
- * Count keyword hits in normalized text. A hit directly preceded (within two
- * words) by a negation like "kein"/"no" counts as -1 instead of +1.
- */
-export const scoreKeyword = (text: string, keyword: string) => {
-  const kw = normalizeText(keyword);
-  if (!kw) return 0;
-  const words = text.split(" ");
-  const kwWords = kw.split(" ");
-  let score = 0;
-  for (let i = 0; i <= words.length - kwWords.length; i++) {
-    if (kwWords.every((w, j) => words[i + j] === w)) {
-      const before = words.slice(Math.max(0, i - 2), i);
-      score += before.some((w) => NEGATIONS.has(w)) ? -1 : 1;
-    }
-  }
-  return Math.max(-3, Math.min(3, score));
-};
 
 const sumKeywords = (text: string, keywords: string[]) =>
   keywords.reduce((sum, k) => sum + scoreKeyword(text, k), 0);
