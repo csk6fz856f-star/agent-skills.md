@@ -1,0 +1,331 @@
+<title>Outfit-Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lookbook stage left (the current look), spec sheet right, history strip and taste controls below */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --sunk:#e4e7ec; --line:#d3d8e0;
+  --fg:#16181d; --muted:#5b6270; --accent:#2b4a9b; --accent-fg:#ffffff; --stitch:#b8862f;
+  --ok:#2f7d4f; --warn:#a4561a;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --stitch:#d8a84f;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --sunk:#232731; --line:#2f3440;
+  --fg:#eceef2; --muted:#a2a9b7; --accent:#8fa8ec; --accent-fg:#0f1420; --stitch:#d8a84f;
+  --ok:#6fcf97; --warn:#f0a36b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.01em}
+h2{font-size:17px}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.timer{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.timer .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+.timer.paused .dot{background:var(--warn);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.timer .dot{animation:none}}
+.timer .count{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:9ch}
+.bar{height:3px;background:var(--sunk);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width 1s linear}
+button,.chip{font:500 13px var(--body);border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 14px;cursor:pointer}
+button:hover,.chip:hover{border-color:var(--accent)}
+button:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage img{display:block;width:100%;height:auto;aspect-ratio:640/840;max-width:100%}
+.stage .bar{border-radius:0}
+.spec{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.look-title{display:grid;gap:4px}
+.look-title h2{font-size:22px}
+.look-title span{color:var(--muted);font-size:13px}
+.items{list-style:none;margin:0;padding:0;display:grid}
+.items li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.sw{width:28px;height:28px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);position:relative;overflow:hidden}
+.sw i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-top-left-radius:4px}
+.items b{font-weight:600}
+.items small{display:block;color:var(--muted);font-size:12px}
+.hex{font-family:var(--mono);font-size:11.5px}
+.alt{opacity:.75}
+textarea,input{width:100%;font:13px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea.prompt{font:12px/1.5 var(--mono);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.history{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.thumb{padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--surface)}
+.thumb[aria-current="true"]{border-color:var(--accent)}
+.thumb img{display:block;width:100%;aspect-ratio:640/840}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.shares{display:grid;gap:8px}
+.share{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.share .bar{height:8px;border-radius:4px}
+.share span:last-child{font:12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.msg{font-size:13px;color:var(--muted);min-height:1.5em;margin:0}
+.msg.ok{color:var(--ok)} .msg.warn{color:var(--warn)}
+label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+.note{font-size:12px;color:var(--muted);margin:0}
+code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Jeans · Hoodie · Schuhe · Mütze · Jogger · T-Shirt</div>
+      <h1>Outfit-Studio</h1>
+      <p>Alle 30 Sekunden ein neuer Look aus Old Money, Streetwear und Retro, mit kuratierten und selbst erfundenen Paletten und Mustern.</p>
+    </div>
+    <div class="timer" id="timer" role="status" aria-live="off">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="count" id="count">30 s</span>
+      <button id="pause" type="button">Pausieren</button>
+    </div>
+  </header>
+
+  <section class="studio">
+    <figure class="stage" style="margin:0">
+      <img id="stage-img" alt="Aktuelles Outfit">
+      <div class="bar"><i id="progress"></i></div>
+    </figure>
+
+    <div class="spec">
+      <div class="panel">
+        <div class="look-title">
+          <span class="eyebrow" id="look-meta"></span>
+          <h2 id="look-title"></h2>
+          <span id="look-palette"></span>
+        </div>
+        <ul class="items" id="items"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Stilrichtung für die nächsten Looks</div>
+        <div class="controls" id="styles" role="group" aria-label="Stilrichtung">
+          <button class="chip" type="button" data-style="auto" aria-pressed="true">Nach Profil</button>
+          <button class="chip" type="button" data-style="oldMoney" aria-pressed="false">Old Money</button>
+          <button class="chip" type="button" data-style="streetwear" aria-pressed="false">Streetwear</button>
+          <button class="chip" type="button" data-style="retro" aria-pressed="false">Retro</button>
+          <button class="chip" type="button" data-style="mix" aria-pressed="false">Mix</button>
+        </div>
+        <div class="row">
+          <button class="primary" id="now" type="button">Neues Outfit jetzt</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label for="prompt">Prompt für einen KI-Bildgenerator (fotorealistisch)</label>
+        <textarea class="prompt" id="prompt" rows="5" readonly></textarea>
+        <div class="row"><button id="copy" type="button">Prompt kopieren</button><p class="msg" id="copy-msg"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between"><h2>Verlauf</h2><span class="note">Antippen zum Ansehen</span></div>
+    <div class="history" id="history"></div>
+  </section>
+
+  <section class="lower">
+    <form class="panel" id="learn">
+      <h2>Geschmack anpassen</h2>
+      <p class="note">Link und Notiz eintragen. Die Seite liest die Wörter im Link und in deiner Notiz (die Notiz zählt doppelt). „kein“, „keine“, „ohne“ zählen als Abneigung. Ganze Webseiten liest der Agent im Repo mit <code>pnpm outfit link</code>.</p>
+      <label for="url">Link
+        <input id="url" type="url" inputmode="url" placeholder="https://www.pinterest.com/pin/…">
+      </label>
+      <label for="note">Notiz
+        <input id="note" type="text" placeholder="z. B. old money, navy und beige, zopfstrick, keine neonfarben">
+      </label>
+      <div class="row"><button class="primary" type="submit">Übernehmen</button><p class="msg" id="learn-msg"></p></div>
+    </form>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Dein Profil</h2><span class="tag" id="prefs-version"></span>
+      </div>
+      <div class="shares" id="shares"></div>
+      <div><div class="eyebrow" style="margin-bottom:6px">Farben · Muster · Schnitte</div><div class="tags" id="liked"></div></div>
+      <div class="row">
+        <button id="reset" type="button">Profil zurücksetzen</button>
+        <button id="reset-yes" type="button" hidden>Ja, zurücksetzen</button>
+        <button id="reset-no" type="button" hidden>Abbrechen</button>
+      </div>
+      <p class="note">Das Profil wird nur in diesem Browser gespeichert.</p>
+    </div>
+  </section>
+</div>
+
+<script>/*__OUTFIT_LIB__*/</script>
+<script>
+(() => {
+  const L = window.OutfitLib;
+  const INTERVAL = 30;
+  const KEY = "outfit-studio-prefs";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const STYLE_ORDER = ["oldMoney", "streetwear", "retro"];
+
+  const load = () => {
+    try { const raw = localStorage.getItem(KEY); if (raw) return L.normalizePreferences(JSON.parse(raw)); } catch (e) {}
+    return L.defaultPreferences();
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} };
+
+  let prefs = load();
+  let history = [];
+  let shownId = null;
+  let tick = 0;
+  let remaining = INTERVAL;
+  let paused = false;
+  let styleFilter = "auto";
+
+  const svgUrl = (o) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(L.renderOutfitSvg(o));
+  const styleName = (o) => o.fusionWith ? L.STYLE_DEFS[o.style].label + " × " + L.STYLE_DEFS[o.fusionWith].label : L.STYLE_DEFS[o.style].label;
+
+  // Same rotation as the repo's feeder agent, with the style chips on top.
+  const feederRequest = (n) => {
+    const styles = ["oldMoney", "streetwear", "retro", "mix"];
+    const top = L.describePreferences(prefs).topColors;
+    return {
+      type: "outfit",
+      style: styleFilter !== "auto" ? styleFilter : (n % 5 === 4 ? undefined : styles[n % styles.length]),
+      focus: L.GARMENTS[n % L.GARMENTS.length],
+      bottom: n % 2 === 0 ? "jeans" : "jogger",
+      colorHint: top.length > 0 && n % 3 === 0 ? top[n % top.length] : undefined,
+    };
+  };
+
+  const show = (o) => {
+    shownId = o.id;
+    $("stage-img").src = o._url;
+    $("stage-img").alt = styleName(o) + " Outfit, Palette " + o.paletteName;
+    $("look-meta").textContent = new Date(o.createdAt).toLocaleTimeString("de-DE") + " · Seed " + o.seed;
+    $("look-title").textContent = styleName(o);
+    $("look-palette").textContent = "Palette „" + o.paletteName + "“ · " + o.harmony;
+    const other = o.bottom === "jeans" ? "jogger" : "jeans";
+    const order = ["muetze", "hoodie", "tshirt", o.bottom, "schuhe", other];
+    $("items").innerHTML = order.map((g) => {
+      const it = o.items[g];
+      const pat = it.pattern === "uni" ? "Uni" : L.PATTERN_LABEL[it.pattern] + (it.patternColor.hex !== it.color.hex ? " in " + it.patternColor.name : "");
+      const corner = it.patternColor.hex !== it.color.hex ? '<i style="background:' + it.patternColor.hex + '"></i>' : "";
+      return '<li class="' + (g === other ? "alt" : "") + '"><span class="sw" style="background:' + it.color.hex + '">' + corner + '</span><div><b>' + esc(L.GARMENT_LABEL[g]) + (g === other ? " (Alternative)" : "") + '</b> · ' + esc(it.cut) +
+        '<small>' + esc(it.color.name) + ' <span class="hex">' + it.color.hex + '</span> · ' + esc(pat) + '</small></div></li>';
+    }).join("");
+    $("prompt").value = o.imagePrompt;
+    $("copy-msg").textContent = "";
+    renderHistory();
+  };
+
+  const renderHistory = () => {
+    $("history").innerHTML = history.map((o, i) =>
+      '<button class="thumb" type="button" data-i="' + i + '" aria-current="' + (o.id === shownId) + '" aria-label="' + esc(styleName(o)) + ' ansehen"><img src="' + o._url + '" alt=""></button>'
+    ).join("");
+  };
+
+  const next = (override) => {
+    const req = Object.assign(feederRequest(tick++), override || {});
+    const o = L.generateOutfit(req, prefs);
+    o._url = svgUrl(o);
+    history.unshift(o);
+    history = history.slice(0, 24);
+    remaining = INTERVAL;
+    show(o);
+    updateTimer();
+  };
+
+  const updateTimer = () => {
+    $("count").textContent = paused ? "Pausiert" : "Neu in " + remaining + " s";
+    $("timer").classList.toggle("paused", paused);
+    $("pause").textContent = paused ? "Fortsetzen" : "Pausieren";
+    $("progress").style.width = ((INTERVAL - remaining) / INTERVAL) * 100 + "%";
+  };
+
+  const renderPrefs = () => {
+    const total = STYLE_ORDER.reduce((s, k) => s + prefs.styles[k], 0);
+    $("shares").innerHTML = STYLE_ORDER.map((k) => {
+      const pct = Math.round((prefs.styles[k] / total) * 100);
+      return '<div class="share"><span>' + L.STYLE_DEFS[k].label + '</span><div class="bar"><i style="width:' + pct + '%;transition:none"></i></div><span>' + pct + ' %</span></div>';
+    }).join("");
+    const d = L.describePreferences(prefs);
+    const liked = [].concat(d.topColors, d.topPatterns, d.topCuts);
+    $("liked").innerHTML = liked.length ? liked.map((t) => '<span class="tag">' + esc(t) + '</span>').join("") : '<span class="note">Noch nichts gelernt. Schick einen Link mit Notiz.</span>';
+    $("prefs-version").textContent = "Version " + d.version + " · " + d.links + " Link(s)";
+  };
+
+  // --- events
+  $("pause").addEventListener("click", () => { paused = !paused; updateTimer(); });
+  $("now").addEventListener("click", () => next());
+  $("styles").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-style]"); if (!b) return;
+    styleFilter = b.dataset.style;
+    document.querySelectorAll("#styles [data-style]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    next();
+  });
+  $("history").addEventListener("click", (e) => {
+    const b = e.target.closest(".thumb"); if (!b) return;
+    show(history[Number(b.dataset.i)]);
+  });
+  $("copy").addEventListener("click", () => {
+    const t = $("prompt").value;
+    const fallback = () => { $("prompt").select(); $("copy-msg").textContent = "Markiert. Jetzt kopieren."; };
+    try {
+      navigator.clipboard.writeText(t).then(() => { $("copy-msg").textContent = "Kopiert."; }, fallback);
+    } catch (e) { fallback(); }
+  });
+  $("learn").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = $("url").value.trim();
+    const note = $("note").value.trim();
+    const msg = $("learn-msg");
+    if (!url && !note) { msg.className = "msg warn"; msg.textContent = "Trag einen Link oder eine Notiz ein."; return; }
+    const signals = L.extractSignals({ url: url || "", note });
+    if (!L.hasSignals(signals)) {
+      msg.className = "msg warn";
+      msg.textContent = "Keine Stil-Hinweise erkannt. Nenne in der Notiz z. B. Stil, Farbe, Muster oder Schnitt.";
+      return;
+    }
+    prefs = L.applySignals(prefs, { url: url || "notiz", note: note || undefined, addedAt: new Date().toISOString(), signals });
+    save();
+    renderPrefs();
+    const lead = Object.entries(signals.styles).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+    next(lead ? { style: lead[0] } : {});
+    msg.className = "msg ok";
+    msg.textContent = "Profil aktualisiert (Version " + prefs.version + "). Der neue Look folgt schon deinem Geschmack.";
+    $("url").value = ""; $("note").value = "";
+  });
+  $("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-yes").hidden = false; $("reset-no").hidden = false; });
+  $("reset-no").addEventListener("click", () => { $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true; });
+  $("reset-yes").addEventListener("click", () => {
+    prefs = L.defaultPreferences(); save(); renderPrefs();
+    $("reset").hidden = false; $("reset-yes").hidden = true; $("reset-no").hidden = true;
+    next();
+  });
+
+  setInterval(() => {
+    if (paused) return;
+    remaining -= 1;
+    if (remaining <= 0) next(); else updateTimer();
+  }, 1000);
+
+  renderPrefs();
+  // open with a few looks so the history is not empty
+  for (let i = 0; i < 4; i++) next();
+})();
+</script>

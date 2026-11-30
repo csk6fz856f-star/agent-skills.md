@@ -1,0 +1,19 @@
+// Browser bundle for the outfit studio page: exposes the pure generator,
+// renderer and profile logic as window.OutfitLib.
+
+export { generateOutfit } from "../../lib/outfit/generator";
+export { renderOutfitSvg } from "../../lib/outfit/render-svg";
+export {
+  applySignals,
+  defaultPreferences,
+  describePreferences,
+  hasSignals,
+  normalizePreferences,
+} from "../../lib/outfit/preferences";
+export { extractSignals } from "../../lib/outfit/link-analyzer";
+export {
+  GARMENT_LABEL,
+  GARMENTS,
+  PATTERN_LABEL,
+  STYLE_DEFS,
+} from "../../lib/outfit/catalog";

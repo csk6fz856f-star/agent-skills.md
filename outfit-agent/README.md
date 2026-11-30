@@ -6,6 +6,14 @@ Schuhe, Mütze, Jogger und T-Shirt** in den Stilwelten **Old Money**,
 Aus jedem Link, den du schickst, lernt er deinen Geschmack und passt den
 Bild-Generator sofort an.
 
+## Live-Studio im Browser
+
+`outfit-agent/web/outfit-studio.html` ist eine einzelne Seite, die den
+Generator direkt im Browser ausführt: alle 30 Sekunden ein neues Outfit,
+Stil-Auswahl, Verlauf, KI-Prompt zum Kopieren und ein Formular für Links mit
+Notiz. Sie braucht keinen Server. Nach Änderungen am Generator neu bauen mit
+`pnpm outfit:web`.
+
 ## Schnellstart
 
 ```bash

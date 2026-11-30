@@ -19,7 +19,8 @@
     "outfit": "tsx scripts/outfit-agent.ts",
     "outfit:start": "tsx scripts/outfit-agent.ts start",
     "outfit:agent": "tsx scripts/outfit-agent.ts agent",
-    "outfit:feeder": "tsx scripts/outfit-agent.ts feeder"
+    "outfit:feeder": "tsx scripts/outfit-agent.ts feeder",
+    "outfit:web": "tsx scripts/outfit/build-web.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.9",
