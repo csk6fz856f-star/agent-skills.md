@@ -40,10 +40,31 @@ als solches kennzeichnen):
 Bei `bewegung` und `switch` zusätzlich erfassen: Bewegungsart und Tempo, Ganzkörper
 sichtbar ja/nein, Kamera ruhig/bewegt, Schnitte (Zeitpunkte aus den Bild-Nr.),
 Art des Übergangs (harter Schnitt, Wischer, Sprung, Drehung, Hand vor Kamera).
-**Als Bewegungsquelle geeignet** nur, wenn eine Person durchgehend von Kopf bis Fuß,
-eher frontal und ohne Schnitt zu sehen ist; sonst „ungeeignet (Grund)“. Das Rohvideo
-gibt es mit `--keep-work` im Arbeitsordner `.work/`; es bleibt im Scratchpad und
-wird **nicht** committed (fremde Person, nur interner Test, Ergebnisse nicht veröffentlichen).
+**Als Bewegungsquelle geeignet** (Anforderung der Stoffspiegel-Session, Stand 30.11.2026)
+nur, wenn alles zutrifft, sonst „ungeeignet (Grund)“:
+Ganzkörper inkl. Füße durchgehend im Bild · Kamera fest, etwa Hüfthöhe, nicht gekippt ·
+2–3 m Abstand · 10–30 s ohne Schnitt · gleichmäßiges Licht · nur eine Person ·
+möglichst eng anliegende Kleidung. TikTok-Videos erfüllen das selten; das ist normal.
+
+**Videos des Nutzers** (Uploads, keine TikToks) nie committen und nie weitergeben:
+Das Repo ist öffentlich. Nur als Text auswerten; der Nutzer lädt sie selbst in der
+Stoffspiegel-Session hoch. TikTok-Rohvideos (`--keep-work`) bleiben im Scratchpad.
+
+**Vorrangig gesuchte Inhalte:** Hoodie, Jogginghose, Jeans, Strick. Bewegungen: Gehen
+auf die Kamera zu und weg, langsame 360°-Drehung, Arme über den Kopf (Saum rutscht),
+Hinsetzen/Aufstehen (Stau an Knie und Bund), Kapuze auf/ab.
+
+**Messgrößen pro Video** (geschätzt, als „ca.“ kennzeichnen, „nicht erkennbar“ erlaubt):
+Saum-Hochrutschen beim Armeheben (cm, Maßstab über Körpergröße/Kopfhöhe) ·
+Stoffstau an Handgelenk und Knöchel (Anzahl Falten, Höhe) · Nachschwingen nach
+Stopp (s, aus Bildabstand) · Sitz des Halsausschnitts · verrutschen Bündchen/Bund? ·
+Faltenrichtung bei Drehung. Bei echten Produkten zusätzlich: Material (%), g/m²,
+flach gemessene Maßtabelle je Größe (Brust, Länge, Ärmel, Bund, Hüfte, Innenbein, Saum),
+nur wenn Beschreibung oder Shop sie nennt.
+
+Bekannte Schwächen des Stoffspiegels, für die Belege besonders zählen: Tiefe aus einer
+Kamera bei Seiten-/Rückansicht, Haftreibung von Gummizügen, Faltenbild sehr lockerer
+Kleidung.
 
 Erfassen (bei echten Videos sinngemäß, „Werkzeug“ entfällt):
 
