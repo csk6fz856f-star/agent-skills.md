@@ -47,7 +47,7 @@ nennen, wenn Logo oder Beschreibung sie zeigen, sonst „im Stil von …“. Wer
    bestehenden Einträge).
 4. Die **COLUP-Zeile** bauen und an `tiktok-bilder/colup-inbox.txt` anhängen:
    ```
-   <tiktok-url> | <stil>, <farben>, <muster>, <schnitte>, <teile>, keine <abneigungen>
+   <tiktok-url> | <stil>, <farben>, <muster>, <schnitte>, <teile>, keine <abneigungen> | <gewicht>
    ```
    Nur Wörter verwenden, die der COLUP-Lerner kennt:
    - Stile: `old money`, `streetwear`, `retro`
@@ -57,6 +57,9 @@ nennen, wenn Logo oder Beschreibung sie zeigen, sonst „im Stil von …“. Wer
      `oversized`, `baggy`, `wide leg`, `flared`, `cargo`, `zip`, `half-zip`, `track`,
      `loafer`, `derby`, `runner`, `suede`, `kaschmir`, `merino`
    - Farben deutsch oder englisch (navy, bordeaux, creme, oliv, schwarz, grau …)
+   - Gewicht (3. Spalte) nach Speicherquote aus `meta.json`: ≥ 2,5 % → `1.5`, ≥ 1,5 % → `1.2`,
+     ≥ 0,8 % → `1.0`, darunter `0.7`. Sagt der Nutzer, dass ihm ein Post gefällt: neue Zeile mit
+     `#nutzer-gefaellt` am Link, Notiz `mehr davon: …` und Gewicht `2.0`.
    - Abneigungen mit `keine`/`kein` davor, z. B. `keine baggy, keine wide leg`
      (aus den Vorlieben des Nutzers).
 5. Commit (`chore: add tiktok images <author>`), Push auf denselben Branch.
