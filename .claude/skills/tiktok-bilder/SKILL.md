@@ -6,6 +6,9 @@ argument-hint: "<tiktok-link> [weitere Links …]"
 
 # TikTok → Bilder → COLUP Studio
 
+> Für Videos von anderen Plattformen (Instagram, YouTube, Pinterest …) oder hochgeladene
+> Dateien: Skill `video-auslesen` verwenden; er liefert dasselbe Bildformat.
+
 Der Nutzer schickt TikToks. Du machst daraus Bilder, wertest sie aus und gibst
 sie an den Agenten weiter, der das **COLUP Studio** baut. Arbeite mehrere Links
 nacheinander ab, ohne nachzufragen.
